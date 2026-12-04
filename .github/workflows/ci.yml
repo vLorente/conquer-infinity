@@ -37,7 +37,12 @@ jobs:
       - name: Import game data
         run: $GODOT_BIN --headless --path . --script res://tools/import_data.gd
       - name: Check generated data is up to date
-        run: git diff --exit-code -- data/generated
+        run: |
+          if [ -n "$(git status --porcelain -- data/generated)" ]; then
+            echo "::error::data/generated is out of date. Run tools/import_data.gd and commit."
+            git status --porcelain -- data/generated
+            exit 1
+          fi
       - name: Run gdUnit4 tests
         run: bash tools/ci/run_tests.sh
       - name: Upload test report
