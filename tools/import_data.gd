@@ -1,22 +1,47 @@
 extends SceneTree
 ## Data importer: data/source/*.csv -> data/generated/*.tres
 ##
-## Run headless:
+## Run headless (after the project has been imported once):
 ##   godot --headless --path . --script res://tools/import_data.gd
 ##
-## Milestone M1 implements parsing, validation (unique ids, existing
-## references, valid ranges, translation keys) and Resource generation.
-## Exits with code 1 when validation fails so CI blocks the change.
+## Every CSV in data/source must have an importer. Validation errors are printed and
+## the process exits with code 1 so CI blocks the change; nothing is written then.
 
 const SOURCE_DIR: String = "res://data/source"
 const GENERATED_DIR: String = "res://data/generated"
 
 
 func _init() -> void:
-	var sources: PackedStringArray = _list_csv_files(SOURCE_DIR)
-	print("[import_data] %d CSV source(s) found in %s" % [sources.size(), SOURCE_DIR])
-	if sources.is_empty():
-		print("[import_data] Nothing to import yet (milestone M1).")
+	var errors: PackedStringArray = PackedStringArray()
+	var outputs: Dictionary[String, Resource] = {}
+	for path: String in _list_csv_files(SOURCE_DIR):
+		var file_name: String = path.get_file()
+		match file_name:
+			BalanceParamsImporter.SOURCE_FILE:
+				var importer: BalanceParamsImporter = BalanceParamsImporter.new()
+				var resource: BalanceParams = importer.import_table(CsvTable.load_file(path))
+				errors.append_array(importer.errors)
+				if resource != null:
+					outputs[BalanceParamsImporter.OUTPUT_FILE] = resource
+			_:
+				errors.append("%s: no importer registered for this file" % path)
+
+	if not errors.is_empty():
+		for error: String in errors:
+			printerr("[import_data] ERROR ", error)
+		printerr("[import_data] %d error(s); nothing was written." % errors.size())
+		quit(1)
+		return
+
+	for output_name: String in outputs:
+		var output_path: String = GENERATED_DIR.path_join(output_name)
+		var save_error: Error = ResourceSaver.save(outputs[output_name], output_path)
+		if save_error != OK:
+			printerr("[import_data] ERROR cannot write %s (%d)" % [output_path, save_error])
+			quit(1)
+			return
+		print("[import_data] wrote %s" % output_path)
+	print("[import_data] %d resource(s) generated." % outputs.size())
 	quit(0)
 
 

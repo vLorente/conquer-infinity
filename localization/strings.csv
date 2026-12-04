@@ -2,3 +2,15 @@ keys,en,es
 UI_GAME_TITLE,Conquer Infinity,Conquer Infinity
 UI_GAME_SUBTITLE,Vertical slice in progress,Vertical slice en desarrollo
 UI_VERSION,Version {version},Versión {version}
+NUMBER_DECIMAL_SEPARATOR,.,","
+NUMBER_SUFFIX_3,K,K
+NUMBER_SUFFIX_6,M,M
+NUMBER_SUFFIX_9,B,B
+NUMBER_SUFFIX_12,T,T
+NUMBER_SUFFIX_15,Qa,Qa
+NUMBER_SUFFIX_18,Qi,Qi
+NUMBER_SUFFIX_21,Sx,Sx
+NUMBER_SUFFIX_24,Sp,Sp
+NUMBER_SUFFIX_27,Oc,Oc
+NUMBER_SUFFIX_30,No,No
+NUMBER_SUFFIX_33,Dc,Dc

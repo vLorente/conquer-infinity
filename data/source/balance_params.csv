@@ -1,0 +1,43 @@
+group,key,value,description
+enemies,tier1_end_zone,150,Last zone of the initial growth tier
+enemies,enemy_life_base,10,Standard enemy life in zone 1
+enemies,enemy_life_growth_t1,1.18,Life growth per zone in the initial tier (doubles every ~4 zones)
+enemies,enemy_life_growth_t2,1.10,Life growth per zone in the middle tier (doubles every ~7 zones)
+enemies,xp_base,1,XP per enemy in zone 1
+enemies,xp_growth_t1,1.18,XP growth per zone in the initial tier
+enemies,xp_growth_t2,1.10,XP growth per zone in the middle tier
+enemies,gold_divisor,2,Gold per enemy = life / gold_divisor
+enemies,enemies_per_zone,10,Enemies to defeat to clear a zone
+enemies,min_time_per_enemy_sec,1.0,Maximum spawn rate (seconds per enemy)
+enemies,miniboss_life_mult,5,Miniboss life multiplier (every 10 zones)
+enemies,area_boss_life_mult,10,Area boss life multiplier (every 50 zones)
+enemies,area_boss_timer_sec,30,Area boss DPS check timer
+enemies,enemy_dps_fraction,0.07,Enemy damage per second as a fraction of its own life
+warrior,weapon_damage_base,6,Weapon damage at iLvl 1
+warrior,weapon_growth_t1,1.15,Weapon damage growth per iLvl in the initial tier
+warrior,weapon_growth_t2,1.072,Weapon damage growth per iLvl in the middle tier
+warrior,tree_damage_per_rank,0.04,Additive damage per passive tree rank
+warrior,rage_frenzy_mult,1.25,Average Rage/Frenzy damage multiplier
+warrior,xp_cost_base,5,XP cost of the first rank (C0)
+warrior,xp_cost_growth,1.12,XP cost growth per assigned rank (r)
+warrior,damage_per_class_point,0.04,Ascendancy damage per Class Point
+warrior,armor_base,30,Armour of the defensive bases at iLvl 1
+warrior,life_base,60,Life of the defensive bases at iLvl 1
+warrior,defense_growth_t1,1.18,Defensive base growth per iLvl in the initial tier
+warrior,defense_growth_t2,1.10,Defensive base growth per iLvl in the middle tier
+warrior,life_regen_fraction,0.03,Life regeneration per second as a fraction of max life
+warrior,block_chance,0.2,Block chance
+warrior,block_reduction,0.7,Damage reduction of a blocked hit
+economy,gamble_cost_base,100,Gambling cost in zone 1 (gold)
+economy,gamble_cost_growth_t1,1.18,Gambling cost growth per zone in the initial tier
+economy,gamble_cost_growth_t2,1.10,Gambling cost growth per zone in the middle tier
+prestige,class_points_zone_divisor,10,Class Points = INT((max zone / divisor) ^ exponent)
+prestige,class_points_exponent,1.5,Class Points formula exponent
+prestige,marcha_zones_per_rank,50,Marcha del Conquistador: max historical zones per automatic rank
+prestige,marcha_start_zones_per_rank,10,Marcha del Conquistador: start zones skipped per rank
+prestige,marcha_max_start_fraction,0.5,Marcha del Conquistador: start zone cap as fraction of max zone
+prestige,embestida_max_ranks,10,Embestida: maximum ranks
+prestige,embestida_ranks_per_enemy,2,Embestida: ranks needed to remove one enemy per zone
+prestige,embestida_min_enemies,5,Embestida: minimum enemies per zone
+offline,offline_cap_hours,4,Offline progress cap (hours)
+offline,offline_efficiency,0.5,Offline efficiency relative to active play

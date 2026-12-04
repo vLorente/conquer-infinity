@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BalanceParams" format=3]
+
+[ext_resource type="Script" path="res://src/defs/balance_params.gd" id="1_jm4en"]
+
+[resource]
+script = ExtResource("1_jm4en")
+values = Dictionary[StringName, float]({
+&"area_boss_life_mult": 10.0,
+&"area_boss_timer_sec": 30.0,
+&"armor_base": 30.0,
+&"block_chance": 0.2,
+&"block_reduction": 0.7,
+&"class_points_exponent": 1.5,
+&"class_points_zone_divisor": 10.0,
+&"damage_per_class_point": 0.04,
+&"defense_growth_t1": 1.18,
+&"defense_growth_t2": 1.1,
+&"embestida_max_ranks": 10.0,
+&"embestida_min_enemies": 5.0,
+&"embestida_ranks_per_enemy": 2.0,
+&"enemies_per_zone": 10.0,
+&"enemy_dps_fraction": 0.07,
+&"enemy_life_base": 10.0,
+&"enemy_life_growth_t1": 1.18,
+&"enemy_life_growth_t2": 1.1,
+&"gamble_cost_base": 100.0,
+&"gamble_cost_growth_t1": 1.18,
+&"gamble_cost_growth_t2": 1.1,
+&"gold_divisor": 2.0,
+&"life_base": 60.0,
+&"life_regen_fraction": 0.03,
+&"marcha_max_start_fraction": 0.5,
+&"marcha_start_zones_per_rank": 10.0,
+&"marcha_zones_per_rank": 50.0,
+&"min_time_per_enemy_sec": 1.0,
+&"miniboss_life_mult": 5.0,
+&"offline_cap_hours": 4.0,
+&"offline_efficiency": 0.5,
+&"rage_frenzy_mult": 1.25,
+&"tier1_end_zone": 150.0,
+&"tree_damage_per_rank": 0.04,
+&"weapon_damage_base": 6.0,
+&"weapon_growth_t1": 1.15,
+&"weapon_growth_t2": 1.072,
+&"xp_base": 1.0,
+&"xp_cost_base": 5.0,
+&"xp_cost_growth": 1.12,
+&"xp_growth_t1": 1.18,
+&"xp_growth_t2": 1.1
+})

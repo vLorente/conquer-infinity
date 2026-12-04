@@ -51,6 +51,8 @@ gdformat src tests tools && gdlint src tests tools
 - `class_name` in PascalCase, files in snake_case, private members prefixed with `_`.
 - Doc comments (`##`) on every public class and method.
 - Max line length 100 (gdformat/gdlint defaults, see `gdlintrc`).
+- **No multi-line lambdas** (`func(...):` with a body on following lines): gdformat 4.5 corrupts
+  them (duplicates comments into the body). Use one-line lambdas or named methods instead.
 - Folder map: `src/core` (BigNumber, RNG, time) · `src/defs` (data Resources) · `src/sim/*`
   (rules per system) · `src/state` (serializable state) · `src/services` (autoloads) · `src/ui`
   (screens, components, theme) · `tests/{unit,integration,balance}` · `tools/`.
