@@ -1,0 +1,166 @@
+# Game Design Document (GDD): Loot, Rarezas y Equipamiento
+
+**Título del Proyecto:** Conquer Infinity *(Provisional)*
+
+**Referencias Clave:** *Diablo 2*, *Path of Exile* (jerarquía de rarezas, afijos ofensivos, objetos únicos que alteran reglas, *gambling* de oro) + Progresión Incremental Controlada.
+
+**Nota de Alcance:** Las mecánicas de modificación de afijos, catalizadores y recetas avanzadas se detallan en `06_sistema_de_crafteo_y_forjas.md`. Las estadísticas defensivas y su resolución, en `04_supervivencia_y_defensa.md`.
+
+## 1. Sistema de Caída de Botín (Doble Tirada y Probabilidades)
+
+Debido a que el jugador puede farmear una misma zona de manera indefinida, la generación de objetos está diseñada para que cada caída resulte significativa sin saturar el inventario. El sistema se resuelve en **dos tiradas independientes**:
+
+### Tirada 1: Probabilidad de Drop Base (¿Cae equipo?)
+
+Determina si el encuentro genera botín físico además del Oro y la Experiencia garantizados:
+
+| Tipo de Encuentro | Frecuencia | Probabilidad Base de Drop | Recompensa de Equipo | 
+| :--- | :--- | :--- | :--- | 
+| **Zonas Estándar** | Zonas regulares | **Muy baja (**$1,5\%$ **base — `P_normal`)** *(escalable vía Veta de Fortuna)* | $1$ objeto aleatorio | 
+| **Minijefes Intermedios** | Cada $10$ zonas *(10, 20, 30, 40...)* | **`P_normal` $\times 6,67$** *(*$10\%$ *base)*, **tope** $50\%$ | $1$ objeto aleatorio | 
+| **Jefe de Área (1.ª victoria de la *run*)** | Cada $50$ zonas *(50, 100... 450)* | $100\%$ **garantizado** | **1 Cofre de Área** (contiene $2$ **objetos**) | 
+| **Jefe de Área (Farmeo repetido)** | Cada $50$ zonas *(tras 1.ª victoria en la run)* | **`P_normal` $\times 3$** *(ej.* $4,5\%$ *base)* | **1 Cofre de Área** (contiene $2$ **objetos**) | 
+| **Jefe Maestro (1.ª victoria de la *run*)** | Cada $500$ zonas *(500, 1000, 1500...)* | $100\%$ **garantizado** | **1 Cofre Maestro** (contiene $3$ **objetos** + bono de rareza y materiales de hito) | 
+| **Jefe Maestro (Farmeo repetido)** | Cada $500$ zonas *(tras 1.ª victoria en la run)* | **`P_normal` $\times 5$** *(ej.* $7,5\%$ *base)* | **1 Cofre Maestro** (contiene $3$ **objetos** + bono de rareza y materiales de hito) | 
+
+* **Tope de Minijefes:** El límite del $50\%$ asegura que el drop garantizado siga siendo exclusivo de la primera victoria contra un Jefe en cada *run*.
+* **Farmeo de Jefes:** Compensa de forma moderada frente a las oleadas: más probabilidad por combate y cofres de varios objetos, a cambio de combates más largos.
+
+### Tirada 2: Rareza y Tiers (¿Qué calidad tiene?)
+
+*Solo se ejecuta cuando se supera la Tirada 1.* Evalúa el nivel de la zona (*Item Level*), los hitos de cuenta desbloqueados ($500, 1500$) y la estadística de **Hallazgo Mágico (*Magic Find*)** para asignar la rareza del objeto y los *Tiers* de sus afijos.
+
+## 2. Economía de Run: Experiencia, Oro y Tienda de Apuestas (*Gambling*)
+
+Todas las oleadas y jefes otorgan **Experiencia (XP)** y **Oro** de forma garantizada, asegurando progreso constante incluso cuando no cae equipo:
+
+* **Experiencia (XP):** Se invierte en subir de nivel las **habilidades pasivas de la clase activa** durante la *run* y como requisito parcial para los Nodos Generales.
+* **Oro:** Se utiliza en la **Tienda de Apuestas (*Gambling*)**, en la Forja y como requisito parcial para los Nodos Generales.
+* **Tienda de Apuestas (*Gambling*):** Permite gastar oro para comprar objetos sin identificar de una **ranura específica** (Arma, Casco, Pechera, Guantes, Botas, Amuleto o Anillo). El coste y el nivel del objeto escalan según la zona máxima alcanzada en la *run* actual, ofreciendo una vía dirigida para cubrir huecos débiles del equipo y buscar piezas Raras o Únicas.
+
+## 3. Ranuras de Equipo, Compañero y Persistencia entre Prestigios
+
+El personaje dispone de **9 ranuras equipables** divididas en tres categorías funcionales:
+
+* **Ofensivas (2 ranuras):** Arma Principal y Mano Secundaria (Escudo, Carcaj, Orbe Arcano o Segunda Daga).
+* **Defensivas (4 ranuras):** Casco, Pechera, Guantes y Botas.
+* **Joyería (3 ranuras):** Amuleto y 2 Anillos.
+
+### Reglas del Alijo (*Stash*), *Item Level* y Compañero
+
+* **Persistencia Total:** Todo el equipo almacenado en el Alijo compartido **se conserva intacto tras ejecutar un Prestigio** o al cambiar de clase.
+* **Sin Requisito de Nivel:** Ninguna pieza exige nivel de personaje. Todo el Alijo es **equipable desde el primer segundo** de cada *run*.
+* ***Item Level*:** Cada pieza cae con **`iLvl = zona de caída`**, que determina el Tier máximo de sus afijos (ver Crafteo §3.2) y el valor de sus estadísticas base defensivas.
+* **Equipamiento del Compañero (Post-Zona 2500):** Al desbloquear el compañero en el nivel $2500$, el jugador puede equipar un segundo set de piezas desde el mismo Alijo compartido para vestir a la clase acompañante, multiplicando el valor de conservar equipo de alto nivel para todos los arquetipos.
+* **Simplificación Defensiva:** Las estadísticas de supervivencia (Vida máxima, Armadura, Evasión, Escudo de Energía y Probabilidad de Bloqueo en escudos) existen **únicamente como estadística base** en las piezas defensivas y escudos, y escalan con el iLvl. Ningún afijo aleatorio otorga estadísticas defensivas, obligando al jugador a renovar sus bases conforme escala de zona.
+
+## 4. Jerarquía de Rarezas y Estructura de Afijos
+
+Los objetos aleatorios nacen con un máximo de **4 afijos exclusivamente ofensivos** ($2$ Prefijos y $2$ Sufijos), pudiendo alcanzar hasta **$5$ afijos** en el *endgame* mediante la **Forja Imperial (Nivel 3000)**.
+
+| Rareza | Color | Estructura de Afijos | Rol en la Progresión | 
+| :--- | :--- | :--- | :--- | 
+| **Común** | Blanco | Solo base + implícito fijo | Equipo inicial y fuente de *Polvo de Forja* al desmantelarse. | 
+| **Mágico** | Azul | **1 Prefijo + 1 Sufijo** | Mejoras rápidas y directas durante el avance temprano. | 
+| **Raro** | Amarillo | **2 Prefijos + 2 Sufijos** *(Ampliable a `3+1`/`1+3` en Nv. 1000 y a **5 afijos** en Nv. 3000)* | El núcleo del *theorycrafting* ofensivo y el techo máximo de poder en el *late game*. | 
+| **Único / Reliquia** | Naranja | Afijos fijos especiales | Piezas con nombre propio que alteran mecánicas de clase o clic. | 
+| **Primigenio** | Carmesí | Únicos ascendidos *(De clase en Nv. 500; Transversales en Nv. 1500)* | Piezas definitorias de *endgame* que rompen reglas de clase. | 
+
+### Pool de Afijos Ofensivos y Sistema de Tiers
+
+* **Prefijos (Escalado Bruto y Topes de Clase):**
+  * Daño plano añadido (Físico, Elemental o Veneno).
+  * `%` de Daño aumentado (Físico, Hechizos, Proyectiles o Daño en el Tiempo).
+  * Atributo principal (`+X` Fuerza, Inteligencia, Destreza o Agilidad).
+  * Modificadores de límite de clase (`+X` al máximo de cargas de Veneno, `+X` Ira máxima, `+X` Proyectiles adicionales).
+* **Sufijos (Multiplicadores, Ritmo y Sinergia de Clic):**
+  * Velocidad de ataque / Velocidad de lanzamiento de hechizos.
+  * Probabilidad de Golpe Crítico y Multiplicador de Daño Crítico.
+  * `%` de DPS total añadido al daño de Clic (clave para Jefes de Área y Maestros).
+  * Reducción de tiempo de reutilización (*Cooldown Reduction*).
+* **Hallazgo Mágico (*Magic Find*):** **No forma parte del *pool* de afijos aleatorios.** Solo se obtiene como efecto fijo de objetos **Únicos** y **Primigenios** (ej. *Mitones del Carroñero*) y mediante el Nodo General *Ojo del Tasador*.
+* **Tiers (T10 a T1):** El rango numérico de cada afijo escala según el *Item Level* del objeto, siendo **Tier 1** el rango máximo. El Tier máximo por iLvl sigue la tabla del documento de Crafteo (§3.2).
+
+## 5. Catálogo de Equipo Único (5 Piezas por Ranura)
+
+Los objetos Únicos poseen estadísticas base fijas y efectos especiales diseñados para cambiar las reglas de combate o crear sinergias entre clases y clics.
+
+### 5.1. Arma Principal
+1. **Quebrantacráneos de Kaom (Maza):** Tu velocidad de ataque base se fija en $1,0\text{ ataques/seg}$, pero todo el exceso de velocidad de ataque se convierte en Multiplicador de Daño Físico y de Clic.
+2. **Susurro del Vacío (Daga):** Tus ataques básicos no infligen daño directo; en su lugar aplican $2$ cargas de Veneno y tus clics detonan un $15\%$ del veneno acumulado sin consumirlo.
+3. **Arco de los Mil Ecos (Arco):** Cada vez que un proyectil impacta en un jefe, tiene un $25\%$ de probabilidad de disparar una copia gratuita desde el lado opuesto.
+4. **Cetro de la Singularidad (Vara):** Tus hechizos pasivos tienen el doble de tiempo de reutilización, pero lanzan $3$ copias simultáneas en cascada.
+5. **Filo del Martillo Compulsivo (Espada):** Cada clic en fase de jefe otorga un $+2\%$ de daño total acumulable durante $3\text{ segundos}$ (hasta $100$ cargas).
+
+### 5.2. Mano Secundaria
+1. **Égida de Espinas Negras (Escudo):** Suma el $35\%$ de la armadura total de todo tu equipo como daño físico plano a tus ataques pasivos y clics.
+2. **Carcaj de Plumas Espectrales (Carcaj):** $+2$ Proyectiles adicionales. Tus invocaciones y trampas heredan el $100\%$ de tu probabilidad de golpe crítico.
+3. **Orbe del Caos Elemental (Orbe):** Cada lanzamiento de hechizo pasivo rota aleatoriamente el elemento del siguiente, otorgando un $+60\%$ de daño elemental al cambiar de tipo.
+4. **Colmillo Gemelo (Daga Secundaria):** $+2$ al límite máximo de cargas de Veneno. Al alcanzar $5$ Puntos de Combo, el siguiente clic golpea tres veces.
+5. **Relicario del Ritmo Eterno (Foco):** Si no has recibido daño en los últimos $4\text{ segundos}$, tu daño de clic se duplica.
+
+### 5.3. Casco
+1. **Corona del Teórico Loco:** Aumenta un $+40\%$ el efecto de todos los **Nodos Notables de tu Árbol Pasivo de Clase**, pero reduce un $20\%$ tu defensa base total.
+2. **Capucha del Acechador Nocturno:** Entrar en *Sigilo* otorga un $+150\%$ de multiplicador crítico durante $2\text{ segundos}$ y aplica una *Marca de Presa* automática.
+3. **Yelmo de la Furia Ciega:** $+25$ al límite máximo de Ira. Al alcanzar el máximo de Ira, lanzas automáticamente una onda de choque física cada segundo.
+4. **Diadema de Escarcha Perpetua:** Los enemigos afectados por *Congelación* reciben un $+50\%$ de daño adicional de todas tus fuentes de daño en el tiempo (*DoT*).
+5. **Visera del Ojo Clínico:** Los golpes críticos tienen un $20\%$ de probabilidad de activar los efectos *On-Hit* de tus clics de forma automática.
+
+### 5.4. Pechera
+1. **Coraza del Coloso Imparable:** Convierte el $100\%$ de tu Evasión en Armadura. Por cada $500$ puntos de Armadura base, ganas un $+5\%$ de daño físico aumentado.
+2. **Túnica de los Tres Soles:** Permite acumular $1$ estado elemental adicional sobre el límite actual de tu Hechicera.
+3. **Jubón de Piel de Víbora:** $+3$ al límite máximo de cargas de Veneno. El daño de veneno inflige daño un $30\%$ más rápido.
+4. **Cota del Guardabosques Real:** $+1$ al límite máximo de trampas o compañeros activos. Tus flechas perforan hasta $2$ enemigos adicionales.
+5. **Manto del Asceta:** Si no tienes ninguna pieza de joyería equipada con afijos de velocidad de ataque, tu daño base total se multiplica por $1,8$.
+
+### 5.5. Guantes
+1. **Guanteletes del Clic Frenético:** Durante las fases de clic de los jefes, cada $10$ clics realizados en menos de $2\text{ segundos}$ provocan una explosión equivalente al $300\%$ de tu DPS.
+2. **Garras de Sangre Seca:** $+2$ al límite máximo de cargas de Sangrado. Los enemigos sangrando reciben un $+25\%$ más de daño físico.
+3. **Manoplas de Tejido Arcano:** Cada clic reduce el tiempo de reutilización de tus habilidades pasivas un $50\%$ adicional al valor base.
+4. **Guantes de Puntería Letal:** Convierte el exceso de Probabilidad de Crítico por encima del $100\%$ en Multiplicador de Daño Crítico a razón de $1:2$.
+5. **Mitones del Carroñero:** $+50\%$ Hallazgo Mágico (*Magic Find*). Derrotar a un minijefe otorga un $+30\%$ de velocidad de ataque durante $8\text{ segundos}$.
+
+### 5.6. Botas
+1. **Grebas de la Carga Implacable:** Al entrar en una nueva zona, tus primeros $3\text{ segundos}$ de combate tienen un $+100\%$ de velocidad de ataque y lanzamiento.
+2. **Botas de Paso Sombrío:** Aumenta un $+25\%$ la frecuencia con la que el Bandido entra en *Sigilo* y otorga un $+40\%$ de daño mientras está oculto.
+3. **Escarpines del Cazador Errante:** Cada $5$ proyectiles disparados, invocas automáticamente una trampa gratuita bajo el enemigo con más vida.
+4. **Sandalias de Flujo Etéreo:** Tus hechizos pasivos tienen un $15\%$ de probabilidad de no activar su tiempo de reutilización al lanzarse.
+5. **Botas de Hierro Pesado:** Reduce tu velocidad de ataque un $15\%$, pero duplica el daño de tus efectos de Sangrado y Espinas.
+
+### 5.7. Amuleto
+1. **Corazón del Infinito:** Todos los modificadores de límites de clase de tu equipo (`+X` cargas de veneno, ira, proyectiles) aumentan su valor en $+1$.
+2. **Colgante de la Estrella Binaria:** Tus golpes críticos aplican tanto *Quemadura* como *Electrocución* sin importar el tipo de daño base del ataque.
+3. **Talismán del Verdugo:** Infliges un $+100\%$ de daño total contra jefes de área y jefes maestros que estén por debajo del $30\%$ de su vida.
+4. **Amuleto de la Sangre Antigua:** Tus clics aplican $1$ carga de Sangrado y $1$ carga de Veneno simultáneamente.
+5. **Ojo de la Omnisciencia:** Tu atributo principal otorga un $+50\%$ adicional de su bonificación base a todas tus estadísticas ofensivas.
+
+### 5.8. Anillo
+1. **Sello del Bucle Eterno:** Cada vez que detonas Puntos de Combo o consumes Ira máxima, recuperas instantáneamente el $30\%$ del recurso gastado.
+2. **Sortija de la Resonancia Pura:** El efecto de *Resonancia* elemental aumenta un $+40\%$ su multiplicador de daño recibido por el enemigo.
+3. **Anillo del Enjambre:** Por cada compañero o trampa activa en pantalla, ganas un $+15\%$ de velocidad de ataque y un $+10\%$ de daño de clic.
+4. **Aro de la Ruptura Crítica:** Los golpes críticos de tus habilidades pasivas añaden un $10\%$ de tu multiplicador crítico al daño de tus clics durante $4\text{ segundos}$.
+5. **Banda del Coleccionista:** Ganas un $+8\%$ de daño total por cada pieza de equipo Único que lleves equipada en este momento.
+
+## 6. Equipo Primigenio (Post-500 y Post-1500)
+
+### 6.1. Primigenios Exclusivos de Clase (Desbloqueo en Zona 500)
+Solo pueden caer tras derrotar al **Primer Jefe Maestro (zona 500)** y poseen restricción de clase *(eliminable posteriormente mediante la Forja Maestra en el nivel 1000)*:
+
+* **Guerrero — *Devastador del Trono de Sangre* (Mandoble a dos manos):**
+  * *Efecto Primigenio:* Tu Ira máxima pasa a ser ilimitada y nunca decae. Por cada $100$ puntos de Ira acumulados, tus clics y ataques pasivos aplican $5$ cargas adicionales de Sangrado de forma simultánea y convierten el $100\%$ de tu Armadura base en Daño Crítico plano.
+* **Hechicera — *Códice del Cataclismo Astral* (Orbe Arcano):**
+  * *Efecto Primigenio:* Elimina el tiempo de reutilización base de todos tus hechizos pasivos (limitados únicamente por tu velocidad de lanzamiento). Cada clic lanza simultáneamente los $3$ hechizos elementales principales y aplica *Resonancia* con un $+200\%$ de efectividad.
+* **Explorador — *Arco Largo del Horizonte Infinito* (Arco):**
+  * *Efecto Primigenio:* Tus proyectiles no tienen límite de rebotes ni de perforación. Cada vez que un proyectil golpea a un objetivo con *Marca de Presa*, se divide en $2$ flechas nuevas (hasta un máximo de $50$ proyectiles en pantalla por disparo) y tus mascotas heredan el $250\%$ de tu daño de arma.
+* **Bandido — *Aguijón de la Muerte Silenciosa* (Daga):**
+  * *Efecto Primigenio:* Tus cargas infinitas de Veneno infligen daño cada $0,1\text{ segundos}$ en lugar de cada segundo. Cada clic en fases de jefe aplica $25$ cargas de Veneno instantáneas y detona un $50\%$ del daño total acumulado sin eliminar las cargas activas.
+
+### 6.2. Primigenios Transversales (Desbloqueo en Zona 1500)
+Al derrotar al **Jefe Maestro de la Zona 1500**, se incorporan al *pool* Primigenio los **Primigenios Transversales de Clase**: piezas carmesíes equipables por cualquiera de los cuatro arquetipos sin necesidad de Forja Maestra, centradas en sinergias globales (como bonificaciones masivas al daño de clic, multiplicadores por cantidad de Primigenios equipados, Hallazgo Mágico o sinergias entre el personaje principal y el Compañero).
+
+## 7. Filtro de Botín (*Loot Filter*) y Auto-Reciclaje
+
+Para facilitar la gestión del inventario durante el farmeo continuo (también durante el progreso offline), el juego incorpora un **Filtro de Botín automatizado**:
+
+* **Auto-Desmantelamiento:** Todo objeto que caiga y no cumpla las reglas configuradas por el jugador se desmantela automáticamente al instante, convirtiéndose en materiales de forja (*Polvo*, *Esencias* o *Esquirlas*) o en oro.
+* **Criterios de Filtrado:** El jugador puede establecer reglas por rareza mínima, nivel de objeto (*Item Level*), ranura específica y presencia de afijos o *Tiers* mínimos deseados (vital a partir del nivel $3000$ para capturar bases Raras óptimas destinadas a la Forja Imperial).

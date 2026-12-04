@@ -5,9 +5,11 @@ Current scope: **vertical slice** (Warrior class, zones 1–200).
 
 ## Sources of truth
 
-- **Game design (GDD):** the claude.ai Project **"Godot"** (Core Loop, Classes, Passive Tree, Loot,
-  Crafting, Survival & Defense, Progression & Curves, Offline & Platform, Technical Architecture).
+- **Game design (GDD):** `docs/gdd/01…08_*.md` (Core Loop, Classes, Passive Tree, Survival &
+  Defense, Loot, Crafting, Progression & Curves, Offline & Platform) and
+  `docs/arquitectura_tecnica.md`. They are the versioned copy of the claude.ai Project "Godot".
   Design questions are answered there, not invented in code. If code and GDD disagree, ask.
+  Design changes are made in the GDD first (and mirrored in both places).
 - **Balance:** the "Balance — Conquer Infinity (Vertical Slice Guerrero)" sheet. Numbers come from
   data files generated from spreadsheets, never from hard-coded constants.
 - GDD documents are written in Spanish; code, identifiers, comments and commit messages are in
