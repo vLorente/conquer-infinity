@@ -93,6 +93,7 @@ Al abrir el juego se muestra un resumen ***Mientras estabas fuera*** (*While you
 ### 4.3. Formato Numérico
 * Los números grandes (`BigNumber`) se muestran con un formateador propio que respete el idioma: separador decimal (`1.5` en inglés / `1,5` en español) y sufijos.
 * **Notación configurable** por el jugador: sufijos abreviados (*K, M, B, T…*), científica (`1.5e30`) o ingeniería. Por defecto: sufijos hasta un umbral y científica a partir de ahí.
+* **Sufijos iguales en todos los idiomas (decisión cerrada):** se usan los sufijos de la escala corta inglesa (*K, M, B, T, Qa, Qi, Sx, Sp, Oc, No, Dc*) también en español, como es habitual en los incrementales. Solo cambia el separador decimal según el idioma. Siguen siendo claves de traducción (`NUMBER_SUFFIX_*`), por si en el futuro se añade un idioma que lo requiera.
 
 ### 4.4. Interfaz y Tipografía
 * Las cadenas en español suelen ser **más largas** que en inglés: los botones y paneles deben usar contenedores que se adapten al texto y probarse con ambos idiomas.
