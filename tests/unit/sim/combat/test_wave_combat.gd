@@ -14,7 +14,7 @@ func before_test() -> void:
 
 
 ## Builds a seeded session with balance [param overrides] and an optional run.
-func _setup(overrides: Dictionary = {}, run: RunState = RunState.new()) -> void:
+func _setup(overrides: Dictionary = {}, run: RunState = null) -> void:
 	_session = SimFixtures.session(overrides, run)
 	_combat = _session.combat
 	_run = _session.run
@@ -70,7 +70,7 @@ func test_enemy_lives_at_least_minimum_time() -> void:
 
 
 func test_click_damages_and_respects_minimum_time() -> void:
-	_setup({&"click_base_damage": 1e9})
+	_setup({&"weapon_damage_base": 1e9}, RunState.new())
 	_combat.click()
 	assert_int(_killed.size()).is_equal(0)
 	_combat.tick(1.0)
@@ -95,7 +95,7 @@ func test_without_auto_advance_zone_is_farmed() -> void:
 
 
 func test_change_zone_is_limited_to_highest_zone() -> void:
-	var run: RunState = RunState.new()
+	var run: RunState = SimFixtures.active_run()
 	run.zone = 5
 	run.highest_zone = 8
 	_setup({}, run)
@@ -107,7 +107,7 @@ func test_change_zone_is_limited_to_highest_zone() -> void:
 
 
 func test_miniboss_is_last_enemy_of_zone_ten() -> void:
-	var run: RunState = RunState.new()
+	var run: RunState = SimFixtures.active_run()
 	run.zone = 10
 	run.kills_in_zone = 9
 	_setup({}, run)
@@ -117,7 +117,7 @@ func test_miniboss_is_last_enemy_of_zone_ten() -> void:
 
 
 func test_area_boss_zone_loops_without_boss() -> void:
-	var run: RunState = RunState.new()
+	var run: RunState = SimFixtures.active_run()
 	run.zone = 50
 	run.highest_zone = 50
 	_setup({&"weapon_damage_base": 1e12}, run)
@@ -165,7 +165,7 @@ func test_auto_assign_template_buys_ranks() -> void:
 
 
 func test_aggregate_clear_unlocks_next_zone() -> void:
-	var run: RunState = RunState.new()
+	var run: RunState = SimFixtures.active_run()
 	run.kills_in_zone = 8
 	_setup({&"weapon_damage_base": 1e9}, run)
 	_combat.advance_aggregate(5.0)
@@ -174,7 +174,7 @@ func test_aggregate_clear_unlocks_next_zone() -> void:
 
 
 func test_aggregate_in_area_boss_zone_keeps_zone_locked() -> void:
-	var run: RunState = RunState.new()
+	var run: RunState = SimFixtures.active_run()
 	run.zone = 50
 	run.highest_zone = 50
 	_setup({&"weapon_damage_base": 1e12}, run)
@@ -185,7 +185,7 @@ func test_aggregate_in_area_boss_zone_keeps_zone_locked() -> void:
 
 
 func test_aggregate_in_miniboss_zone_pays_miniboss_rewards() -> void:
-	var run: RunState = RunState.new()
+	var run: RunState = SimFixtures.active_run()
 	run.zone = 10
 	_setup({&"weapon_damage_base": 1e12}, run)
 	_combat.advance_aggregate(10.0)
@@ -219,14 +219,14 @@ func test_leftover_time_carries_inside_one_step() -> void:
 
 
 func test_click_after_minimum_time_kills_immediately() -> void:
-	_setup({&"click_base_damage": 1e9, &"weapon_damage_base": 0.0})
+	_setup({&"weapon_damage_base": 1e9}, RunState.new())
 	_combat.tick(1.0)
 	_combat.click()
 	assert_int(_killed.size()).is_equal(1)
 
 
 func test_miniboss_kill_pays_multiplied_rewards() -> void:
-	var run: RunState = RunState.new()
+	var run: RunState = SimFixtures.active_run()
 	run.zone = 10
 	run.kills_in_zone = 9
 	_setup({&"weapon_damage_base": 1e12}, run)
@@ -244,7 +244,7 @@ func test_change_to_current_zone_is_rejected() -> void:
 
 
 func test_saved_live_enemy_is_not_respawned() -> void:
-	var run: RunState = RunState.new()
+	var run: RunState = SimFixtures.active_run()
 	run.kills_in_zone = 3
 	run.enemy_max_life = BigNumber.from_float(100.0)
 	run.enemy_life = BigNumber.from_float(40.0)
@@ -254,7 +254,7 @@ func test_saved_live_enemy_is_not_respawned() -> void:
 
 
 func test_invalid_saved_kills_are_reset() -> void:
-	var run: RunState = RunState.new()
+	var run: RunState = SimFixtures.active_run()
 	run.kills_in_zone = 99
 	run.enemy_max_life = BigNumber.from_float(100.0)
 	run.enemy_life = BigNumber.from_float(40.0)
@@ -277,3 +277,28 @@ func test_jump_keeps_pending_step_time() -> void:
 	_combat.tick(0.95)
 	_combat.advance_aggregate(0.06)
 	assert_int(_killed.size() + _run.kills_in_zone).is_greater_equal(1)
+
+
+func test_fresh_run_deals_no_passive_damage() -> void:
+	_setup({}, RunState.new())
+	var life: BigNumber = _run.enemy_life.copy()
+	_combat.tick(30.0)
+	assert_bool(_run.enemy_life.is_equal_approx(life)).is_true()
+	assert_int(_killed.size()).is_equal(0)
+
+
+func test_clicks_alone_kill_the_first_enemies() -> void:
+	_setup({}, RunState.new())
+	for _i: int in 20:
+		_combat.click()
+		_combat.tick(0.5)
+	assert_int(_killed.size()).is_greater_equal(5)
+
+
+func test_first_rank_turns_on_automatic_attack() -> void:
+	_setup({}, RunState.new())
+	_run.xp = BigNumber.from_float(100.0)
+	assert_bool(_session.tree.assign(_run, &"warrior_brute_force")).is_true()
+	assert_bool(_session.stats.passive_dps(_run).is_zero()).is_false()
+	_combat.tick(5.0)
+	assert_int(_killed.size()).is_greater_equal(1)
