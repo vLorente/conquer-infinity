@@ -1,0 +1,13 @@
+{
+	"version": 1,
+	"saved_at_unix": 1765000000.0,
+	"account": {
+		"max_zone_reached": 12,
+		"prestige_count": 0,
+		"defeated_boss_zones": []
+	},
+	"run": {},
+	"rng": {
+		"master_seed": "424242"
+	}
+}

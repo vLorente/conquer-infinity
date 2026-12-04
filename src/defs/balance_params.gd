@@ -50,6 +50,12 @@ const SCHEMA: Dictionary = {
 	"embestida_min_enemies": [1.0, INF, true],
 	"offline_cap_hours": [0.0, INF, false],
 	"offline_efficiency": [0.0, 1.0, false],
+	"click_base_damage": [0.0, INF, false],
+	"miniboss_every_zones": [1.0, 1000.0, true],
+	"area_boss_every_zones": [1.0, 1000.0, true],
+	"click_dps_fraction": [0.0, INF, false],
+	"sim_tick_sec": [0.01, 1.0, false],
+	"placeholder_gear_lag_zones": [0.0, 50.0, true],
 }
 
 @export var values: Dictionary[StringName, float] = {}

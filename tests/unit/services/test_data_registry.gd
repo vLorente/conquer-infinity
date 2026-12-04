@@ -39,3 +39,32 @@ func test_get_value_of_missing_key_logs_error() -> void:
 		assert_error(func() -> void: params.get_value(&"ghost"))
 		. is_push_error("BalanceParams: missing key 'ghost'")
 	)
+
+
+func test_generated_passive_nodes_load() -> void:
+	var nodes: Dictionary[StringName, PassiveNodeDef] = DataRegistry.load_passive_nodes(
+		DataRegistry.PASSIVE_NODES_PATH
+	)
+	assert_int(nodes.size()).is_greater_equal(4)
+
+
+func test_missing_passive_nodes_return_empty_with_error() -> void:
+	(
+		assert_error(
+			func() -> void: DataRegistry.load_passive_nodes("res://data/generated/nope.tres")
+		)
+		. is_push_error(
+			"DataRegistry: res://data/generated/nope.tres not found; run tools/import_data.gd"
+		)
+	)
+
+
+func test_wrong_resource_type_logs_error() -> void:
+	(
+		assert_error(
+			func() -> void: DataRegistry.load_passive_nodes(DataRegistry.BALANCE_PARAMS_PATH)
+		)
+		. is_push_error(
+			"DataRegistry: %s is not a PassiveNodeTable resource" % DataRegistry.BALANCE_PARAMS_PATH
+		)
+	)

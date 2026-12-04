@@ -9,6 +9,8 @@ enemies,xp_growth_t2,1.10,XP growth per zone in the middle tier
 enemies,gold_divisor,2,Gold per enemy = life / gold_divisor
 enemies,enemies_per_zone,10,Enemies to defeat to clear a zone
 enemies,min_time_per_enemy_sec,1.0,Maximum spawn rate (seconds per enemy)
+enemies,miniboss_every_zones,10,A miniboss closes every Nth zone (unless it is an Area Boss zone)
+enemies,area_boss_every_zones,50,An Area Boss closes every Nth zone
 enemies,miniboss_life_mult,5,Miniboss life multiplier (every 10 zones)
 enemies,area_boss_life_mult,10,Area boss life multiplier (every 50 zones)
 enemies,area_boss_timer_sec,30,Area boss DPS check timer
@@ -41,3 +43,7 @@ prestige,embestida_ranks_per_enemy,2,Embestida: ranks needed to remove one enemy
 prestige,embestida_min_enemies,5,Embestida: minimum enemies per zone
 offline,offline_cap_hours,4,Offline progress cap (hours)
 offline,offline_efficiency,0.5,Offline efficiency relative to active play
+combat,click_base_damage,5,Flat damage of a manual click (dominant early in a run)
+combat,click_dps_fraction,0.1,Share of passive DPS added to each click
+combat,sim_tick_sec,0.1,Fixed simulation step for active combat (seconds)
+placeholder,placeholder_gear_lag_zones,3,Until loot (M4): weapon iLvl = current zone minus this lag
