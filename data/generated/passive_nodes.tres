@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="PassiveNodeTable" format=3]
+
+[ext_resource type="Script" path="res://src/defs/passive_node_table.gd" id="1_7oexd"]
+
+[resource]
+script = ExtResource("1_7oexd")
+rows = Array[Dictionary]([{
+"branch": "might",
+"class_id": "warrior",
+"id": "warrior_brute_force",
+"kind": "minor",
+"max_ranks": 10,
+"requires": Array[String]([]),
+"stat": "damage_pct",
+"value_per_rank": 0.04
+}, {
+"branch": "might",
+"class_id": "warrior",
+"id": "warrior_battle_rhythm",
+"kind": "minor",
+"max_ranks": 10,
+"requires": Array[String]([]),
+"stat": "attack_speed_pct",
+"value_per_rank": 0.04
+}, {
+"branch": "might",
+"class_id": "warrior",
+"id": "warrior_heavy_hands",
+"kind": "minor",
+"max_ranks": 10,
+"requires": Array[String]([]),
+"stat": "click_pct",
+"value_per_rank": 0.1
+}, {
+"branch": "might",
+"class_id": "warrior",
+"id": "warrior_might_mastery",
+"kind": "mastery",
+"max_ranks": -1,
+"requires": Array[String](["warrior_brute_force", "warrior_battle_rhythm"]),
+"stat": "damage_pct",
+"value_per_rank": 0.04
+}])

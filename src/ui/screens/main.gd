@@ -1,8 +1,125 @@
 extends Control
-## Placeholder main screen for milestone M0.
+## Placeholder combat screen (M2): zone, enemy, resources and the passive tree.
+##
+## Reads the Game session every frame and sends commands to the Game autoload; it
+## never mutates game state itself.
 
+const PERCENT_DECIMALS: int = 0
+
+var _style: NumberStyle
+## Per node id: {"button": Button, "label": Label}.
+var _node_rows: Dictionary[StringName, Dictionary] = {}
+
+@onready var _zone_label: Label = %ZoneLabel
+@onready var _enemy_label: Label = %EnemyLabel
+@onready var _enemy_life: ProgressBar = %EnemyLife
+@onready var _enemy_life_label: Label = %EnemyLifeLabel
+@onready var _attack_button: Button = %AttackButton
+@onready var _boss_locked_label: Label = %BossLockedLabel
+@onready var _auto_advance: CheckButton = %AutoAdvance
+@onready var _stats_label: Label = %StatsLabel
 @onready var _version_label: Label = %VersionLabel
+@onready var _level_label: Label = %LevelLabel
+@onready var _rank_cost_label: Label = %RankCostLabel
+@onready var _node_list: VBoxContainer = %NodeList
 
 
 func _ready() -> void:
+	_style = NumberStyle.from_translations(tr)
 	_version_label.text = tr("UI_VERSION").format({"version": GameVersion.current()})
+	_attack_button.pressed.connect(Game.click)
+	_auto_advance.toggled.connect(Game.set_auto_advance)
+	Game.start()
+	_auto_advance.set_pressed_no_signal(Game.session.run.auto_advance)
+	Game.session.combat.boss_locked.connect(_on_boss_locked)
+	Game.session.combat.zone_changed.connect(_on_zone_changed)
+	_build_tree()
+
+
+func _process(_delta: float) -> void:
+	if not Game.is_running():
+		return
+	var session: GameSession = Game.session
+	var run: RunState = session.run
+	_zone_label.text = tr("UI_ZONE").format({"zone": run.zone})
+	var enemy_text: String = tr("UI_ENEMY").format(
+		{"current": run.kills_in_zone + 1, "total": session.combat.enemies_to_clear()}
+	)
+	if session.combat.is_miniboss():
+		enemy_text += " — " + tr("UI_MINIBOSS")
+	_enemy_label.text = enemy_text
+	var max_life: BigNumber = run.enemy_max_life
+	_enemy_life.value = 0.0 if max_life.is_zero() else run.enemy_life.div(max_life).to_float()
+	_enemy_life_label.text = "%s / %s" % [_fmt(run.enemy_life), _fmt(max_life)]
+	_stats_label.text = (
+		"\n"
+		. join(
+			[
+				tr("UI_GOLD").format({"value": _fmt(run.gold)}),
+				tr("UI_XP").format({"value": _fmt(run.xp)}),
+				tr("UI_DPS").format({"value": _fmt(session.stats.passive_dps(run))}),
+				tr("UI_CLICK_DAMAGE").format({"value": _fmt(session.stats.click_damage(run))}),
+				tr("UI_RUN_TIME").format({"value": _format_time(run.elapsed_sec)}),
+			]
+		)
+	)
+	_level_label.text = tr("UI_LEVEL").format({"value": run.level()})
+	_rank_cost_label.text = tr("UI_RANK_COST").format(
+		{"value": _fmt(session.tree.next_rank_cost(run))}
+	)
+	_refresh_tree()
+
+
+func _build_tree() -> void:
+	for node: PassiveNodeDef in Game.session.tree.nodes_of_class(GameSession.DEFAULT_CLASS):
+		var row: HBoxContainer = HBoxContainer.new()
+		var label: Label = Label.new()
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var button: Button = Button.new()
+		button.text = "UI_BUY_RANK"
+		button.custom_minimum_size = Vector2(72, 48)
+		button.pressed.connect(Game.assign_rank.bind(node.id))
+		row.add_child(label)
+		row.add_child(button)
+		_node_list.add_child(row)
+		_node_rows[node.id] = {"button": button, "label": label}
+
+
+func _refresh_tree() -> void:
+	var session: GameSession = Game.session
+	for node_id: StringName in _node_rows:
+		var node: PassiveNodeDef = session.tree.node(node_id)
+		var rank: int = session.run.rank_of(node_id)
+		var ranks_text: String
+		if node.is_unlimited():
+			ranks_text = tr("UI_NODE_RANKS_UNLIMITED").format({"current": rank})
+		else:
+			ranks_text = tr("UI_NODE_RANKS").format({"current": rank, "max": node.max_ranks})
+		var percent: String = String.num(node.value_per_rank * 100.0, PERCENT_DECIMALS)
+		var lines: PackedStringArray = [
+			"%s  %s" % [tr(node.name_key()), ranks_text],
+			tr(node.description_key()).format({"value": percent}),
+		]
+		if not session.tree.is_unlocked(session.run, node_id):
+			lines.append(tr("UI_NODE_LOCKED"))
+		var row: Dictionary = _node_rows[node_id]
+		(row["label"] as Label).text = "\n".join(lines)
+		(row["button"] as Button).disabled = not session.tree.can_assign(session.run, node_id)
+
+
+func _on_boss_locked(_zone: int) -> void:
+	_boss_locked_label.visible = true
+
+
+func _on_zone_changed(_zone: int) -> void:
+	_boss_locked_label.visible = false
+
+
+func _fmt(value: BigNumber) -> String:
+	return BigNumberFormatter.format(value, BigNumberFormatter.Notation.SUFFIX, _style)
+
+
+static func _format_time(seconds: float) -> String:
+	var total: int = int(seconds)
+	return "%d:%02d:%02d" % [total / 3600, (total / 60) % 60, total % 60]

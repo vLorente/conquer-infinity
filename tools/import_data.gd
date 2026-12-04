@@ -9,6 +9,7 @@ extends SceneTree
 
 const SOURCE_DIR: String = "res://data/source"
 const GENERATED_DIR: String = "res://data/generated"
+const LOCALIZATION_FILE: String = "res://localization/strings.csv"
 
 
 func _init() -> void:
@@ -23,6 +24,13 @@ func _init() -> void:
 				errors.append_array(importer.errors)
 				if resource != null:
 					outputs[BalanceParamsImporter.OUTPUT_FILE] = resource
+			PassiveNodesImporter.SOURCE_FILE:
+				var nodes_importer: PassiveNodesImporter = PassiveNodesImporter.new()
+				nodes_importer.translation_keys = _translation_keys()
+				var table: PassiveNodeTable = nodes_importer.import_table(CsvTable.load_file(path))
+				errors.append_array(nodes_importer.errors)
+				if table != null:
+					outputs[PassiveNodesImporter.OUTPUT_FILE] = table
 			_:
 				errors.append("%s: no importer registered for this file" % path)
 
@@ -43,6 +51,15 @@ func _init() -> void:
 		print("[import_data] wrote %s" % output_path)
 	print("[import_data] %d resource(s) generated." % outputs.size())
 	quit(0)
+
+
+## Keys (first column) of the localization table, used to validate references.
+func _translation_keys() -> PackedStringArray:
+	var keys: PackedStringArray = PackedStringArray()
+	var table: CsvTable = CsvTable.load_file(LOCALIZATION_FILE)
+	for row: Dictionary in table.rows:
+		keys.append(String(row.get("keys", "")))
+	return keys
 
 
 func _list_csv_files(dir_path: String) -> PackedStringArray:

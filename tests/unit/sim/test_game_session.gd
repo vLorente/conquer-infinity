@@ -1,0 +1,37 @@
+extends GdUnitTestSuite
+## Tests for GameSession (src/sim/game_session.gd).
+
+
+func test_default_template_puts_mastery_last() -> void:
+	var session: GameSession = SimFixtures.session()
+	var template: Array[StringName] = session.default_template()
+	assert_int(template.size()).is_equal(4)
+	assert_str(String(template[3])).is_equal("warrior_might_mastery")
+
+
+func test_snapshot_roundtrip_restores_progress() -> void:
+	var session: GameSession = SimFixtures.session({&"weapon_damage_base": 1e9})
+	session.advance(35.05, false)
+	var json: String = JSON.stringify(session.snapshot(), "", true, true)
+	var restored: GameSession = GameSession.from_snapshot(
+		SimFixtures.params({&"weapon_damage_base": 1e9}),
+		SimFixtures.nodes(),
+		JSON.parse_string(json)
+	)
+	assert_int(restored.run.zone).is_equal(session.run.zone)
+	assert_int(restored.run.kills_in_zone).is_equal(session.run.kills_in_zone)
+	assert_bool(restored.run.xp.is_equal_approx(session.run.xp)).is_true()
+	assert_int(restored.account.max_zone_reached).is_equal(session.account.max_zone_reached)
+	assert_int(restored.rng.master_seed).is_equal(42)
+
+
+func test_jump_uses_aggregate_model_without_advancing() -> void:
+	var session: GameSession = SimFixtures.session({&"weapon_damage_base": 1e9})
+	session.advance(500.0, true)
+	assert_int(session.run.zone).is_equal(1)
+	assert_bool(session.run.xp.is_zero()).is_false()
+
+
+func test_new_session_records_starting_zone() -> void:
+	var session: GameSession = SimFixtures.session()
+	assert_int(session.account.max_zone_reached).is_equal(1)

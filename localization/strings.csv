@@ -14,3 +14,29 @@ NUMBER_SUFFIX_24,Sp,Sp
 NUMBER_SUFFIX_27,Oc,Oc
 NUMBER_SUFFIX_30,No,No
 NUMBER_SUFFIX_33,Dc,Dc
+NODE_WARRIOR_BRUTE_FORCE_NAME,Brute Force,Fuerza Bruta
+NODE_WARRIOR_BRUTE_FORCE_DESC,+{value}% damage per rank,+{value}% de daño por rango
+NODE_WARRIOR_BATTLE_RHYTHM_NAME,Battle Rhythm,Ritmo de Batalla
+NODE_WARRIOR_BATTLE_RHYTHM_DESC,+{value}% attack speed per rank,+{value}% de velocidad de ataque por rango
+NODE_WARRIOR_HEAVY_HANDS_NAME,Heavy Hands,Manos Pesadas
+NODE_WARRIOR_HEAVY_HANDS_DESC,+{value}% click damage per rank,+{value}% de daño de clic por rango
+NODE_WARRIOR_MIGHT_MASTERY_NAME,Might Mastery,Maestría del Poderío
+NODE_WARRIOR_MIGHT_MASTERY_DESC,+{value}% damage per rank (unlimited),+{value}% de daño por rango (ilimitado)
+UI_ZONE,Zone {zone},Zona {zone}
+UI_ENEMY,Enemy {current}/{total},Enemigo {current}/{total}
+UI_MINIBOSS,Miniboss,Minijefe
+UI_BOSS_LOCKED,Area Boss ahead — coming in M3,Jefe de Área a continuación — llega en el M3
+UI_GOLD,Gold: {value},Oro: {value}
+UI_XP,XP: {value},XP: {value}
+UI_LEVEL,Level {value},Nivel {value}
+UI_DPS,DPS: {value},DPS: {value}
+UI_CLICK_DAMAGE,Click: {value},Clic: {value}
+UI_RUN_TIME,Run time: {value},Tiempo de run: {value}
+UI_AUTO_ADVANCE,Auto-advance,Auto-avance
+UI_ATTACK,Attack!,¡Atacar!
+UI_PASSIVE_TREE,Passive tree,Árbol pasivo
+UI_RANK_COST,Next rank: {value} XP,Siguiente rango: {value} XP
+UI_NODE_RANKS,{current}/{max},{current}/{max}
+UI_NODE_RANKS_UNLIMITED,{current},{current}
+UI_BUY_RANK,+1,+1
+UI_NODE_LOCKED,Locked,Bloqueado

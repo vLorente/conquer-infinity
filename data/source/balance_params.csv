@@ -41,3 +41,7 @@ prestige,embestida_ranks_per_enemy,2,Embestida: ranks needed to remove one enemy
 prestige,embestida_min_enemies,5,Embestida: minimum enemies per zone
 offline,offline_cap_hours,4,Offline progress cap (hours)
 offline,offline_efficiency,0.5,Offline efficiency relative to active play
+combat,click_base_damage,5,Flat damage of a manual click (dominant early in a run)
+combat,click_dps_fraction,0.1,Share of passive DPS added to each click
+combat,sim_tick_sec,0.1,Fixed simulation step for active combat (seconds)
+placeholder,placeholder_gear_lag_zones,3,Until loot (M4): weapon iLvl = current zone minus this lag
