@@ -15,7 +15,7 @@
 **Conquer Infinity** combina la satisfacción exponencial de los juegos incrementales con la profundidad mecánica y de equipo de los ARPG clásicos. El ciclo de juego se divide en cuatro fases interconectadas que evolucionan desde una experiencia activa hacia una gestión estratégica de *builds*:
 
 1. **Combate y Farmeo (Activo** $\rightarrow$ **Pasivo):**
-   * **Inicio de partida (*Early Run*):** El clic manual es la fuente principal de daño para derrotar enemigos y generar recursos iniciales.
+   * **Inicio de partida (*Early Run*):** Cada *run* empieza **sin ataque automático**: todo el daño proviene del clic manual, que golpea con el arma equipada (`Daño de clic = Daño del arma × (1 + % Daño de clic)`). Al asignar el **primer rango del árbol pasivo** se activa el ataque automático (*DPS pasivo*), que desde ese momento se suma a los clics.
    * **Avance de partida (*Mid/Late Run*):** A medida que se invierten puntos en el árbol pasivo y se equipa mejor botín, el daño automático (*DPS pasivo*) asume el protagonismo para limpiar oleadas de forma fluida.
    * **Recompensas:** Todos los enemigos otorgan **Oro** y **Experiencia (XP)** garantizados, además de una probabilidad controlada de soltar piezas de **Equipo**, **Catalizadores de Crafteo** o Cofres de Jefe.
    * **Progreso Offline:** Con el juego cerrado, el personaje sigue farmeando su zona actual con eficiencia reducida (ver doc. Progreso Offline y Plataforma).

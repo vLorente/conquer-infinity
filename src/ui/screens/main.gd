@@ -74,6 +74,8 @@ func _process(delta: float) -> void:
 			]
 		)
 	)
+	if not session.stats.has_auto_attack(run):
+		_stats_label.text += "\n" + tr("UI_AUTO_ATTACK_HINT")
 	_level_label.text = tr("UI_LEVEL").format({"value": run.level()})
 	_rank_cost_label.text = tr("UI_RANK_COST").format(
 		{"value": _fmt(session.tree.next_rank_cost(run))}

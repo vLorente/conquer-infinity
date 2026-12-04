@@ -44,3 +44,4 @@ UI_ENEMY_WITH_TAG,{enemy} — {tag},{enemy} — {tag}
 UI_ENEMY_LIFE,{current} / {max},{current} / {max}
 UI_NODE_TITLE,{name}  {ranks},{name}  {ranks}
 UI_SAVE_BLOCKED,Your save file could not be loaded. Progress is NOT being saved; your files are kept untouched.,No se pudo cargar tu partida guardada. El progreso NO se está guardando; tus archivos se conservan intactos.
+UI_AUTO_ATTACK_HINT,Assign your first passive rank to start attacking automatically.,Asigna tu primer rango pasivo para empezar a atacar automáticamente.
