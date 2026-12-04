@@ -40,3 +40,7 @@ UI_NODE_RANKS,{current}/{max},{current}/{max}
 UI_NODE_RANKS_UNLIMITED,{current},{current}
 UI_BUY_RANK,+1,+1
 UI_NODE_LOCKED,Locked,Bloqueado
+UI_ENEMY_WITH_TAG,{enemy} — {tag},{enemy} — {tag}
+UI_ENEMY_LIFE,{current} / {max},{current} / {max}
+UI_NODE_TITLE,{name}  {ranks},{name}  {ranks}
+UI_SAVE_BLOCKED,Your save file could not be loaded. Progress is NOT being saved; your files are kept untouched.,No se pudo cargar tu partida guardada. El progreso NO se está guardando; tus archivos se conservan intactos.

@@ -6,9 +6,11 @@ extends RefCounted
 ## version-N dictionary into a version-(N+1) dictionary. Migrations run in a chain
 ## until [member current_version] is reached. Every migration needs a test with a
 ## fixture of the previous version (skill: migracion-guardado).
+##
+## History: v1 (M1) stored an empty "run"; v2 (M2) stores [RunState] there.
 
 ## Schema version written by this build of the game.
-const CURRENT_VERSION: int = 1
+const CURRENT_VERSION: int = 2
 
 var current_version: int = CURRENT_VERSION
 var migrations: Dictionary[int, Callable] = {}
@@ -21,6 +23,22 @@ func _init(
 ) -> void:
 	current_version = p_current_version
 	migrations = p_migrations
+	if migrations.is_empty() and current_version == CURRENT_VERSION:
+		migrations = default_migrations()
+
+
+## Migration chain of the current schema.
+static func default_migrations() -> Dictionary[int, Callable]:
+	return {1: migrate_v1_to_v2}
+
+
+## v1 → v2: "run" becomes a RunState dictionary. v1 builds only wrote an empty run,
+## so a missing or non-dictionary value becomes {} (a fresh run; account progress kept).
+static func migrate_v1_to_v2(data: Dictionary) -> Dictionary:
+	var result: Dictionary = data.duplicate(true)
+	if not result.get("run") is Dictionary:
+		result["run"] = {}
+	return result
 
 
 ## Returns [param data] upgraded to [member current_version], or an empty dictionary

@@ -9,6 +9,8 @@ enemies,xp_growth_t2,1.10,XP growth per zone in the middle tier
 enemies,gold_divisor,2,Gold per enemy = life / gold_divisor
 enemies,enemies_per_zone,10,Enemies to defeat to clear a zone
 enemies,min_time_per_enemy_sec,1.0,Maximum spawn rate (seconds per enemy)
+enemies,miniboss_every_zones,10,A miniboss closes every Nth zone (unless it is an Area Boss zone)
+enemies,area_boss_every_zones,50,An Area Boss closes every Nth zone
 enemies,miniboss_life_mult,5,Miniboss life multiplier (every 10 zones)
 enemies,area_boss_life_mult,10,Area boss life multiplier (every 50 zones)
 enemies,area_boss_timer_sec,30,Area boss DPS check timer

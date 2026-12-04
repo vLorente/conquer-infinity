@@ -22,7 +22,7 @@ func _init(
 	nodes: Dictionary[StringName, PassiveNodeDef],
 	p_account: AccountState = AccountState.new(),
 	p_run: RunState = RunState.new(),
-	p_rng: RngStreams = RngStreams.create_random()
+	p_rng: RngStreams = RngStreams.new()
 ) -> void:
 	account = p_account
 	run = p_run
@@ -37,6 +37,7 @@ func _init(
 
 
 ## Builds a session from a save snapshot ({"account", "run", "rng"}).
+## A snapshot without RNG data gets the tolerant defaults of [method RngStreams.from_dict].
 static func from_snapshot(
 	params: BalanceParams, nodes: Dictionary[StringName, PassiveNodeDef], data: Dictionary
 ) -> GameSession:
@@ -45,7 +46,7 @@ static func from_snapshot(
 		nodes,
 		AccountState.from_dict(data.get("account", {})),
 		RunState.from_dict(data.get("run", {})),
-		RngStreams.from_dict(data.get("rng", {})) if data.has("rng") else RngStreams.create_random()
+		RngStreams.from_dict(data.get("rng", {}))
 	)
 
 

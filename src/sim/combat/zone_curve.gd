@@ -7,9 +7,6 @@ extends RefCounted
 
 enum EncounterType { STANDARD, MINIBOSS, AREA_BOSS }
 
-const MINIBOSS_EVERY: int = 10
-const AREA_BOSS_EVERY: int = 50
-
 var _params: BalanceParams
 
 
@@ -18,10 +15,10 @@ func _init(params: BalanceParams) -> void:
 
 
 ## Encounter type of the last enemy of [param zone].
-static func zone_encounter(zone: int) -> EncounterType:
-	if zone % AREA_BOSS_EVERY == 0:
+func zone_encounter(zone: int) -> EncounterType:
+	if zone % _params.get_int(&"area_boss_every_zones") == 0:
 		return EncounterType.AREA_BOSS
-	if zone % MINIBOSS_EVERY == 0:
+	if zone % _params.get_int(&"miniboss_every_zones") == 0:
 		return EncounterType.MINIBOSS
 	return EncounterType.STANDARD
 
@@ -47,7 +44,7 @@ func enemy_xp(zone: int) -> BigNumber:
 
 ## Gold granted by a standard enemy of [param zone] (life / gold_divisor).
 func enemy_gold(zone: int) -> BigNumber:
-	return enemy_life(zone).mul_scalar(1.0 / _params.get_value(&"gold_divisor"))
+	return enemy_life(zone).mul_scalar_in_place(1.0 / _params.get_value(&"gold_divisor"))
 
 
 ## Reward multiplier of enemy [param index]: minibosses give their life multiplier.

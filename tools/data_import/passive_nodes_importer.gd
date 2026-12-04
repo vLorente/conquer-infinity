@@ -12,6 +12,8 @@ const REQUIRED_COLUMNS: PackedStringArray = [
 	"id", "class_id", "branch", "kind", "max_ranks", "stat", "value_per_rank", "requires"
 ]
 const REQUIRES_SEPARATOR: String = ";"
+## Upper bound accepted for limited nodes (data sanity check, not a balance value).
+const MAX_LIMITED_RANKS: int = 10
 
 ## Validation errors of the last import. Empty means success.
 var errors: PackedStringArray = PackedStringArray()
@@ -39,13 +41,46 @@ func import_table(table: CsvTable) -> PassiveNodeTable:
 			continue
 		ids[parsed["id"]] = row["_line"]
 		result.rows.append(parsed)
-	for parsed: Dictionary in result.rows:
-		for required: String in parsed["requires"]:
-			if not ids.has(required):
-				errors.append(
-					"%s: '%s' requires unknown node '%s'" % [table.path, parsed["id"], required]
-				)
+	_check_requirements(table.path, result.rows)
 	return result if errors.is_empty() else null
+
+
+## Prerequisites must exist, belong to the same class and never be the node itself.
+## A Mastery node must require exactly every limited node of its class and branch
+## (GDD Passive Tree §3.4: it unlocks when a whole branch is maxed).
+func _check_requirements(path: String, rows: Array[Dictionary]) -> void:
+	var by_id: Dictionary[String, Dictionary] = {}
+	for parsed: Dictionary in rows:
+		by_id[parsed["id"]] = parsed
+	for parsed: Dictionary in rows:
+		var node_id: String = parsed["id"]
+		for required: String in parsed["requires"]:
+			if required == node_id:
+				errors.append("%s: '%s' requires itself" % [path, node_id])
+			elif not by_id.has(required):
+				errors.append("%s: '%s' requires unknown node '%s'" % [path, node_id, required])
+			elif by_id[required]["class_id"] != parsed["class_id"]:
+				errors.append("%s: '%s' requires '%s' of another class" % [path, node_id, required])
+		if parsed["kind"] != "mastery":
+			continue
+		var branch_nodes: Array[String] = []
+		for other: Dictionary in rows:
+			if (
+				other["kind"] != "mastery"
+				and other["class_id"] == parsed["class_id"]
+				and other["branch"] == parsed["branch"]
+			):
+				branch_nodes.append(other["id"])
+		var required_sorted: Array[String] = parsed["requires"].duplicate()
+		required_sorted.sort()
+		branch_nodes.sort()
+		if required_sorted != branch_nodes:
+			errors.append(
+				(
+					"%s: mastery '%s' must require every node of its branch %s"
+					% [path, node_id, branch_nodes]
+				)
+			)
 
 
 func _parse_row(row: Dictionary, where: String) -> Dictionary:
@@ -55,6 +90,8 @@ func _parse_row(row: Dictionary, where: String) -> Dictionary:
 		problems.append("id must be non-empty snake_case, got '%s'" % node_id)
 	if String(row["class_id"]).is_empty():
 		problems.append("empty class_id")
+	if String(row["branch"]).is_empty():
+		problems.append("empty branch")
 	if not row["kind"] in PassiveNodeDef.KINDS:
 		problems.append("unknown kind '%s'" % row["kind"])
 	if not row["stat"] in PassiveNodeDef.STATS:
@@ -66,8 +103,8 @@ func _parse_row(row: Dictionary, where: String) -> Dictionary:
 		var max_ranks: int = max_ranks_text.to_int()
 		if row["kind"] == "mastery" and max_ranks != PassiveNodeDef.UNLIMITED_RANKS:
 			problems.append("mastery nodes must have max_ranks -1")
-		elif row["kind"] != "mastery" and (max_ranks < 1 or max_ranks > 10):
-			problems.append("max_ranks must be 1..10, got %d" % max_ranks)
+		elif row["kind"] != "mastery" and (max_ranks < 1 or max_ranks > MAX_LIMITED_RANKS):
+			problems.append("max_ranks must be 1..%d, got %d" % [MAX_LIMITED_RANKS, max_ranks])
 	var value_text: String = row["value_per_rank"]
 	if not value_text.is_valid_float() or value_text.to_float() <= 0.0:
 		problems.append("value_per_rank must be a positive number, got '%s'" % value_text)

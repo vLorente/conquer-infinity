@@ -35,3 +35,13 @@ func test_jump_uses_aggregate_model_without_advancing() -> void:
 func test_new_session_records_starting_zone() -> void:
 	var session: GameSession = SimFixtures.session()
 	assert_int(session.account.max_zone_reached).is_equal(1)
+
+
+func test_snapshot_without_rng_key_loads() -> void:
+	var data: Dictionary = SimFixtures.session().snapshot()
+	data.erase("rng")
+	var restored: GameSession = GameSession.from_snapshot(
+		SimFixtures.params(), SimFixtures.nodes(), data
+	)
+	assert_object(restored.rng).is_not_null()
+	assert_int(restored.run.zone).is_equal(1)

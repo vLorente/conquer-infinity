@@ -5,8 +5,11 @@ extends Control
 ## never mutates game state itself.
 
 const PERCENT_DECIMALS: int = 0
+## The screen redraws its texts ten times per second instead of every frame.
+const REFRESH_INTERVAL_SEC: float = 0.1
 
 var _style: NumberStyle
+var _since_refresh: float = REFRESH_INTERVAL_SEC
 ## Per node id: {"button": Button, "label": Label}.
 var _node_rows: Dictionary[StringName, Dictionary] = {}
 
@@ -22,6 +25,7 @@ var _node_rows: Dictionary[StringName, Dictionary] = {}
 @onready var _level_label: Label = %LevelLabel
 @onready var _rank_cost_label: Label = %RankCostLabel
 @onready var _node_list: VBoxContainer = %NodeList
+@onready var _save_blocked_label: Label = %SaveBlockedLabel
 
 
 func _ready() -> void:
@@ -34,11 +38,16 @@ func _ready() -> void:
 	Game.session.combat.boss_locked.connect(_on_boss_locked)
 	Game.session.combat.zone_changed.connect(_on_zone_changed)
 	_build_tree()
+	_save_blocked_label.visible = Game.is_save_blocked()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not Game.is_running():
 		return
+	_since_refresh += delta
+	if _since_refresh < REFRESH_INTERVAL_SEC:
+		return
+	_since_refresh = 0.0
 	var session: GameSession = Game.session
 	var run: RunState = session.run
 	_zone_label.text = tr("UI_ZONE").format({"zone": run.zone})
@@ -46,11 +55,13 @@ func _process(_delta: float) -> void:
 		{"current": run.kills_in_zone + 1, "total": session.combat.enemies_to_clear()}
 	)
 	if session.combat.is_miniboss():
-		enemy_text += " — " + tr("UI_MINIBOSS")
+		enemy_text = tr("UI_ENEMY_WITH_TAG").format({"enemy": enemy_text, "tag": tr("UI_MINIBOSS")})
 	_enemy_label.text = enemy_text
 	var max_life: BigNumber = run.enemy_max_life
 	_enemy_life.value = 0.0 if max_life.is_zero() else run.enemy_life.div(max_life).to_float()
-	_enemy_life_label.text = "%s / %s" % [_fmt(run.enemy_life), _fmt(max_life)]
+	_enemy_life_label.text = tr("UI_ENEMY_LIFE").format(
+		{"current": _fmt(run.enemy_life), "max": _fmt(max_life)}
+	)
 	_stats_label.text = (
 		"\n"
 		. join(
@@ -98,7 +109,7 @@ func _refresh_tree() -> void:
 			ranks_text = tr("UI_NODE_RANKS").format({"current": rank, "max": node.max_ranks})
 		var percent: String = String.num(node.value_per_rank * 100.0, PERCENT_DECIMALS)
 		var lines: PackedStringArray = [
-			"%s  %s" % [tr(node.name_key()), ranks_text],
+			tr("UI_NODE_TITLE").format({"name": tr(node.name_key()), "ranks": ranks_text}),
 			tr(node.description_key()).format({"value": percent}),
 		]
 		if not session.tree.is_unlocked(session.run, node_id):

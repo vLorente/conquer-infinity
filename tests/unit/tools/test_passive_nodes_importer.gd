@@ -92,3 +92,31 @@ func test_generated_table_matches_source() -> void:
 	)
 	assert_bool(nodes.has(&"warrior_might_mastery")).is_true()
 	assert_bool(nodes[&"warrior_might_mastery"].is_unlimited()).is_true()
+
+
+func test_mastery_must_require_whole_branch() -> void:
+	var importer: PassiveNodesImporter = _import(
+		[
+			"a,warrior,might,minor,10,damage_pct,0.04,",
+			"b,warrior,might,minor,10,click_pct,0.1,",
+			"m,warrior,might,mastery,-1,damage_pct,0.04,a",
+		]
+	)
+	assert_str(" ".join(importer.errors)).contains("must require every node of its branch")
+
+
+func test_self_requirement_fails() -> void:
+	var importer: PassiveNodesImporter = _import(["a,warrior,might,minor,10,damage_pct,0.04,a"])
+	assert_str(" ".join(importer.errors)).contains("requires itself")
+
+
+func test_requirement_from_other_class_fails() -> void:
+	var importer: PassiveNodesImporter = _import(
+		["a,ranger,might,minor,10,damage_pct,0.04,", "b,warrior,might,minor,10,damage_pct,0.04,a"]
+	)
+	assert_str(" ".join(importer.errors)).contains("of another class")
+
+
+func test_empty_branch_fails() -> void:
+	var importer: PassiveNodesImporter = _import(["a,warrior,,minor,10,damage_pct,0.04,"])
+	assert_str(" ".join(importer.errors)).contains("empty branch")

@@ -66,12 +66,15 @@ func test_mastery_requires_full_prerequisites() -> void:
 	assert_bool(_tree.is_unlocked(_state, MASTERY)).is_false()
 	for _i: int in 10:
 		_tree.assign(_state, RHYTHM)
+	assert_bool(_tree.is_unlocked(_state, MASTERY)).is_false()
+	for _i: int in 10:
+		_tree.assign(_state, HANDS)
 	assert_bool(_tree.is_unlocked(_state, MASTERY)).is_true()
 
 
 func test_mastery_has_no_rank_limit() -> void:
 	_rich()
-	for node_id: StringName in [BRUTE, RHYTHM]:
+	for node_id: StringName in [BRUTE, RHYTHM, HANDS]:
 		for _i: int in 10:
 			_tree.assign(_state, node_id)
 	for _i: int in 50:

@@ -162,3 +162,118 @@ func test_auto_assign_template_buys_ranks() -> void:
 	_combat.tick(60.0)
 	assert_int(_run.total_ranks).is_greater(0)
 	assert_bool(_run.xp.lt(_session.tree.next_rank_cost(_run))).is_true()
+
+
+func test_aggregate_clear_unlocks_next_zone() -> void:
+	var run: RunState = RunState.new()
+	run.kills_in_zone = 8
+	_setup({&"weapon_damage_base": 1e9}, run)
+	_combat.advance_aggregate(5.0)
+	assert_int(_run.zone).is_equal(1)
+	assert_int(_run.highest_zone).is_equal(2)
+
+
+func test_aggregate_in_area_boss_zone_keeps_zone_locked() -> void:
+	var run: RunState = RunState.new()
+	run.zone = 50
+	run.highest_zone = 50
+	_setup({&"weapon_damage_base": 1e12}, run)
+	_combat.advance_aggregate(95.0)
+	assert_int(_run.highest_zone).is_equal(50)
+	var xp_per_enemy: float = _session.curve.enemy_xp(50).to_float()
+	assert_float(_run.xp.to_float() / xp_per_enemy).is_equal_approx(95.0, 0.5)
+
+
+func test_aggregate_in_miniboss_zone_pays_miniboss_rewards() -> void:
+	var run: RunState = RunState.new()
+	run.zone = 10
+	_setup({&"weapon_damage_base": 1e12}, run)
+	_combat.advance_aggregate(10.0)
+	var xp_per_enemy: float = _session.curve.enemy_xp(10).to_float()
+	assert_float(_run.xp.to_float() / xp_per_enemy).is_equal_approx(14.0, 1e-6)
+
+
+func test_aggregate_starting_mid_enemy_keeps_partial_progress() -> void:
+	_setup()
+	var dps: float = _session.stats.passive_dps(_run).to_float()
+	var life: float = _run.enemy_max_life.to_float()
+	_combat.advance_aggregate(0.5)
+	assert_float(_run.enemy_life.to_float()).is_equal_approx(life - dps * 0.5, 1e-6)
+	assert_float(_run.enemy_alive_sec).is_equal_approx(0.5, 1e-9)
+	_combat.advance_aggregate(life / dps - 0.5 + 0.01)
+	assert_int(_run.kills_in_zone).is_equal(1)
+
+
+func test_aggregate_with_zero_dps_changes_nothing() -> void:
+	_setup({&"weapon_damage_base": 0.0})
+	_combat.advance_aggregate(1000.0)
+	assert_bool(_run.xp.is_zero()).is_true()
+	assert_int(_run.kills_in_zone).is_equal(0)
+
+
+func test_leftover_time_carries_inside_one_step() -> void:
+	_setup({&"weapon_damage_base": 1e9, &"min_time_per_enemy_sec": 0.04})
+	_combat.tick(0.1)
+	assert_int(_killed.size()).is_equal(2)
+	assert_float(_run.enemy_alive_sec).is_equal_approx(0.02, 1e-9)
+
+
+func test_click_after_minimum_time_kills_immediately() -> void:
+	_setup({&"click_base_damage": 1e9, &"weapon_damage_base": 0.0})
+	_combat.tick(1.0)
+	_combat.click()
+	assert_int(_killed.size()).is_equal(1)
+
+
+func test_miniboss_kill_pays_multiplied_rewards() -> void:
+	var run: RunState = RunState.new()
+	run.zone = 10
+	run.kills_in_zone = 9
+	_setup({&"weapon_damage_base": 1e12}, run)
+	_combat.tick(1.0)
+	var mult: float = SimFixtures.params().get_value(&"miniboss_life_mult")
+	assert_float(_run.xp.div(_session.curve.enemy_xp(10)).to_float()).is_equal_approx(mult, 1e-9)
+	assert_float(_run.gold.div(_session.curve.enemy_gold(10)).to_float()).is_equal_approx(
+		mult, 1e-9
+	)
+
+
+func test_change_to_current_zone_is_rejected() -> void:
+	_setup()
+	assert_bool(_combat.change_zone(1)).is_false()
+
+
+func test_saved_live_enemy_is_not_respawned() -> void:
+	var run: RunState = RunState.new()
+	run.kills_in_zone = 3
+	run.enemy_max_life = BigNumber.from_float(100.0)
+	run.enemy_life = BigNumber.from_float(40.0)
+	_setup({}, run)
+	assert_float(_run.enemy_life.to_float()).is_equal(40.0)
+	assert_int(_run.kills_in_zone).is_equal(3)
+
+
+func test_invalid_saved_kills_are_reset() -> void:
+	var run: RunState = RunState.new()
+	run.kills_in_zone = 99
+	run.enemy_max_life = BigNumber.from_float(100.0)
+	run.enemy_life = BigNumber.from_float(40.0)
+	_setup({}, run)
+	assert_int(_run.kills_in_zone).is_equal(0)
+	assert_bool(_run.enemy_life.is_equal_approx(_session.curve.enemy_life(1))).is_true()
+
+
+func test_zero_or_negative_tick_does_nothing() -> void:
+	_setup()
+	var life: float = _run.enemy_life.to_float()
+	_combat.tick(0.0)
+	_combat.tick(-3.0)
+	assert_float(_run.enemy_life.to_float()).is_equal(life)
+	assert_float(_run.elapsed_sec).is_equal(0.0)
+
+
+func test_jump_keeps_pending_step_time() -> void:
+	_setup({&"weapon_damage_base": 1e9})
+	_combat.tick(0.95)
+	_combat.advance_aggregate(0.06)
+	assert_int(_killed.size() + _run.kills_in_zone).is_greater_equal(1)

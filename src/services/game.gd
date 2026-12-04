@@ -28,7 +28,13 @@ func start() -> void:
 			DataRegistry.balance, DataRegistry.passive_nodes, loader.data
 		)
 	else:
-		session = GameSession.new(DataRegistry.balance, DataRegistry.passive_nodes)
+		session = GameSession.new(
+			DataRegistry.balance,
+			DataRegistry.passive_nodes,
+			AccountState.new(),
+			RunState.new(),
+			RngStreams.create_random()
+		)
 	SaveService.set_snapshot_provider(session.snapshot)
 	_running = true
 	session_started.emit()
@@ -37,6 +43,12 @@ func start() -> void:
 ## True once [method start] has run.
 func is_running() -> bool:
 	return _running
+
+
+## True when progress is not being saved because the save on disk is unusable
+## (corrupt or from a newer build). The UI must warn the player.
+func is_save_blocked() -> bool:
+	return SaveService.writes_blocked()
 
 
 ## Manual attack on the current enemy.

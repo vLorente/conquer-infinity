@@ -37,7 +37,7 @@ rows = Array[Dictionary]([{
 "id": "warrior_might_mastery",
 "kind": "mastery",
 "max_ranks": -1,
-"requires": Array[String](["warrior_brute_force", "warrior_battle_rhythm"]),
+"requires": Array[String](["warrior_brute_force", "warrior_battle_rhythm", "warrior_heavy_hands"]),
 "stat": "damage_pct",
 "value_per_rank": 0.04
 }])

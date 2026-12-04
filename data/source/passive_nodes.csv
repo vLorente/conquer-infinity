@@ -2,4 +2,4 @@ id,class_id,branch,kind,max_ranks,stat,value_per_rank,requires
 warrior_brute_force,warrior,might,minor,10,damage_pct,0.04,
 warrior_battle_rhythm,warrior,might,minor,10,attack_speed_pct,0.04,
 warrior_heavy_hands,warrior,might,minor,10,click_pct,0.10,
-warrior_might_mastery,warrior,might,mastery,-1,damage_pct,0.04,warrior_brute_force;warrior_battle_rhythm
+warrior_might_mastery,warrior,might,mastery,-1,damage_pct,0.04,warrior_brute_force;warrior_battle_rhythm;warrior_heavy_hands

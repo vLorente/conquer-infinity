@@ -37,6 +37,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "UI_GAME_TITLE"
 
+[node name="SaveBlockedLabel" type="Label" parent="Margin/Columns/Combat"]
+unique_name_in_owner = true
+visible = false
+modulate = Color(1, 0.45, 0.4, 1)
+layout_mode = 2
+autowrap_mode = 3
+text = "UI_SAVE_BLOCKED"
+
 [node name="ZoneLabel" type="Label" parent="Margin/Columns/Combat"]
 unique_name_in_owner = true
 layout_mode = 2

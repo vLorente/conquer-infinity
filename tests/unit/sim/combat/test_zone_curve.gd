@@ -36,10 +36,10 @@ func test_life_is_finite_at_high_zones() -> void:
 
 
 func test_encounter_types() -> void:
-	assert_int(ZoneCurve.zone_encounter(9)).is_equal(ZoneCurve.EncounterType.STANDARD)
-	assert_int(ZoneCurve.zone_encounter(10)).is_equal(ZoneCurve.EncounterType.MINIBOSS)
-	assert_int(ZoneCurve.zone_encounter(50)).is_equal(ZoneCurve.EncounterType.AREA_BOSS)
-	assert_int(ZoneCurve.zone_encounter(100)).is_equal(ZoneCurve.EncounterType.AREA_BOSS)
+	assert_int(_curve.zone_encounter(9)).is_equal(ZoneCurve.EncounterType.STANDARD)
+	assert_int(_curve.zone_encounter(10)).is_equal(ZoneCurve.EncounterType.MINIBOSS)
+	assert_int(_curve.zone_encounter(50)).is_equal(ZoneCurve.EncounterType.AREA_BOSS)
+	assert_int(_curve.zone_encounter(100)).is_equal(ZoneCurve.EncounterType.AREA_BOSS)
 
 
 func test_miniboss_is_last_enemy_of_tenth_zone() -> void:
@@ -68,3 +68,12 @@ func test_weapon_damage_uses_weapon_rates() -> void:
 func test_levels_below_one_clamp_to_one() -> void:
 	assert_bool(_curve.enemy_life(0).is_equal_approx(_curve.enemy_life(1))).is_true()
 	assert_bool(_curve.weapon_damage(-5).is_equal_approx(_curve.weapon_damage(1))).is_true()
+
+
+func test_encounter_frequencies_come_from_data() -> void:
+	var curve: ZoneCurve = ZoneCurve.new(
+		SimFixtures.params({&"miniboss_every_zones": 5, &"area_boss_every_zones": 20})
+	)
+	assert_int(curve.zone_encounter(5)).is_equal(ZoneCurve.EncounterType.MINIBOSS)
+	assert_int(curve.zone_encounter(20)).is_equal(ZoneCurve.EncounterType.AREA_BOSS)
+	assert_int(curve.zone_encounter(50)).is_equal(ZoneCurve.EncounterType.MINIBOSS)

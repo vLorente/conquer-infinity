@@ -21,16 +21,22 @@ func _ready() -> void:
 
 ## Loads the BalanceParams resource at [param path]. Logs an error when missing.
 static func load_balance_params(path: String) -> BalanceParams:
-	var resource: BalanceParams = _load_generated(path) as BalanceParams
-	return resource if resource != null else BalanceParams.new()
+	var resource: Resource = _load_generated(path)
+	if resource is BalanceParams:
+		return resource
+	if resource != null:
+		push_error("DataRegistry: %s is not a BalanceParams resource" % path)
+	return BalanceParams.new()
 
 
 ## Loads the passive node table at [param path] and builds the node definitions.
 static func load_passive_nodes(path: String) -> Dictionary[StringName, PassiveNodeDef]:
-	var table: PassiveNodeTable = _load_generated(path) as PassiveNodeTable
-	if table == null:
-		return {}
-	return table.build_nodes()
+	var resource: Resource = _load_generated(path)
+	if resource is PassiveNodeTable:
+		return (resource as PassiveNodeTable).build_nodes()
+	if resource != null:
+		push_error("DataRegistry: %s is not a PassiveNodeTable resource" % path)
+	return {}
 
 
 static func _load_generated(path: String) -> Resource:
