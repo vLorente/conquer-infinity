@@ -13,8 +13,6 @@ values = Dictionary[StringName, float]({
 &"block_reduction": 0.7,
 &"class_points_exponent": 1.5,
 &"class_points_zone_divisor": 10.0,
-&"click_base_damage": 5.0,
-&"click_dps_fraction": 0.1,
 &"damage_per_class_point": 0.04,
 &"defense_growth_t1": 1.18,
 &"defense_growth_t2": 1.1,

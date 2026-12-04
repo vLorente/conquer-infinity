@@ -21,6 +21,18 @@ static func nodes() -> Dictionary[StringName, PassiveNodeDef]:
 	return DataRegistry.load_passive_nodes(NODES_PATH)
 
 
-## A session with fixed seed built from [param overrides].
-static func session(overrides: Dictionary = {}, run: RunState = RunState.new()) -> GameSession:
-	return GameSession.new(params(overrides), nodes(), AccountState.new(), run, RngStreams.new(42))
+## A run with one rank of Battle Rhythm, so the automatic attack is active.
+static func active_run() -> RunState:
+	var run: RunState = RunState.new()
+	run.ranks[&"warrior_battle_rhythm"] = 1
+	run.total_ranks = 1
+	return run
+
+
+## A session with fixed seed built from [param overrides]. Without [param run] it
+## uses [method active_run]; pass RunState.new() for a fresh click-only run.
+static func session(overrides: Dictionary = {}, run: RunState = null) -> GameSession:
+	var state: RunState = run if run != null else active_run()
+	return GameSession.new(
+		params(overrides), nodes(), AccountState.new(), state, RngStreams.new(42)
+	)
