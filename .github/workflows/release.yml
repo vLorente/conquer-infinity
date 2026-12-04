@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+env:
+  GODOT_VERSION: "4.7.1"
+
+permissions:
+  contents: write
+
+jobs:
+  export:
+    name: Export Windows & Linux
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Godot and export templates
+        run: bash tools/ci/install_godot.sh --with-templates
+      - name: Import project
+        run: $GODOT_BIN --headless --path . --import
+      - name: Run tests
+        run: bash tools/ci/run_tests.sh
+      - name: Export
+        run: |
+          mkdir -p build/windows build/linux
+          $GODOT_BIN --headless --path . --export-release "Windows Desktop" build/windows/ConquerInfinity.exe
+          $GODOT_BIN --headless --path . --export-release "Linux" build/linux/ConquerInfinity.x86_64
+      - name: Package
+        run: |
+          cd build
+          zip -r "ConquerInfinity-${GITHUB_REF_NAME}-windows.zip" windows
+          tar -czf "ConquerInfinity-${GITHUB_REF_NAME}-linux.tar.gz" linux
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/*.zip
+            build/*.tar.gz
+          generate_release_notes: true

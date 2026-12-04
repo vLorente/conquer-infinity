@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  GODOT_VERSION: "4.7.1"
+
+jobs:
+  lint:
+    name: Lint & format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "gdtoolkit==4.*"
+      - name: gdformat
+        run: gdformat --check src tests tools
+      - name: gdlint
+        run: gdlint src tests tools
+
+  test:
+    name: Data import & tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Install Godot
+        run: bash tools/ci/install_godot.sh
+      - name: Import project
+        run: $GODOT_BIN --headless --path . --import
+      - name: Import game data
+        run: $GODOT_BIN --headless --path . --script res://tools/import_data.gd
+      - name: Check generated data is up to date
+        run: git diff --exit-code -- data/generated
+      - name: Run gdUnit4 tests
+        run: bash tools/ci/run_tests.sh
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report
+          path: reports/
+          if-no-files-found: ignore
