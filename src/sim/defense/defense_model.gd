@@ -43,7 +43,7 @@ func wave_incoming_dps(state: RunState) -> BigNumber:
 func wave_net_loss_fraction(state: RunState) -> float:
 	var max_life: BigNumber = _stats.max_life(state)
 	var incoming: float = wave_incoming_dps(state).div(max_life).to_float()
-	return incoming - _params.get_value(&"life_regen_fraction")
+	return incoming - _stats.life_regen_fraction(state)
 
 
 ## Damage of one Area Boss hit after block ([param blocked]) and armor.

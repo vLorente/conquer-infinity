@@ -8,7 +8,7 @@ enum Phase { NONE, PENDING, ACTIVE, BROKEN }
 
 ## Seconds left on the DPS check timer (paused while the barrier is up).
 var time_left: float = 0.0
-## Barrier state: PENDING on the first encounter of the account, NONE otherwise.
+## Barrier state: PENDING until the account first defeats this boss, NONE after.
 var phase: Phase = Phase.NONE
 var phase_time_left: float = 0.0
 var phase_clicks: int = 0

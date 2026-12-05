@@ -55,7 +55,7 @@ La vida de los enemigos estándar crece de forma exponencial con un ritmo que se
 | :--- | :--- | :--- | :--- |
 | **Oleada estándar** | $\times 1$ | — | Modelo agregado (doc. Supervivencia §5.1). |
 | **Minijefe (cada 10)** | $\times 5$ | — | Golpes medianos. Recompensa (Oro y XP) $\times 5$. |
-| **Jefe de Área (cada 50)** | $\times 10$ | $30\text{ s}$ | Fase de clic solo en el primer encuentro de la cuenta. Recompensa (Oro y XP) $\times 10$. |
+| **Jefe de Área (cada 50)** | $\times 10$ | $30\text{ s}$ | Fase de clic hasta la primera victoria de la cuenta. Recompensa (Oro y XP) $\times 10$. |
 | **Jefe Maestro (cada 500)** | $\times 25$ | $60\text{ s}$ ($3$ fases) | Incluye Golpe Devastador. |
 
 * **Recompensas:** cada encuentro multiplica el Oro y la XP de un enemigo estándar de su zona por el mismo factor que su vida.

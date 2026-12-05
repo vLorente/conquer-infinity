@@ -74,9 +74,14 @@ func block_chance(_state: RunState) -> float:
 	return minf(_params.get_value(&"block_chance"), _params.get_value(&"block_max_chance"))
 
 
+## Life regenerated per second as a fraction of maximum life.
+func life_regen_fraction(_state: RunState) -> float:
+	return _params.get_value(&"life_regen_fraction")
+
+
 ## Life regenerated per second.
 func life_regen(state: RunState) -> BigNumber:
-	return max_life(state).mul_scalar_in_place(_params.get_value(&"life_regen_fraction"))
+	return max_life(state).mul_scalar_in_place(life_regen_fraction(state))
 
 
 ## Accuracy of the character (GDD Survival §7: grows with the level).

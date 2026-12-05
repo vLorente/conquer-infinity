@@ -7,8 +7,8 @@ extends RefCounted
 ## waves wear the character down with the aggregate damage model.
 ##
 ## The last enemy of every Area Boss zone is the boss: 30 s DPS check, hit-by-hit
-## attacks, evasion reduced by Exposure (clicks never miss) and, on the first
-## encounter of the account, a barrier that must be clicked down.
+## attacks, evasion reduced by Exposure (clicks never miss) and, until the account
+## first defeats that boss, a barrier to click down.
 ##
 ## Any defeat (death, timer, barrier) sends the character to the previous zone with
 ## full life and turns auto-advance off; [method challenge_boss] retries the boss.
@@ -23,7 +23,7 @@ signal enemy_killed(zone: int, index: int)
 signal zone_changed(zone: int)
 ## An Area Boss fight started.
 signal boss_started(zone: int)
-## The boss raised its barrier (first encounter of the account).
+## The boss raised its barrier (until the account first defeats that boss).
 signal boss_barrier_raised(zone: int)
 ## The barrier was clicked down in time.
 signal boss_barrier_broken(zone: int)
@@ -166,16 +166,27 @@ func next_boss_zone() -> int:
 	return ceili(float(_state.zone) / every) * every
 
 
+## Zone of the Area Boss blocking the run (the furthest zone reached is a boss zone
+## whose boss has not been beaten in this run), or -1 when none is pending.
+func pending_boss_zone() -> int:
+	var zone: int = _state.highest_zone
+	if _curve.zone_encounter(zone) == ZoneCurve.EncounterType.AREA_BOSS:
+		return zone
+	return -1
+
+
 ## True when [method challenge_boss] would start a fight.
 func can_challenge_boss() -> bool:
-	return _boss == null and next_boss_zone() <= _state.highest_zone
+	return _boss == null and pending_boss_zone() > 0
 
 
-## "Challenge Boss": jumps straight to the fight against the next unlocked Area Boss.
+## "Challenge Boss": jumps straight to the fight against the pending Area Boss. The
+## character keeps its current life.
 func challenge_boss() -> bool:
 	if not can_challenge_boss():
 		return false
-	_state.zone = next_boss_zone()
+	_step_accumulator = 0.0
+	_state.zone = pending_boss_zone()
 	_state.kills_in_zone = _enemies() - 1
 	_spawn_enemy()
 	zone_changed.emit(_state.zone)
@@ -198,9 +209,15 @@ func advance_aggregate(elapsed_sec: float) -> void:
 		_step_accumulator = remaining
 		return
 	for _i: int in MAX_AGGREGATE_DEATHS:
-		remaining = _aggregate_farm(remaining)
 		if remaining <= 0.0:
 			break
+		if _state.zone == 1 and _defense.wave_net_loss_fraction(_state) > 0.0:
+			break
+		remaining = _aggregate_farm(remaining)
+	# Zone 1 cannot be survived (or the death bound was hit): the character keeps
+	# respawning and fighting, so the rest of the time farms without further deaths.
+	if remaining > 0.0:
+		_farm_rewards(remaining, _stats.passive_dps(_state))
 	_auto_assign()
 
 
@@ -297,21 +314,30 @@ func _boss_step(seconds: float) -> void:
 			_defeat(DefeatReason.DEATH)
 			return
 	_state.life_fraction = minf(
-		_state.life_fraction + _params.get_value(&"life_regen_fraction") * seconds, 1.0
+		_state.life_fraction + _stats.life_regen_fraction(_state) * seconds, 1.0
 	)
 	if _boss.is_barrier_up():
 		_boss.phase_time_left -= seconds
 		if _boss.phase_time_left <= TIME_EPSILON:
 			_defeat(DefeatReason.BARRIER)
 		return
-	_boss.time_left -= seconds
-	_damage_boss(_stats.passive_dps(_state).mul_scalar_in_place(boss_hit_chance() * seconds))
-	if _boss != null and _boss.time_left <= TIME_EPSILON:
+	# Passive attacks use the expected value of the hit chance (deterministic).
+	var dps: BigNumber = _stats.passive_dps(_state).mul_scalar_in_place(boss_hit_chance())
+	var kill_sec: float = INF if dps.is_zero() else _state.enemy_life.div(dps).to_float()
+	var fight_sec: float = minf(seconds, kill_sec)
+	_boss.time_left -= fight_sec
+	var damage: BigNumber = dps.mul_scalar(fight_sec)
+	if kill_sec <= seconds:
+		damage = _state.enemy_life.copy()  # exact kill, no float residue
+	_damage_boss(damage)
+	if _boss == null:
+		_step_accumulator += seconds - fight_sec
+	elif _boss.time_left <= TIME_EPSILON:
 		_defeat(DefeatReason.TIMER)
 
 
 ## Applies [param damage] to the boss: raises the barrier at its threshold on the
-## first encounter and finishes the fight at zero life.
+## fights before the account's first victory and finishes the fight at zero life.
 func _damage_boss(damage: BigNumber) -> void:
 	_state.enemy_life.sub_in_place(damage)
 	if _boss.phase == BossFight.Phase.PENDING:
@@ -362,7 +388,7 @@ func _resolve_enemies(available_sec: float, dps: BigNumber, max_kills: int) -> f
 		_state.kills_in_zone += 1
 		if _state.kills_in_zone >= _farm_cycle_size():
 			_state.kills_in_zone = 0
-			_record_clear()
+			_record_clear(false)
 		_spawn_enemy()
 	return remaining
 
@@ -386,7 +412,7 @@ func _on_enemy_killed() -> void:
 	if _state.kills_in_zone < enemies_to_clear():
 		_spawn_enemy()
 		return
-	_record_clear()
+	_record_clear(was_boss)
 	if _state.auto_advance:
 		_enter_zone(_state.zone + 1)
 	else:
@@ -394,10 +420,11 @@ func _on_enemy_killed() -> void:
 		_spawn_enemy()
 
 
-## Unlocks the next zone. An Area Boss zone is only cleared by defeating its boss.
-func _record_clear() -> void:
+## Unlocks the next zone. An Area Boss zone is only cleared by defeating its boss
+## ([param boss_killed]).
+func _record_clear(boss_killed: bool) -> void:
 	var is_boss_zone: bool = _curve.zone_encounter(_state.zone) == ZoneCurve.EncounterType.AREA_BOSS
-	if not is_boss_zone or _state.kills_in_zone >= _enemies():
+	if not is_boss_zone or boss_killed:
 		_state.highest_zone = maxi(_state.highest_zone, _state.zone + 1)
 
 

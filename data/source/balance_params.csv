@@ -54,7 +54,7 @@ combat,min_hit_chance,0.05,Minimum chance to hit a boss
 combat,exposure_evasion_per_stack,0.02,Boss evasion reduction per Exposure stack (each click on a boss)
 combat,exposure_max_stacks,25,Maximum Exposure stacks
 combat,exposure_duration_sec,4,Exposure duration; renewed by every click
-combat,boss_phase_life_fraction,0.5,Life fraction where an Area Boss raises its barrier (first encounter of the account)
+combat,boss_phase_life_fraction,0.5,Life fraction where an Area Boss raises its barrier (until the account first defeats it)
 combat,boss_phase_clicks,20,Clicks needed to break the barrier
 combat,boss_phase_time_sec,10,Seconds to break the barrier
 defense,armor_hit_factor,5,Armor reduction = armor / (armor + factor * hit)

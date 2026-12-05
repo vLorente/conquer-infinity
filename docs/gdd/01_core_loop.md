@@ -64,14 +64,14 @@ Además de las habilidades pasivas propias de cada clase (que consumen únicamen
 
 Para mantener viva la esencia *clicker* sin caer en la repetición tediosa durante el farmeo posterior a un prestigio:
 
-* **Regla de Primer Encuentro:** Las fases de clic **solo se activan la primera vez** que el jugador se enfrenta a un Jefe de Área (cada $50$ zonas) o a un Jefe Maestro (cada $500$ zonas) en su historial de cuenta. Una vez derrotado, en futuras pasadas el daño pasivo del personaje lo eliminará sin interrupciones.
+* **Regla de Primer Encuentro:** Las fases de clic de cada Jefe de Área (cada $50$ zonas) o Jefe Maestro (cada $500$ zonas) **se activan hasta que la cuenta lo derrota por primera vez** (también en los reintentos tras una derrota). Una vez derrotado, en futuras pasadas el daño pasivo del personaje lo eliminará sin interrupciones.
 * **Escalado ARPG del Clic:** Durante estas fases cada clic escala directamente con la *build* del jugador (aplicando un porcentaje del DPS total, pudiendo asestar Golpes Críticos y activando efectos al golpear / *On-Hit* propios de cada clase y equipo).
 * **Relevancia del Clic en el *Endgame* (Exposición):** Los clics **nunca fallan** y cada clic sobre un jefe aplica una carga de **Exposición** que reduce temporalmente su evasión. Como solo los jefes poseen evasión, clicar sigue mejorando el DPS pasivo contra jefes aunque sus fases de clic ya no se activen (ver doc. Supervivencia y Defensa §7).
 
 ### Anatomía de los Combates de Jefe:
 
 * **Jefes de Área (1 Fase — Cada 50 zonas):** Al bajar al **$50\%$ de su vida**, el jefe levanta una **barrera** (mecánica temática: barrera rúnica, canalización o cristales de curación) que se rompe con **$20$ clics en $10\text{ s}$**. Mientras la barrera está activa el jefe no recibe daño, **su temporizador se pausa** y sigue atacando. No romperla a tiempo cuenta como derrota.
-* **Desafiar Jefe:** El último enemigo de la zona de un Jefe de Área es siempre el jefe (también al volver a farmearla). Tras una derrota, el botón **Desafiar Jefe** lleva directamente al combate contra el jefe pendiente.
+* **Desafiar Jefe:** El último enemigo de la zona de un Jefe de Área es siempre el jefe (también al volver a farmearla). Tras una derrota, el botón **Desafiar Jefe** lleva directamente al combate contra el jefe pendiente (el de la zona más avanzada alcanzada en la *run*), con la Vida que tenga el personaje en ese momento.
 * **Jefes Maestros (3 Fases — Cada 500 zonas):** Combates climáticos divididos en tres tramos de vida, introduciendo una mecánica de clic distinta al completar cada fase:
   1. *Transición Fase 1* $\rightarrow$ *2:* Ruptura de guardia o escudo elemental.
   2. *Transición Fase 2* $\rightarrow$ *3:* Interrupción de habilidad devastadora (supervivencia). Si no se interrumpe, el **Golpe Devastador** impacta con su daño completo.

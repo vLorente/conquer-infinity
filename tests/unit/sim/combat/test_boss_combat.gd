@@ -56,7 +56,7 @@ func test_veteran_boss_dies_without_barrier_and_pays_ten_times() -> void:
 	assert_array(_events).contains_exactly(["defeated"])
 	var mult: float = _params().get_value(&"area_boss_life_mult")
 	var xp: float = _session.curve.enemy_xp(BOSS_ZONE).to_float()
-	assert_float(_run.xp.to_float() / xp).is_greater_equal(mult - 1e-6)
+	assert_float(_run.xp.to_float() / xp).is_equal_approx(mult, 1e-6)
 	assert_int(_run.zone).is_equal(BOSS_ZONE + 1)
 	assert_int(_run.highest_zone).is_equal(BOSS_ZONE + 1)
 
@@ -208,14 +208,24 @@ func test_waves_can_kill_and_retreat_one_zone() -> void:
 	assert_bool(session.run.auto_advance).is_false()
 
 
-func test_aggregate_deaths_retreat_until_survivable() -> void:
+## Aggregate deaths retreat zone by zone; an unsurvivable zone 1 still farms the
+## whole jump instead of dropping the remaining time.
+func test_unsurvivable_zone_one_still_uses_the_whole_jump() -> void:
 	var run: RunState = SimFixtures.active_run()
-	run.zone = 30
-	run.highest_zone = 30
-	var session: GameSession = SimFixtures.session({&"enemy_dps_fraction": 50.0}, run)
-	session.combat.advance_aggregate(3600.0)
-	assert_int(session.run.zone).is_less(30)
-	assert_float(session.run.life_fraction).is_greater(0.0)
+	run.zone = 3
+	run.highest_zone = 3
+	var session: GameSession = SimFixtures.session({&"enemy_dps_fraction": 1000.0}, run)
+	session.combat.advance_aggregate(600.0)
+	assert_int(session.run.zone).is_equal(1)
+	var kills: float = session.run.xp.to_float() / session.curve.enemy_xp(1).to_float()
+	assert_float(kills).is_greater(400.0)
+
+
+func test_defeat_in_zone_one_stays_in_zone_one() -> void:
+	var session: GameSession = SimFixtures.session({&"enemy_dps_fraction": 1000.0})
+	session.combat.tick(0.1)
+	assert_int(session.run.zone).is_equal(1)
+	assert_float(session.run.life_fraction).is_equal(1.0)
 
 
 func test_well_geared_character_survives_waves() -> void:
@@ -224,3 +234,79 @@ func test_well_geared_character_survives_waves() -> void:
 	run.highest_zone = 100
 	var session: GameSession = SimFixtures.session({}, run)
 	assert_float(session.defense.wave_net_loss_fraction(session.run)).is_less(0.0)
+
+
+func test_challenge_boss_targets_the_pending_boss() -> void:
+	var run: RunState = SimFixtures.active_run()
+	run.zone = 30
+	run.highest_zone = 100
+	var session: GameSession = SimFixtures.session({}, run)
+	assert_int(session.combat.pending_boss_zone()).is_equal(100)
+	assert_bool(session.combat.challenge_boss()).is_true()
+	assert_int(session.run.zone).is_equal(100)
+
+
+func test_no_pending_boss_after_beating_it() -> void:
+	var run: RunState = SimFixtures.active_run()
+	run.zone = 51
+	run.highest_zone = 51
+	var session: GameSession = SimFixtures.session({}, run)
+	assert_int(session.combat.pending_boss_zone()).is_equal(-1)
+	assert_bool(session.combat.can_challenge_boss()).is_false()
+
+
+func test_barrier_returns_on_retry_until_first_victory() -> void:
+	_at_boss({&"weapon_damage_base": 1e12})
+	_combat.tick(0.1)
+	_combat.tick(_params().get_value(&"boss_phase_time_sec") + 0.2)
+	assert_bool(_combat.challenge_boss()).is_true()
+	_combat.tick(0.1)
+	assert_array(_events).contains_exactly(["raised", "raised"])
+
+
+func test_aggregate_kill_of_boss_advances_and_farms_rest() -> void:
+	_at_boss({&"weapon_damage_base": 1e12}, true)
+	_combat.advance_aggregate(60.0)
+	assert_array(_events).contains_exactly(["defeated"])
+	assert_int(_run.zone).is_equal(BOSS_ZONE + 1)
+	# The rest of the jump farms zone 51, whose clears unlock zone 52.
+	assert_int(_run.highest_zone).is_equal(BOSS_ZONE + 2)
+	assert_bool(_run.xp.gt(_session.curve.enemy_xp(BOSS_ZONE).mul_scalar(10.0))).is_true()
+
+
+func test_passive_farming_of_boss_zone_never_unlocks() -> void:
+	var run: RunState = SimFixtures.active_run()
+	run.zone = BOSS_ZONE
+	run.highest_zone = BOSS_ZONE
+	var session: GameSession = SimFixtures.session({&"weapon_damage_base": 1e12}, run)
+	session.combat.advance_aggregate(1000.0)
+	assert_int(session.run.highest_zone).is_equal(BOSS_ZONE)
+	var kills: float = session.run.xp.to_float() / session.curve.enemy_xp(BOSS_ZONE).to_float()
+	assert_float(kills).is_less_equal(1000.0)
+
+
+func test_block_roll_uses_the_combat_stream() -> void:
+	_at_boss({&"block_chance": 0.75, &"block_max_chance": 1.0, &"life_regen_fraction": 0.0}, true)
+	var before: int = _session.rng.stream(RngStreams.COMBAT).state
+	var interval: float = _params().get_value(&"boss_attack_interval_sec")
+	_combat.tick(interval + 0.05)
+	assert_int(_session.rng.stream(RngStreams.COMBAT).state).is_not_equal(before)
+	var full: float = _session.defense.boss_hit_fraction(_run, false)
+	var blocked: float = _session.defense.boss_hit_fraction(_run, true)
+	var lost: float = 1.0 - _run.life_fraction
+	assert_bool(is_equal_approx(lost, full) or is_equal_approx(lost, blocked)).is_true()
+
+
+func test_single_huge_click_clamps_at_barrier() -> void:
+	_at_boss({&"weapon_damage_base": 1e15})
+	_combat.click()
+	assert_bool(_combat.boss().is_barrier_up()).is_true()
+	assert_bool(_run.enemy_life.is_equal_approx(_run.enemy_max_life.mul_scalar(0.5))).is_true()
+
+
+func test_boss_gold_is_ten_times() -> void:
+	_at_boss({&"weapon_damage_base": 1e12}, true)
+	_combat.tick(0.1)
+	var mult: float = _params().get_value(&"area_boss_life_mult")
+	var gold: float = _session.curve.enemy_gold(BOSS_ZONE).to_float()
+	assert_float(_run.gold.to_float() / gold).is_equal_approx(mult, 1e-6)

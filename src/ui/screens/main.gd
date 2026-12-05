@@ -139,7 +139,7 @@ func _refresh_tree() -> void:
 func _refresh_boss(session: GameSession) -> void:
 	var fight: BossFight = session.combat.boss()
 	_boss_label.visible = fight != null
-	_challenge_boss.visible = session.combat.can_challenge_boss() and not session.run.auto_advance
+	_challenge_boss.visible = session.combat.can_challenge_boss()
 	if fight == null:
 		return
 	var lines: PackedStringArray = [

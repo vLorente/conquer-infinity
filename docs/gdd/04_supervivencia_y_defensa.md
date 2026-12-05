@@ -75,6 +75,7 @@ Existe un **único flujo de derrota** para todo el juego, sin pérdida de experi
   2. El interruptor de **Auto-Avance** se desactiva; el jugador decide cuándo reactivarlo.
 * **Muerte o fallo contra un Jefe:** Se mantiene la regla del Core Loop §5 (retroceso a la zona anterior y reintento manual con **Desafiar Jefe**).
 * **Vida tras la derrota:** El personaje vuelve con la Vida al máximo.
+* **Combate de jefe al cerrar el juego:** No se guarda; al volver, el jefe empieza de nuevo con la vida completa (también si la barrera estaba activa).
 
 > **Nota de diseño:** La penalización de la muerte es exclusivamente de ritmo (retroceso de zona y pausa del avance automático). Ningún recurso se pierde.
 
@@ -86,7 +87,7 @@ Hasta que existan las bases de equipo (M4), la Vida máxima y la Armadura del pe
 
 * **Precisión del jugador:** Deriva del **nivel de personaje** y de la **Destreza**, ampliable mediante nodos. En la *vertical slice*: `Prec = 10 × Nivel`.
 * **Evasión de los jefes:** `EvaJefe(z) = 2,6 × z`. Como el nivel crece de forma aproximadamente lineal con la zona (~$1,5$ niveles por zona), el acierto base se mantiene **estable en torno al $85\%$**; con Exposición al máximo ($-50\%$ de evasión) sube a ~$92\%$. Un personaje por debajo del nivel esperado acierta menos.
-* **Probabilidad de acierto contra Jefes:** `P_acierto = Prec / (Prec + K_prec · EvaJefe(z))`, con un **mínimo del $5\%$**. Solo afecta a ataques pasivos, hechizos, proyectiles, compañeros y trampas.
+* **Probabilidad de acierto contra Jefes:** `P_acierto = Prec / (Prec + K_prec · EvaJefe(z))`, con un **mínimo del $5\%$**. Solo afecta a ataques pasivos, hechizos, proyectiles, compañeros y trampas. Como el DPS pasivo es continuo, se aplica como **valor esperado** (daño × `P_acierto`), sin tiradas por ataque.
 * **Los clics nunca fallan.**
 * **Exposición:** Cada clic sobre un jefe aplica $1$ carga de *Exposición* que reduce temporalmente su evasión (valores iniciales propuestos: $-2\%$ de evasión por carga, máximo $25$ cargas, duración $4\text{ s}$ renovable). Mantiene el clic relevante en el *endgame* incluso cuando las fases de clic ya no se activan (Core Loop §4, Regla de Primer Encuentro), porque clicar mejora el DPS pasivo contra jefes.
 * **Interacciones con sistemas existentes:**
