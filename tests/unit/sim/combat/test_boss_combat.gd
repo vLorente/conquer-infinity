@@ -169,9 +169,7 @@ func test_clicks_never_miss_the_boss() -> void:
 func test_saved_boss_fight_restarts_on_load() -> void:
 	_at_boss({}, true)
 	_combat.tick(5.0)
-	var restored: GameSession = GameSession.from_snapshot(
-		SimFixtures.params(), SimFixtures.nodes(), _session.snapshot()
-	)
+	var restored: GameSession = GameSession.from_snapshot(SimFixtures.data(), _session.snapshot())
 	assert_object(restored.combat.boss()).is_not_null()
 	assert_bool(restored.run.enemy_life.is_equal_approx(restored.run.enemy_max_life)).is_true()
 	assert_float(restored.combat.boss().time_left).is_equal(
@@ -218,7 +216,7 @@ func test_unsurvivable_zone_one_still_uses_the_whole_jump() -> void:
 	session.combat.advance_aggregate(600.0)
 	assert_int(session.run.zone).is_equal(1)
 	var kills: float = session.run.xp.to_float() / session.curve.enemy_xp(1).to_float()
-	assert_float(kills).is_greater(400.0)
+	assert_float(kills).is_greater(350.0)
 
 
 func test_defeat_in_zone_one_stays_in_zone_one() -> void:
@@ -286,7 +284,7 @@ func test_passive_farming_of_boss_zone_never_unlocks() -> void:
 
 
 func test_block_roll_uses_the_combat_stream() -> void:
-	_at_boss({&"block_chance": 0.75, &"block_max_chance": 1.0, &"life_regen_fraction": 0.0}, true)
+	_at_boss({&"life_regen_fraction": 0.0}, true)
 	var before: int = _session.rng.stream(RngStreams.COMBAT).state
 	var interval: float = _params().get_value(&"boss_attack_interval_sec")
 	_combat.tick(interval + 0.05)

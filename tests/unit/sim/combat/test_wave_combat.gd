@@ -130,10 +130,13 @@ func test_last_enemy_of_boss_zone_is_the_area_boss() -> void:
 
 
 func test_aggregate_matches_ticks_when_farming() -> void:
+	# Same gear on both sides: drops are not auto-equipped during the comparison.
 	_setup()
 	_combat.set_auto_advance(false)
+	_session.account.inventory.auto_equip = false
 	var ticked: GameSession = SimFixtures.session()
 	ticked.combat.set_auto_advance(false)
+	ticked.account.inventory.auto_equip = false
 	ticked.combat.tick(3600.0)
 	_combat.advance_aggregate(3600.0)
 	var ratio: float = _run.xp.div(ticked.run.xp).to_float()

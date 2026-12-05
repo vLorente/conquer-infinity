@@ -38,6 +38,11 @@ func wave_incoming_dps(state: RunState) -> BigNumber:
 	return _curve.enemy_dps(state.zone).mul_scalar_in_place(factor)
 
 
+## log10 of the raw damage per second of the current zone's enemies.
+func enemy_dps_log10(state: RunState) -> float:
+	return _curve.enemy_dps(state.zone).log10()
+
+
 ## Life fraction lost per second in the current zone after regeneration
 ## (negative when the character out-heals the waves).
 func wave_net_loss_fraction(state: RunState) -> float:

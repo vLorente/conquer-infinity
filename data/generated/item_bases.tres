@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ItemBaseTable" format=3]
+
+[ext_resource type="Script" path="res://src/defs/item_base_table.gd" id="1_5sna6"]
+
+[resource]
+script = ExtResource("1_5sna6")
+rows = Array[Dictionary]([{
+"armor_share": 0.0,
+"block_chance": 0.0,
+"damage_mult": 1.0,
+"id": "warrior_sword",
+"item_type": "weapon",
+"life_share": 0.0
+}, {
+"armor_share": 0.2,
+"block_chance": 0.2,
+"damage_mult": 0.0,
+"id": "warrior_shield",
+"item_type": "offhand",
+"life_share": 0.0
+}, {
+"armor_share": 0.2,
+"block_chance": 0.0,
+"damage_mult": 0.0,
+"id": "iron_helmet",
+"item_type": "helmet",
+"life_share": 0.25
+}, {
+"armor_share": 0.3,
+"block_chance": 0.0,
+"damage_mult": 0.0,
+"id": "iron_chestplate",
+"item_type": "chest",
+"life_share": 0.35
+}, {
+"armor_share": 0.15,
+"block_chance": 0.0,
+"damage_mult": 0.0,
+"id": "iron_gauntlets",
+"item_type": "gloves",
+"life_share": 0.2
+}, {
+"armor_share": 0.15,
+"block_chance": 0.0,
+"damage_mult": 0.0,
+"id": "iron_greaves",
+"item_type": "boots",
+"life_share": 0.2
+}, {
+"armor_share": 0.0,
+"block_chance": 0.0,
+"damage_mult": 0.0,
+"id": "bone_amulet",
+"item_type": "amulet",
+"life_share": 0.0
+}, {
+"armor_share": 0.0,
+"block_chance": 0.0,
+"damage_mult": 0.0,
+"id": "iron_ring",
+"item_type": "ring",
+"life_share": 0.0
+}])

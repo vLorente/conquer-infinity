@@ -53,3 +53,15 @@ UI_CHALLENGE_BOSS,Challenge Boss,Desafiar Jefe
 UI_DEFEAT_DEATH,You fell in zone {zone}. Back to the previous zone; auto-advance is off.,Has caído en la zona {zone}. Vuelves a la zona anterior; el auto-avance está desactivado.
 UI_DEFEAT_TIMER,The boss of zone {zone} outlasted you. Get stronger and challenge it again.,El jefe de la zona {zone} ha resistido. Hazte más fuerte y vuelve a desafiarlo.
 UI_DEFEAT_BARRIER,The barrier of zone {zone} held. Click faster next time!,La barrera de la zona {zone} ha resistido. ¡Haz clic más rápido la próxima vez!
+ITEM_BASE_WARRIOR_SWORD,Warrior Sword,Espada de Guerrero
+ITEM_BASE_WARRIOR_SHIELD,Kite Shield,Escudo de Cometa
+ITEM_BASE_IRON_HELMET,Iron Helmet,Yelmo de Hierro
+ITEM_BASE_IRON_CHESTPLATE,Iron Chestplate,Coraza de Hierro
+ITEM_BASE_IRON_GAUNTLETS,Iron Gauntlets,Guanteletes de Hierro
+ITEM_BASE_IRON_GREAVES,Iron Greaves,Grebas de Hierro
+ITEM_BASE_BONE_AMULET,Bone Amulet,Amuleto de Hueso
+ITEM_BASE_IRON_RING,Iron Ring,Anillo de Hierro
+AFFIX_ADDED_PHYSICAL,Adds {value} physical damage,Añade {value} de daño físico
+AFFIX_INCREASED_PHYSICAL,+{value}% physical damage,+{value}% de daño físico
+AFFIX_ATTACK_SPEED,+{value}% attack speed,+{value}% de velocidad de ataque
+AFFIX_CLICK_AUTHORITY,+{value}% of DPS added to clicks,+{value}% del DPS añadido a los clics

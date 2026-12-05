@@ -24,6 +24,8 @@ var total_ranks: int = 0
 var auto_advance: bool = true
 ## Highest zone reached in this run.
 var highest_zone: int = 1
+## Area Boss zones whose first-victory chest was already claimed in this run.
+var boss_chests_claimed: PackedInt32Array = PackedInt32Array()
 ## Real seconds played in this run.
 var elapsed_sec: float = 0.0
 
@@ -57,6 +59,7 @@ func to_dict() -> Dictionary:
 		"auto_advance": auto_advance,
 		"highest_zone": highest_zone,
 		"elapsed_sec": elapsed_sec,
+		"boss_chests_claimed": Array(boss_chests_claimed),
 	}
 
 
@@ -79,4 +82,6 @@ static func from_dict(data: Dictionary) -> RunState:
 	state.auto_advance = bool(data.get("auto_advance", true))
 	state.highest_zone = maxi(state.zone, int(data.get("highest_zone", 1)))
 	state.elapsed_sec = float(data.get("elapsed_sec", 0.0))
+	for zone: Variant in data.get("boss_chests_claimed", []):
+		state.boss_chests_claimed.append(int(zone))
 	return state

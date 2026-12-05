@@ -31,6 +31,8 @@ signal boss_barrier_broken(zone: int)
 signal boss_defeated(zone: int)
 ## The character lost in [param zone] ([enum DefeatReason]) and retreated.
 signal defeated(zone: int, reason: DefeatReason)
+## Enemies killed by an aggregate jump in [param zone] (no per-kill signal there).
+signal enemies_farmed(zone: int, standard_kills: int, miniboss_kills: int)
 
 enum DefeatReason { DEATH, TIMER, BARRIER }
 
@@ -54,6 +56,9 @@ var _state: RunState
 var _account: AccountState
 var _boss: BossFight
 var _step_accumulator: float = 0.0
+## Kills counted by the aggregate farming that is in progress.
+var _farmed_standard: int = 0
+var _farmed_miniboss: int = 0
 
 
 func _init(
@@ -238,6 +243,9 @@ func _aggregate_farm(available_sec: float) -> float:
 func _farm_rewards(seconds: float, dps: BigNumber) -> void:
 	if dps.is_zero() or seconds <= 0.0:
 		return
+	_farmed_standard = 0
+	_farmed_miniboss = 0
+	var zone: int = _state.zone
 	var cycle_size: int = _farm_cycle_size()
 	var remaining: float = _resolve_enemies(seconds, dps, cycle_size - _state.kills_in_zone)
 	var cycle_sec: float = 0.0
@@ -251,7 +259,11 @@ func _farm_rewards(seconds: float, dps: BigNumber) -> void:
 		_state.xp.add_in_place(_curve.enemy_xp(_state.zone).mul_scalar_in_place(mult))
 		_state.gold.add_in_place(_curve.enemy_gold(_state.zone).mul_scalar_in_place(mult))
 		remaining -= cycles * cycle_sec
+		for index: int in cycle_size:
+			_count_farmed_kill(index, int(cycles))
 	remaining = _resolve_enemies(remaining, dps, cycle_size)
+	if _farmed_standard + _farmed_miniboss > 0:
+		enemies_farmed.emit(zone, _farmed_standard, _farmed_miniboss)
 	_state.enemy_alive_sec += remaining
 	_state.enemy_life.sub_in_place(dps.mul_scalar(remaining))
 	if _state.enemy_life.is_negative():
@@ -385,12 +397,20 @@ func _resolve_enemies(available_sec: float, dps: BigNumber, max_kills: int) -> f
 			break
 		remaining = maxf(remaining - needed, 0.0)
 		_grant_rewards()
+		_count_farmed_kill(_state.kills_in_zone, 1)
 		_state.kills_in_zone += 1
 		if _state.kills_in_zone >= _farm_cycle_size():
 			_state.kills_in_zone = 0
 			_record_clear(false)
 		_spawn_enemy()
 	return remaining
+
+
+func _count_farmed_kill(index: int, count: int) -> void:
+	if _curve.reward_multiplier(_state.zone, index, _enemies()) > 1.0:
+		_farmed_miniboss += count
+	else:
+		_farmed_standard += count
 
 
 func _kill_time(life: BigNumber, dps: BigNumber) -> float:

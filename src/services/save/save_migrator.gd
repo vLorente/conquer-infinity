@@ -8,10 +8,11 @@ extends RefCounted
 ## fixture of the previous version (skill: migracion-guardado).
 ##
 ## History: v1 (M1) stored an empty "run"; v2 (M2) stores [RunState] there;
-## v3 (M3) adds the character life to the run.
+## v3 (M3) adds the character life to the run; v4 (M4) adds the account inventory
+## and the run's claimed boss chests.
 
 ## Schema version written by this build of the game.
-const CURRENT_VERSION: int = 3
+const CURRENT_VERSION: int = 4
 
 var current_version: int = CURRENT_VERSION
 var migrations: Dictionary[int, Callable] = {}
@@ -30,7 +31,7 @@ func _init(
 
 ## Migration chain of the current schema.
 static func default_migrations() -> Dictionary[int, Callable]:
-	return {1: migrate_v1_to_v2, 2: migrate_v2_to_v3}
+	return {1: migrate_v1_to_v2, 2: migrate_v2_to_v3, 3: migrate_v3_to_v4}
 
 
 ## v1 → v2: "run" becomes a RunState dictionary. v1 builds only wrote an empty run,
@@ -77,5 +78,20 @@ static func migrate_v2_to_v3(data: Dictionary) -> Dictionary:
 	var run: Dictionary = result.get("run", {}) if result.get("run") is Dictionary else {}
 	if not run.is_empty() and not run.has("life_fraction"):
 		run["life_fraction"] = 1.0
+	result["run"] = run
+	return result
+
+
+## v3 → v4: the account gains an empty "inventory" (the game grants the Common
+## starter set to accounts without items) and the run an empty "boss_chests_claimed".
+static func migrate_v3_to_v4(data: Dictionary) -> Dictionary:
+	var result: Dictionary = data.duplicate(true)
+	var account: Dictionary = result.get("account") if result.get("account") is Dictionary else {}
+	if not account.get("inventory") is Dictionary:
+		account["inventory"] = {}
+	result["account"] = account
+	var run: Dictionary = result.get("run") if result.get("run") is Dictionary else {}
+	if not run.is_empty() and not run.get("boss_chests_claimed") is Array:
+		run["boss_chests_claimed"] = []
 	result["run"] = run
 	return result

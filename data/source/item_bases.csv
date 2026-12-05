@@ -1,0 +1,9 @@
+id,item_type,damage_mult,armor_share,life_share,block_chance
+warrior_sword,weapon,1,0,0,0
+warrior_shield,offhand,0,0.2,0,0.2
+iron_helmet,helmet,0,0.2,0.25,0
+iron_chestplate,chest,0,0.3,0.35,0
+iron_gauntlets,gloves,0,0.15,0.2,0
+iron_greaves,boots,0,0.15,0.2,0
+bone_amulet,amulet,0,0,0,0
+iron_ring,ring,0,0,0,0

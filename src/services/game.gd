@@ -24,16 +24,10 @@ func start() -> void:
 		return
 	var loader: SaveLoader = SaveService.load_save()
 	if loader.status == SaveLoader.Status.OK:
-		session = GameSession.from_snapshot(
-			DataRegistry.balance, DataRegistry.passive_nodes, loader.data
-		)
+		session = GameSession.from_snapshot(_game_data(), loader.data)
 	else:
 		session = GameSession.new(
-			DataRegistry.balance,
-			DataRegistry.passive_nodes,
-			AccountState.new(),
-			RunState.new(),
-			RngStreams.create_random()
+			_game_data(), AccountState.new(), RunState.new(), RngStreams.create_random()
 		)
 	SaveService.set_snapshot_provider(session.snapshot)
 	_running = true
@@ -49,6 +43,27 @@ func is_running() -> bool:
 ## (corrupt or from a newer build). The UI must warn the player.
 func is_save_blocked() -> bool:
 	return SaveService.writes_blocked()
+
+
+## Buys an item of [param item_type] in the Gambling Shop.
+func gamble(item_type: StringName) -> Item:
+	return session.loot.gamble(item_type) if _running else null
+
+
+## Equips [param uid] in [param slot].
+func equip(uid: int, slot: StringName) -> bool:
+	return _running and session.equipment.equip(uid, slot)
+
+
+## Dismantles the stash item [param uid] into gold.
+func dismantle(uid: int) -> bool:
+	return _running and session.loot.dismantle(uid)
+
+
+## Turns automatic equipping of better items on or off.
+func set_auto_equip(enabled: bool) -> void:
+	if _running:
+		session.account.inventory.auto_equip = enabled
 
 
 ## Manual attack on the current enemy.
@@ -71,6 +86,15 @@ func challenge_boss() -> bool:
 func set_auto_advance(enabled: bool) -> void:
 	if _running:
 		session.combat.set_auto_advance(enabled)
+
+
+func _game_data() -> GameData:
+	return GameData.new(
+		DataRegistry.balance,
+		DataRegistry.passive_nodes,
+		DataRegistry.item_bases,
+		DataRegistry.affixes
+	)
 
 
 func _on_clock_ticked(elapsed_sec: float, is_jump: bool) -> void:

@@ -1,0 +1,13 @@
+id,kind,stat,tier,min_ilvl,min_value,max_value
+added_physical,prefix,added_damage,10,1,0.04,0.08
+added_physical,prefix,added_damage,9,1,0.08,0.12
+added_physical,prefix,added_damage,8,1,0.12,0.16
+increased_physical,prefix,damage_pct,10,1,0.04,0.08
+increased_physical,prefix,damage_pct,9,1,0.08,0.12
+increased_physical,prefix,damage_pct,8,1,0.12,0.16
+attack_speed,suffix,attack_speed_pct,10,1,0.02,0.04
+attack_speed,suffix,attack_speed_pct,9,1,0.04,0.06
+attack_speed,suffix,attack_speed_pct,8,1,0.06,0.08
+click_authority,suffix,click_dps_pct,10,1,0.02,0.04
+click_authority,suffix,click_dps_pct,9,1,0.04,0.06
+click_authority,suffix,click_dps_pct,8,1,0.06,0.08

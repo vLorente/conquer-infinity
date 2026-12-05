@@ -38,7 +38,7 @@ func test_migration_does_not_mutate_input() -> void:
 func test_v2_run_gets_full_life() -> void:
 	var data: Dictionary = {"version": 2, "account": {}, "run": {"zone": 7}, "rng": {}}
 	var migrated: Dictionary = SaveMigrator.new().migrate(data)
-	assert_int(int(migrated["version"])).is_equal(3)
+	assert_int(int(migrated["version"])).is_equal(SaveMigrator.CURRENT_VERSION)
 	assert_float(float(migrated["run"]["life_fraction"])).is_equal(1.0)
 	assert_int(int(migrated["run"]["zone"])).is_equal(7)
 
@@ -60,3 +60,22 @@ func test_v2_fixture_loads_with_full_life() -> void:
 	assert_int(run.total_ranks).is_equal(20)
 	assert_float(run.life_fraction).is_equal(1.0)
 	assert_float(run.gold.to_float()).is_equal_approx(420000.0, 1e-6)
+
+
+func test_v3_gets_empty_inventory_and_chests() -> void:
+	var data: Dictionary = {
+		"version": 3, "account": {"max_zone_reached": 60}, "run": {"zone": 60}, "rng": {}
+	}
+	var migrated: Dictionary = SaveMigrator.new().migrate(data)
+	assert_int(int(migrated["version"])).is_equal(4)
+	assert_dict(migrated["account"]["inventory"]).is_empty()
+	assert_array(migrated["run"]["boss_chests_claimed"]).is_empty()
+	assert_int(int(migrated["account"]["max_zone_reached"])).is_equal(60)
+
+
+func test_migrated_v3_save_gets_the_starter_set() -> void:
+	var data: Dictionary = {"version": 3, "account": {}, "run": {"zone": 5}, "rng": {}}
+	var migrated: Dictionary = SaveMigrator.new().migrate(data)
+	var session: GameSession = GameSession.from_snapshot(SimFixtures.data(), migrated)
+	assert_int(session.account.inventory.equipped_items().size()).is_equal(6)
+	assert_int(session.run.zone).is_equal(5)

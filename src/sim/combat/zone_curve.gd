@@ -54,12 +54,17 @@ func boss_evasion(zone: int) -> float:
 	return _params.get_value(&"boss_evasion_per_zone") * zone
 
 
-## Life of a defensive base of [param item_level] (placeholder defenses until M4).
+## Gold cost of one Gambling Shop purchase when the run's highest zone is [param zone].
+func gamble_cost(zone: int) -> BigNumber:
+	return _tiered(zone, &"gamble_cost_base", &"gamble_cost_growth_t1", &"gamble_cost_growth_t2")
+
+
+## Life of a full defensive set of [param item_level] (each base gets a share).
 func defense_life(item_level: int) -> BigNumber:
 	return _tiered(item_level, &"life_base", &"defense_growth_t1", &"defense_growth_t2")
 
 
-## Armor of a defensive base of [param item_level].
+## Armor of a full defensive set of [param item_level].
 func defense_armor(item_level: int) -> BigNumber:
 	return _tiered(item_level, &"armor_base", &"defense_growth_t1", &"defense_growth_t2")
 
