@@ -74,7 +74,7 @@ La vida de los enemigos estándar crece de forma exponencial con un ritmo que se
 `Coste_XP(n) = C0 · r^n`, donde `n` es el número de rangos ya asignados en la *run* actual (incluye Nodos de Maestría).
 
 ### 3.2. XP por Enemigo
-`XP(z) = X0 · gx^z`, con el mismo esquema de tramos que la vida.
+`XP(z) = X0 · gx^(z − 1)`, con el mismo esquema de tramos que la vida: `X0` es la XP de un enemigo de la zona $1$ (igual que `Vida(1)` es la vida base).
 
 ### 3.3. Relación Zona $\rightarrow$ Nivel
 Como coste y ganancia son ambos exponenciales, el **nivel crece de forma aproximadamente lineal con la zona**:
@@ -139,6 +139,7 @@ Al eliminarse el requisito de equipo, el nivel queda como:
 
 * **Ampliación del tope offline por hitos** y rangos de *Vigilia*: calibrar en la hoja de balance.
 * **Costes de los nodos de Ascendencia Base** del Guerrero (*Coloso* / *Berserker*) en Puntos de Clase.
+* *(Resuelto)* Referencias al requisito de nivel y a los Primigenios de *Item Level 1* eliminadas de Core Loop, Árbol Pasivo y Loot.
 
 ## 9. Balance para el Primer Desarrollo (Alcance Reducido)
 
