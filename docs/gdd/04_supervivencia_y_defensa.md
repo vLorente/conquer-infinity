@@ -76,11 +76,11 @@ Existe un **único flujo de derrota** para todo el juego, sin pérdida de experi
 * **Muerte o fallo contra un Jefe:** Se mantiene la regla del Core Loop §5 (retroceso a la zona anterior y reintento manual con **Desafiar Jefe**).
 * **Vida tras la derrota:** El personaje vuelve con la Vida al máximo.
 
-## 6.1. Defensas Provisionales (hasta el Loot)
+> **Nota de diseño:** La penalización de la muerte es exclusivamente de ritmo (retroceso de zona y pausa del avance automático). Ningún recurso se pierde.
+
+### 6.1. Defensas Provisionales (hasta el Loot)
 
 Hasta que existan las bases de equipo (M4), la Vida máxima y la Armadura del personaje siguen la curva de defensas de la hoja de balance con un **retraso de $3$ zonas** respecto a la zona actual (igual que el arma provisional), con Bloqueo $20\%$ y Regeneración $3\%$ de la Vida máx./s.
-
-> **Nota de diseño:** La penalización de la muerte es exclusivamente de ritmo (retroceso de zona y pausa del avance automático). Ningún recurso se pierde.
 
 ## 7. Precisión, Evasión de Jefes y Exposición
 
