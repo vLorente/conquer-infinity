@@ -49,6 +49,7 @@ func score_delta(state: RunState, uid: int, slot: StringName) -> float:
 		inventory.equip(previous, slot)
 	else:
 		inventory.equipped.erase(slot)
+		inventory.touch()
 	return after - before
 
 

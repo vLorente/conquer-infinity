@@ -65,3 +65,32 @@ AFFIX_ADDED_PHYSICAL,Adds {value} physical damage,Añade {value} de daño físic
 AFFIX_INCREASED_PHYSICAL,+{value}% physical damage,+{value}% de daño físico
 AFFIX_ATTACK_SPEED,+{value}% attack speed,+{value}% de velocidad de ataque
 AFFIX_CLICK_AUTHORITY,+{value}% of DPS added to clicks,+{value}% del DPS añadido a los clics
+UI_EQUIPMENT,Equipment,Equipo
+UI_GAMBLING_SHOP,Gambling Shop,Tienda de Apuestas
+UI_GAMBLE_COST,Unidentified item: {value} gold,Objeto sin identificar: {value} de oro
+UI_AUTO_EQUIP,Auto-equip upgrades,Equipar mejoras automáticamente
+UI_STASH,Stash,Alijo
+UI_STASH_COUNT,Stash ({count}/{capacity}),Alijo ({count}/{capacity})
+UI_EQUIP_IN,Equip ({slot}),Equipar ({slot})
+UI_DISMANTLE,Dismantle,Desmantelar
+UI_ITEM_HEADER,"{name} [{rarity}, iLvl {ilvl}]","{name} [{rarity}, iLvl {ilvl}]"
+RARITY_COMMON,Common,Común
+RARITY_MAGIC,Magic,Mágico
+RARITY_RARE,Rare,Raro
+SLOT_WEAPON,Weapon,Arma
+SLOT_OFFHAND,Off-hand,Mano secundaria
+SLOT_HELMET,Helmet,Casco
+SLOT_CHEST,Chest,Pechera
+SLOT_GLOVES,Gloves,Guantes
+SLOT_BOOTS,Boots,Botas
+SLOT_AMULET,Amulet,Amuleto
+SLOT_RING_1,Ring 1,Anillo 1
+SLOT_RING_2,Ring 2,Anillo 2
+ITEM_TYPE_WEAPON,Weapon,Arma
+ITEM_TYPE_OFFHAND,Off-hand,Mano sec.
+ITEM_TYPE_HELMET,Helmet,Casco
+ITEM_TYPE_CHEST,Chest,Pechera
+ITEM_TYPE_GLOVES,Gloves,Guantes
+ITEM_TYPE_BOOTS,Boots,Botas
+ITEM_TYPE_AMULET,Amulet,Amuleto
+ITEM_TYPE_RING,Ring,Anillo

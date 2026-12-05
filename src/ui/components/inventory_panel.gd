@@ -1,0 +1,158 @@
+class_name InventoryPanel
+extends VBoxContainer
+## Placeholder inventory UI (M4a): equipped items, stash, Gambling Shop and the
+## auto-equip toggle. Reads the Game session and sends commands to the Game
+## autoload; it never mutates game state itself.
+
+const REFRESH_INTERVAL_SEC: float = 0.5
+const RARITY_KEYS: Dictionary[int, String] = {
+	Item.Rarity.COMMON: "RARITY_COMMON",
+	Item.Rarity.MAGIC: "RARITY_MAGIC",
+	Item.Rarity.RARE: "RARITY_RARE",
+}
+const RARITY_COLORS: Dictionary[int, Color] = {
+	Item.Rarity.COMMON: Color(0.9, 0.9, 0.9),
+	Item.Rarity.MAGIC: Color(0.45, 0.6, 1.0),
+	Item.Rarity.RARE: Color(1.0, 0.85, 0.3),
+}
+
+var _style: NumberStyle
+var _since_refresh: float = REFRESH_INTERVAL_SEC
+var _shown_revision: int = -1
+var _equipped_box: VBoxContainer
+var _stash_box: VBoxContainer
+var _stash_title: Label
+var _gamble_cost: Label
+var _gamble_buttons: Dictionary[StringName, Button] = {}
+var _auto_equip: CheckButton
+
+
+func _ready() -> void:
+	_style = NumberStyle.from_translations(tr)
+	add_theme_constant_override("separation", 8)
+	_add_title("UI_EQUIPMENT")
+	_equipped_box = VBoxContainer.new()
+	add_child(_equipped_box)
+	_add_title("UI_GAMBLING_SHOP")
+	_gamble_cost = Label.new()
+	add_child(_gamble_cost)
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 4
+	add_child(grid)
+	for item_type: String in ItemBaseDef.ITEM_TYPES:
+		var button: Button = Button.new()
+		button.text = "ITEM_TYPE_%s" % item_type.to_upper()
+		button.pressed.connect(_on_gamble_pressed.bind(StringName(item_type)))
+		grid.add_child(button)
+		_gamble_buttons[StringName(item_type)] = button
+	_auto_equip = CheckButton.new()
+	_auto_equip.text = "UI_AUTO_EQUIP"
+	_auto_equip.toggled.connect(Game.set_auto_equip)
+	add_child(_auto_equip)
+	_stash_title = _add_title("UI_STASH")
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.custom_minimum_size = Vector2(0, 300)
+	add_child(scroll)
+	_stash_box = VBoxContainer.new()
+	_stash_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_stash_box)
+
+
+func _process(delta: float) -> void:
+	if not Game.is_running():
+		return
+	_since_refresh += delta
+	if _since_refresh < REFRESH_INTERVAL_SEC:
+		return
+	_since_refresh = 0.0
+	var session: GameSession = Game.session
+	var cost: BigNumber = session.loot.gamble_cost()
+	_gamble_cost.text = tr("UI_GAMBLE_COST").format({"value": _fmt(cost)})
+	for button: Button in _gamble_buttons.values():
+		button.disabled = session.run.gold.lt(cost)
+	_auto_equip.set_pressed_no_signal(session.account.inventory.auto_equip)
+	var inventory: InventoryState = session.account.inventory
+	if inventory.revision != _shown_revision:
+		_shown_revision = inventory.revision
+		_rebuild(session)
+
+
+func _rebuild(session: GameSession) -> void:
+	var inventory: InventoryState = session.account.inventory
+	for child: Node in _equipped_box.get_children():
+		child.queue_free()
+	for slot: StringName in InventoryState.SLOTS:
+		var item: Item = inventory.equipped_item(slot)
+		var label: Label = Label.new()
+		var slot_name: String = tr("SLOT_%s" % String(slot).to_upper())
+		label.text = "%s: %s" % [slot_name, "—" if item == null else describe(session, item)]
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if item != null:
+			label.modulate = RARITY_COLORS[item.rarity]
+		_equipped_box.add_child(label)
+	for child: Node in _stash_box.get_children():
+		child.queue_free()
+	var stash: Array[Item] = inventory.stash_items()
+	_stash_title.text = tr("UI_STASH_COUNT").format(
+		{"count": stash.size(), "capacity": DataRegistry.balance.get_int(&"stash_capacity")}
+	)
+	stash.reverse()
+	for item: Item in stash:
+		_stash_box.add_child(_stash_row(session, item))
+
+
+func _stash_row(session: GameSession, item: Item) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	var label: Label = Label.new()
+	label.text = describe(session, item)
+	label.modulate = RARITY_COLORS[item.rarity]
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	for slot: StringName in InventoryState.slots_for_type(item.item_type):
+		var equip: Button = Button.new()
+		equip.text = tr("UI_EQUIP_IN").format({"slot": tr("SLOT_%s" % String(slot).to_upper())})
+		equip.pressed.connect(Game.equip.bind(item.uid, slot))
+		row.add_child(equip)
+	var dismantle: Button = Button.new()
+	dismantle.text = "UI_DISMANTLE"
+	dismantle.pressed.connect(Game.dismantle.bind(item.uid))
+	row.add_child(dismantle)
+	return row
+
+
+## One-line text for [param item]: name, rarity, item level and affixes.
+func describe(session: GameSession, item: Item) -> String:
+	var base_key: String = "ITEM_BASE_%s" % String(item.base_id).to_upper()
+	var parts: PackedStringArray = [
+		tr("UI_ITEM_HEADER").format(
+			{"name": tr(base_key), "rarity": tr(RARITY_KEYS[item.rarity]), "ilvl": item.ilvl}
+		)
+	]
+	for affix: Dictionary in item.affixes:
+		var value: String
+		if StringName(affix["stat"]) == &"added_damage":
+			var damage: BigNumber = session.curve.weapon_damage(item.ilvl)
+			value = _fmt(damage.mul_scalar_in_place(float(affix["value"])))
+		else:
+			value = String.num(float(affix["value"]) * 100.0, 1)
+		var key: String = "AFFIX_%s" % String(affix["id"]).to_upper()
+		parts.append(tr(key).format({"value": value}))
+	return " · ".join(parts)
+
+
+func _add_title(key: String) -> Label:
+	var label: Label = Label.new()
+	label.text = key
+	label.add_theme_font_size_override("font_size", 26)
+	add_child(label)
+	return label
+
+
+func _on_gamble_pressed(item_type: StringName) -> void:
+	Game.gamble(item_type)
+
+
+func _fmt(value: BigNumber) -> String:
+	return BigNumberFormatter.format(value, BigNumberFormatter.Notation.SUFFIX, _style)

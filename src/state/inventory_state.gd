@@ -23,7 +23,7 @@ var auto_equip: bool = true
 static func slots_for_type(item_type: StringName) -> Array[StringName]:
 	if item_type == &"ring":
 		return [&"ring_1", &"ring_2"]
-	if StringName(item_type) in SLOTS:
+	if String(item_type) in ItemBaseDef.ITEM_TYPES:
 		return [item_type]
 	return []
 

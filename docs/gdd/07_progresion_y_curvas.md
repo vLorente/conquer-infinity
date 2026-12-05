@@ -157,7 +157,9 @@ Al eliminarse el requisito de equipo, el nivel queda como:
 * **Localización** inglés + español desde el inicio.
 
 ### 9.2. Calibración Inicial (resultados de la hoja)
-Parámetros principales: arma `W0 = 6`, `gw = 1,15` (tramo inicial), retraso del arma $3$ zonas, $+4\%$ de daño por rango del árbol, Ira/Frenesí $\times 1,25$, `C0 = 5`, `r = 1,12`, **$+4\%$ de daño por Punto de Clase**, daño enemigo $7\%$ de su vida por segundo, defensas base con el mismo crecimiento que `g`. Escenario: *Embestida* $0$ rangos en la Run 1 (sin efecto) y $10$ en las Runs 2 y 3; *Marcha* automática.
+> **Recalibración M4a:** con el loot real (drops, Tienda y afijos) el juego usa `W0 = 5` y coste base de Tienda $35$ en lugar del retraso fijo de $3$ zonas; ver Loot §8.5 y la hoja *Equipo*.
+
+Parámetros principales (modelo original de la hoja): arma `W0 = 6`, `gw = 1,15` (tramo inicial), retraso del arma $3$ zonas, $+4\%$ de daño por rango del árbol, Ira/Frenesí $\times 1,25$, `C0 = 5`, `r = 1,12`, **$+4\%$ de daño por Punto de Clase**, daño enemigo $7\%$ de su vida por segundo, defensas base con el mismo crecimiento que `g`. Escenario: *Embestida* $0$ rangos en la Run 1 (sin efecto) y $10$ en las Runs 2 y 3; *Marcha* automática.
 
 | | Run 1 | Run 2 | Run 3 |
 | :--- | :--- | :--- | :--- |
