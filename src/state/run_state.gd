@@ -12,6 +12,8 @@ var enemy_life: BigNumber = BigNumber.zero()
 var enemy_max_life: BigNumber = BigNumber.zero()
 ## Seconds the current enemy has been alive (enforces the minimum time per enemy).
 var enemy_alive_sec: float = 0.0
+## Current life of the character as a fraction of its maximum life (0..1].
+var life_fraction: float = 1.0
 var gold: BigNumber = BigNumber.zero()
 ## Unspent experience.
 var xp: BigNumber = BigNumber.zero()
@@ -47,6 +49,7 @@ func to_dict() -> Dictionary:
 		"enemy_life": enemy_life.to_array(),
 		"enemy_max_life": enemy_max_life.to_array(),
 		"enemy_alive_sec": enemy_alive_sec,
+		"life_fraction": life_fraction,
 		"gold": gold.to_array(),
 		"xp": xp.to_array(),
 		"ranks": ranks_data,
@@ -65,6 +68,8 @@ static func from_dict(data: Dictionary) -> RunState:
 	state.enemy_life = BigNumber.from_array(data.get("enemy_life", [0.0, 0]))
 	state.enemy_max_life = BigNumber.from_array(data.get("enemy_max_life", [0.0, 0]))
 	state.enemy_alive_sec = float(data.get("enemy_alive_sec", 0.0))
+	var life: float = float(data.get("life_fraction", 1.0))
+	state.life_fraction = life if life > 0.0 and life <= 1.0 else 1.0
 	state.gold = BigNumber.from_array(data.get("gold", [0.0, 0]))
 	state.xp = BigNumber.from_array(data.get("xp", [0.0, 0]))
 	var ranks_data: Dictionary = data.get("ranks", {})

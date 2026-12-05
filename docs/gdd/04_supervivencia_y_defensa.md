@@ -22,7 +22,8 @@
 | **Jefes de Área / Maestros** | Golpes pesados y lentos + **Golpe Devastador** telegrafiado. | Vida, Escudo de Energía y Bloqueo. |
 
 * **Daño enemigo por zona:** `DPS_enemigo(z)` y `Golpe_enemigo(z)` crecen con la misma base exponencial que la vida enemiga (Progresión §2.1).
-* **Golpe Devastador (Jefes):** Ataque cargado con barra de canalización visible. En los Jefes Maestros coincide con la transición de **Fase 2 → 3** (*interrupción de habilidad devastadora*): si la mecánica de clic no lo interrumpe, impacta con su daño completo.
+* **Ritmo de golpes de los Jefes de Área:** infligen el mismo daño por segundo que los enemigos de su zona, concentrado en **un golpe cada $3\text{ s}$** (golpes grandes: la Armadura mitiga menos y el Bloqueo se tira por golpe). Las oleadas y Minijefes se modelan como un golpe por segundo.
+* **Golpe Devastador (Jefes Maestros):** Llega con los Jefes Maestros (fuera de la *vertical slice*). Ataque cargado con barra de canalización visible. En los Jefes Maestros coincide con la transición de **Fase 2 → 3** (*interrupción de habilidad devastadora*): si la mecánica de clic no lo interrumpe, impacta con su daño completo.
 * **Evasión enemiga:** **Solo los Jefes** (de Área y Maestros) poseen evasión. Oleadas y Minijefes son siempre impactados.
 
 ## 3. Capas Defensivas del Jugador
@@ -73,13 +74,20 @@ Existe un **único flujo de derrota** para todo el juego, sin pérdida de experi
   1. El personaje retrocede **automáticamente a la zona inmediatamente anterior** y sigue farmeando.
   2. El interruptor de **Auto-Avance** se desactiva; el jugador decide cuándo reactivarlo.
 * **Muerte o fallo contra un Jefe:** Se mantiene la regla del Core Loop §5 (retroceso a la zona anterior y reintento manual con **Desafiar Jefe**).
+* **Vida tras la derrota:** El personaje vuelve con la Vida al máximo.
+* **Combate de jefe al cerrar el juego:** No se guarda; al volver, el jefe empieza de nuevo con la vida completa (también si la barrera estaba activa).
 
 > **Nota de diseño:** La penalización de la muerte es exclusivamente de ritmo (retroceso de zona y pausa del avance automático). Ningún recurso se pierde.
 
+### 6.1. Defensas Provisionales (hasta el Loot)
+
+Hasta que existan las bases de equipo (M4), la Vida máxima y la Armadura del personaje siguen la curva de defensas de la hoja de balance con un **retraso de $3$ zonas** respecto a la zona actual (igual que el arma provisional), con Bloqueo $20\%$ y Regeneración $3\%$ de la Vida máx./s.
+
 ## 7. Precisión, Evasión de Jefes y Exposición
 
-* **Precisión del jugador:** Deriva del **nivel de personaje** y de la **Destreza**, ampliable mediante nodos.
-* **Probabilidad de acierto contra Jefes:** `P_acierto = Prec / (Prec + K_prec · EvaJefe(z))`, con un **mínimo del $5\%$**. Solo afecta a ataques pasivos, hechizos, proyectiles, compañeros y trampas.
+* **Precisión del jugador:** Deriva del **nivel de personaje** y de la **Destreza**, ampliable mediante nodos. En la *vertical slice*: `Prec = 10 × Nivel`.
+* **Evasión de los jefes:** `EvaJefe(z) = 2,6 × z`. Como el nivel crece de forma aproximadamente lineal con la zona (~$1,5$ niveles por zona), el acierto base se mantiene **estable en torno al $85\%$**; con Exposición al máximo ($-50\%$ de evasión) sube a ~$92\%$. Un personaje por debajo del nivel esperado acierta menos.
+* **Probabilidad de acierto contra Jefes:** `P_acierto = Prec / (Prec + K_prec · EvaJefe(z))`, con un **mínimo del $5\%$**. Solo afecta a ataques pasivos, hechizos, proyectiles, compañeros y trampas. Como el DPS pasivo es continuo, se aplica como **valor esperado** (daño × `P_acierto`), sin tiradas por ataque.
 * **Los clics nunca fallan.**
 * **Exposición:** Cada clic sobre un jefe aplica $1$ carga de *Exposición* que reduce temporalmente su evasión (valores iniciales propuestos: $-2\%$ de evasión por carga, máximo $25$ cargas, duración $4\text{ s}$ renovable). Mantiene el clic relevante en el *endgame* incluso cuando las fases de clic ya no se activan (Core Loop §4, Regla de Primer Encuentro), porque clicar mejora el DPS pasivo contra jefes.
 * **Interacciones con sistemas existentes:**
@@ -103,7 +111,9 @@ Existe un **único flujo de derrota** para todo el juego, sin pérdida de experi
 | Parámetro | Valor inicial propuesto |
 | :--- | :--- |
 | `K_eva` (escala de Evasión) | Por definir en hoja de balance |
-| `K_prec` (escala de Precisión) | Por definir en hoja de balance |
+| `K_prec` (escala de Precisión) | $1$ (Precisión $10$/nivel; evasión de jefe $2,6$/zona) |
+| Golpes de Jefe de Área | $1$ cada $3\text{ s}$ (mismo DPS que la zona) |
+| Fase de clic (Jefe de Área) | Barrera al $50\%$ de vida: $20$ clics en $10\text{ s}$, temporizador en pausa |
 | Reducción por Bloqueo | $70\%$ |
 | Topes Evasión / Bloqueo / Armadura | $75\%$ / $75\%$ / $90\%$ |
 | Retraso de recarga de ES | $2\text{ s}$ |

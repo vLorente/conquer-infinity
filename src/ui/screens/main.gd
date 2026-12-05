@@ -18,7 +18,11 @@ var _node_rows: Dictionary[StringName, Dictionary] = {}
 @onready var _enemy_life: ProgressBar = %EnemyLife
 @onready var _enemy_life_label: Label = %EnemyLifeLabel
 @onready var _attack_button: Button = %AttackButton
-@onready var _boss_locked_label: Label = %BossLockedLabel
+@onready var _boss_label: Label = %BossLabel
+@onready var _player_life: ProgressBar = %PlayerLife
+@onready var _player_life_label: Label = %PlayerLifeLabel
+@onready var _challenge_boss: Button = %ChallengeBoss
+@onready var _defeat_label: Label = %DefeatLabel
 @onready var _auto_advance: CheckButton = %AutoAdvance
 @onready var _stats_label: Label = %StatsLabel
 @onready var _version_label: Label = %VersionLabel
@@ -35,8 +39,9 @@ func _ready() -> void:
 	_auto_advance.toggled.connect(Game.set_auto_advance)
 	Game.start()
 	_auto_advance.set_pressed_no_signal(Game.session.run.auto_advance)
-	Game.session.combat.boss_locked.connect(_on_boss_locked)
-	Game.session.combat.zone_changed.connect(_on_zone_changed)
+	_challenge_boss.pressed.connect(_on_challenge_boss_pressed)
+	Game.session.combat.defeated.connect(_on_defeated)
+	Game.session.combat.boss_defeated.connect(_on_boss_defeated)
 	_build_tree()
 	_save_blocked_label.visible = Game.is_save_blocked()
 
@@ -54,7 +59,11 @@ func _process(delta: float) -> void:
 	var enemy_text: String = tr("UI_ENEMY").format(
 		{"current": run.kills_in_zone + 1, "total": session.combat.enemies_to_clear()}
 	)
-	if session.combat.is_miniboss():
+	if session.combat.boss() != null:
+		enemy_text = tr("UI_ENEMY_WITH_TAG").format(
+			{"enemy": enemy_text, "tag": tr("UI_AREA_BOSS")}
+		)
+	elif session.combat.is_miniboss():
 		enemy_text = tr("UI_ENEMY_WITH_TAG").format({"enemy": enemy_text, "tag": tr("UI_MINIBOSS")})
 	_enemy_label.text = enemy_text
 	var max_life: BigNumber = run.enemy_max_life
@@ -76,6 +85,12 @@ func _process(delta: float) -> void:
 	)
 	if not session.stats.has_auto_attack(run):
 		_stats_label.text += "\n" + tr("UI_AUTO_ATTACK_HINT")
+	_player_life.value = run.life_fraction
+	var player_max: BigNumber = session.stats.max_life(run)
+	_player_life_label.text = tr("UI_PLAYER_LIFE").format(
+		{"current": _fmt(player_max.mul_scalar(run.life_fraction)), "max": _fmt(player_max)}
+	)
+	_refresh_boss(session)
 	_level_label.text = tr("UI_LEVEL").format({"value": run.level()})
 	_rank_cost_label.text = tr("UI_RANK_COST").format(
 		{"value": _fmt(session.tree.next_rank_cost(run))}
@@ -121,12 +136,61 @@ func _refresh_tree() -> void:
 		(row["button"] as Button).disabled = not session.tree.can_assign(session.run, node_id)
 
 
-func _on_boss_locked(_zone: int) -> void:
-	_boss_locked_label.visible = true
+func _refresh_boss(session: GameSession) -> void:
+	var fight: BossFight = session.combat.boss()
+	_boss_label.visible = fight != null
+	_challenge_boss.visible = session.combat.can_challenge_boss()
+	if fight == null:
+		return
+	var lines: PackedStringArray = [
+		tr("UI_BOSS_TIMER").format({"value": String.num(maxf(fight.time_left, 0.0), 1)}),
+		(
+			tr("UI_BOSS_HIT_CHANCE")
+			. format(
+				{
+					"value": String.num(session.combat.boss_hit_chance() * 100.0, 0),
+					"stacks": fight.exposure_stacks,
+				}
+			)
+		),
+	]
+	if fight.is_barrier_up():
+		(
+			lines
+			. append(
+				(
+					tr("UI_BOSS_BARRIER")
+					. format(
+						{
+							"clicks": fight.phase_clicks,
+							"total": DataRegistry.balance.get_int(&"boss_phase_clicks"),
+							"time": String.num(maxf(fight.phase_time_left, 0.0), 1),
+						}
+					)
+				)
+			)
+		)
+	_boss_label.text = "\n".join(lines)
 
 
-func _on_zone_changed(_zone: int) -> void:
-	_boss_locked_label.visible = false
+func _on_challenge_boss_pressed() -> void:
+	_defeat_label.visible = false
+	Game.challenge_boss()
+
+
+func _on_defeated(zone: int, reason: WaveCombat.DefeatReason) -> void:
+	var keys: Dictionary[int, String] = {
+		WaveCombat.DefeatReason.DEATH: "UI_DEFEAT_DEATH",
+		WaveCombat.DefeatReason.TIMER: "UI_DEFEAT_TIMER",
+		WaveCombat.DefeatReason.BARRIER: "UI_DEFEAT_BARRIER",
+	}
+	_defeat_label.text = tr(keys[reason]).format({"zone": zone})
+	_defeat_label.visible = true
+	_auto_advance.set_pressed_no_signal(false)
+
+
+func _on_boss_defeated(_zone: int) -> void:
+	_defeat_label.visible = false
 
 
 func _fmt(value: BigNumber) -> String:

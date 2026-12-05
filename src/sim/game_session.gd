@@ -14,6 +14,7 @@ var rng: RngStreams
 var curve: ZoneCurve
 var tree: PassiveTree
 var stats: CharacterStats
+var defense: DefenseModel
 var combat: WaveCombat
 
 
@@ -30,8 +31,9 @@ func _init(
 	curve = ZoneCurve.new(params)
 	tree = PassiveTree.new(params, nodes)
 	stats = CharacterStats.new(params, curve, tree)
-	combat = WaveCombat.new(params, curve, tree, stats)
-	combat.set_state(run)
+	defense = DefenseModel.new(params, curve, stats)
+	combat = WaveCombat.new(params, curve, tree, stats, defense, rng)
+	combat.set_state(run, account)
 	combat.zone_changed.connect(_on_zone_changed)
 	_on_zone_changed(run.zone)
 

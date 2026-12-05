@@ -74,11 +74,38 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "UI_ATTACK"
 
-[node name="BossLockedLabel" type="Label" parent="Margin/Columns/Combat"]
+[node name="BossLabel" type="Label" parent="Margin/Columns/Combat"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-text = "UI_BOSS_LOCKED"
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+
+[node name="PlayerLifeLabel" type="Label" parent="Margin/Columns/Combat"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PlayerLife" type="ProgressBar" parent="Margin/Columns/Combat"]
+unique_name_in_owner = true
+modulate = Color(0.55, 1, 0.55, 1)
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+max_value = 1.0
+step = 0.0
+show_percentage = false
+
+[node name="ChallengeBoss" type="Button" parent="Margin/Columns/Combat"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "UI_CHALLENGE_BOSS"
+
+[node name="DefeatLabel" type="Label" parent="Margin/Columns/Combat"]
+unique_name_in_owner = true
+visible = false
+modulate = Color(1, 0.6, 0.45, 1)
+layout_mode = 2
+autowrap_mode = 3
 
 [node name="AutoAdvance" type="CheckButton" parent="Margin/Columns/Combat"]
 unique_name_in_owner = true

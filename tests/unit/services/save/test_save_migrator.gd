@@ -52,6 +52,6 @@ func test_missing_version_is_rejected() -> void:
 
 
 func test_missing_migration_step_is_rejected() -> void:
-	var migrator: SaveMigrator = SaveMigrator.new(3, {})
+	var migrator: SaveMigrator = SaveMigrator.new(99, {})
 	assert_dict(migrator.migrate({"version": 1})).is_empty()
 	assert_str(migrator.last_error).contains("from version 1")

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Migration v1 → v2: the "run" key becomes a RunState dictionary.
+## Save schema migrations: v1 → v2 (run becomes a RunState) and v2 → v3 (life).
 
 const FIXTURE_V1: String = "res://tests/fixtures/saves/save_v1.json"
 
@@ -33,3 +33,30 @@ func test_migration_does_not_mutate_input() -> void:
 	data.erase("run")
 	SaveMigrator.migrate_v1_to_v2(data)
 	assert_bool(data.has("run")).is_false()
+
+
+func test_v2_run_gets_full_life() -> void:
+	var data: Dictionary = {"version": 2, "account": {}, "run": {"zone": 7}, "rng": {}}
+	var migrated: Dictionary = SaveMigrator.new().migrate(data)
+	assert_int(int(migrated["version"])).is_equal(3)
+	assert_float(float(migrated["run"]["life_fraction"])).is_equal(1.0)
+	assert_int(int(migrated["run"]["zone"])).is_equal(7)
+
+
+func test_v2_empty_run_stays_empty() -> void:
+	var data: Dictionary = {"version": 2, "account": {}, "run": {}, "rng": {}}
+	assert_dict(SaveMigrator.migrate_v2_to_v3(data)["run"]).is_empty()
+
+
+func test_v2_fixture_loads_with_full_life() -> void:
+	var data: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://tests/fixtures/saves/save_v2.json")
+	)
+	var migrator: SaveMigrator = SaveMigrator.new()
+	var migrated: Dictionary = migrator.migrate(data)
+	assert_str(migrator.last_error).is_empty()
+	var run: RunState = RunState.from_dict(migrated["run"])
+	assert_int(run.zone).is_equal(48)
+	assert_int(run.total_ranks).is_equal(20)
+	assert_float(run.life_fraction).is_equal(1.0)
+	assert_float(run.gold.to_float()).is_equal_approx(420000.0, 1e-6)
