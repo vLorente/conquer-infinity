@@ -9,6 +9,7 @@ func test_roundtrip_keeps_every_field() -> void:
 	state.enemy_life = BigNumber.from_parts(3.5, 120)
 	state.enemy_max_life = BigNumber.from_parts(7.0, 120)
 	state.enemy_alive_sec = 0.4
+	state.life_fraction = 0.35
 	state.gold = BigNumber.from_parts(1.25, 400)
 	state.xp = BigNumber.from_parts(9.99, 15)
 	state.ranks = {&"warrior_brute_force": 10, &"warrior_might_mastery": 3}
@@ -23,6 +24,7 @@ func test_roundtrip_keeps_every_field() -> void:
 	assert_bool(restored.enemy_life.is_equal_approx(state.enemy_life)).is_true()
 	assert_bool(restored.enemy_max_life.is_equal_approx(state.enemy_max_life)).is_true()
 	assert_float(restored.enemy_alive_sec).is_equal_approx(0.4, 1e-9)
+	assert_float(restored.life_fraction).is_equal_approx(0.35, 1e-9)
 	assert_bool(restored.gold.is_equal_approx(state.gold)).is_true()
 	assert_bool(restored.xp.is_equal_approx(state.xp)).is_true()
 	assert_int(restored.rank_of(&"warrior_brute_force")).is_equal(10)
@@ -46,3 +48,8 @@ func test_invalid_zone_is_clamped() -> void:
 	var state: RunState = RunState.from_dict({"zone": -3, "highest_zone": 0})
 	assert_int(state.zone).is_equal(1)
 	assert_int(state.highest_zone).is_equal(1)
+
+
+func test_invalid_life_is_reset_to_full() -> void:
+	assert_float(RunState.from_dict({"life_fraction": 0.0}).life_fraction).is_equal(1.0)
+	assert_float(RunState.from_dict({"life_fraction": 3.0}).life_fraction).is_equal(1.0)

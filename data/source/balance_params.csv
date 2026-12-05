@@ -45,3 +45,19 @@ offline,offline_cap_hours,4,Offline progress cap (hours)
 offline,offline_efficiency,0.5,Offline efficiency relative to active play
 combat,sim_tick_sec,0.1,Fixed simulation step for active combat (seconds)
 placeholder,placeholder_gear_lag_zones,3,Until loot (M4): weapon iLvl = current zone minus this lag
+combat,wave_hit_interval_sec,1,Standard enemies and minibosses hit once per this many seconds (aggregate model)
+combat,boss_attack_interval_sec,3,Area Bosses hit once per this many seconds with the zone DPS concentrated
+combat,accuracy_per_level,10,Player accuracy per character level
+combat,boss_evasion_per_zone,2.6,Area Boss evasion per zone (about 85% base hit chance)
+combat,accuracy_k,1,K_prec in hit = acc / (acc + K * boss evasion)
+combat,min_hit_chance,0.05,Minimum chance to hit a boss
+combat,exposure_evasion_per_stack,0.02,Boss evasion reduction per Exposure stack (each click on a boss)
+combat,exposure_max_stacks,25,Maximum Exposure stacks
+combat,exposure_duration_sec,4,Exposure duration; renewed by every click
+combat,boss_phase_life_fraction,0.5,Life fraction where an Area Boss raises its barrier (first encounter of the account)
+combat,boss_phase_clicks,20,Clicks needed to break the barrier
+combat,boss_phase_time_sec,10,Seconds to break the barrier
+defense,armor_hit_factor,5,Armor reduction = armor / (armor + factor * hit)
+defense,armor_max_reduction,0.9,Cap of the armor reduction
+defense,block_max_chance,0.75,Cap of the block chance
+placeholder,placeholder_defense_lag_zones,3,Until loot (M4): life and armor follow the zone minus this lag

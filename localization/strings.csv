@@ -25,7 +25,6 @@ NODE_WARRIOR_MIGHT_MASTERY_DESC,+{value}% damage per rank (unlimited),+{value}% 
 UI_ZONE,Zone {zone},Zona {zone}
 UI_ENEMY,Enemy {current}/{total},Enemigo {current}/{total}
 UI_MINIBOSS,Miniboss,Minijefe
-UI_BOSS_LOCKED,Area Boss ahead — coming in M3,Jefe de Área a continuación — llega en el M3
 UI_GOLD,Gold: {value},Oro: {value}
 UI_XP,XP: {value},XP: {value}
 UI_LEVEL,Level {value},Nivel {value}
@@ -45,3 +44,12 @@ UI_ENEMY_LIFE,{current} / {max},{current} / {max}
 UI_NODE_TITLE,{name}  {ranks},{name}  {ranks}
 UI_SAVE_BLOCKED,Your save file could not be loaded. Progress is NOT being saved; your files are kept untouched.,No se pudo cargar tu partida guardada. El progreso NO se está guardando; tus archivos se conservan intactos.
 UI_AUTO_ATTACK_HINT,Assign your first passive rank to start attacking automatically.,Asigna tu primer rango pasivo para empezar a atacar automáticamente.
+UI_AREA_BOSS,Area Boss,Jefe de Área
+UI_BOSS_TIMER,Time left: {value} s,Tiempo restante: {value} s
+UI_BOSS_HIT_CHANCE,Hit chance: {value}% (Exposure {stacks}),Probabilidad de acierto: {value}% (Exposición {stacks})
+UI_BOSS_BARRIER,Barrier! Click to break it: {clicks}/{total} — {time} s,¡Barrera! Haz clic para romperla: {clicks}/{total} — {time} s
+UI_PLAYER_LIFE,Life: {current} / {max},Vida: {current} / {max}
+UI_CHALLENGE_BOSS,Challenge Boss,Desafiar Jefe
+UI_DEFEAT_DEATH,You fell in zone {zone}. Back to the previous zone; auto-advance is off.,Has caído en la zona {zone}. Vuelves a la zona anterior; el auto-avance está desactivado.
+UI_DEFEAT_TIMER,The boss of zone {zone} outlasted you. Get stronger and challenge it again.,El jefe de la zona {zone} ha resistido. Hazte más fuerte y vuelve a desafiarlo.
+UI_DEFEAT_BARRIER,The barrier of zone {zone} held. Click faster next time!,La barrera de la zona {zone} ha resistido. ¡Haz clic más rápido la próxima vez!

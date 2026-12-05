@@ -7,10 +7,11 @@ extends RefCounted
 ## until [member current_version] is reached. Every migration needs a test with a
 ## fixture of the previous version (skill: migracion-guardado).
 ##
-## History: v1 (M1) stored an empty "run"; v2 (M2) stores [RunState] there.
+## History: v1 (M1) stored an empty "run"; v2 (M2) stores [RunState] there;
+## v3 (M3) adds the character life to the run.
 
 ## Schema version written by this build of the game.
-const CURRENT_VERSION: int = 2
+const CURRENT_VERSION: int = 3
 
 var current_version: int = CURRENT_VERSION
 var migrations: Dictionary[int, Callable] = {}
@@ -29,7 +30,7 @@ func _init(
 
 ## Migration chain of the current schema.
 static func default_migrations() -> Dictionary[int, Callable]:
-	return {1: migrate_v1_to_v2}
+	return {1: migrate_v1_to_v2, 2: migrate_v2_to_v3}
 
 
 ## v1 → v2: "run" becomes a RunState dictionary. v1 builds only wrote an empty run,
@@ -66,4 +67,15 @@ func migrate(data: Dictionary) -> Dictionary:
 		result = migrated
 		version += 1
 		result["version"] = version
+	return result
+
+
+## v2 → v3: the run gains "life_fraction" (character life, 0..1]. Older runs start
+## with full life.
+static func migrate_v2_to_v3(data: Dictionary) -> Dictionary:
+	var result: Dictionary = data.duplicate(true)
+	var run: Dictionary = result.get("run", {}) if result.get("run") is Dictionary else {}
+	if not run.is_empty() and not run.has("life_fraction"):
+		run["life_fraction"] = 1.0
+	result["run"] = run
 	return result

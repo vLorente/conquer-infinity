@@ -29,12 +29,39 @@ func enemy_life(zone: int) -> BigNumber:
 
 
 ## Life of the enemy number [param index] (0-based) of [param zone], including the
-## miniboss multiplier for the last enemy of every 10th zone.
+## encounter multiplier of the last enemy (miniboss or Area Boss).
 func enemy_life_at(zone: int, index: int, enemies_in_zone: int) -> BigNumber:
-	var life: BigNumber = enemy_life(zone)
-	if index == enemies_in_zone - 1 and zone_encounter(zone) == EncounterType.MINIBOSS:
-		life.mul_scalar_in_place(_params.get_value(&"miniboss_life_mult"))
-	return life
+	return enemy_life(zone).mul_scalar_in_place(reward_multiplier(zone, index, enemies_in_zone))
+
+
+## Damage per second dealt by the enemies of [param zone] (GDD Survival §2).
+func enemy_dps(zone: int) -> BigNumber:
+	return enemy_life(zone).mul_scalar_in_place(_params.get_value(&"enemy_dps_fraction"))
+
+
+## Size of one hit of the standard enemies of [param zone].
+func wave_hit(zone: int) -> BigNumber:
+	return enemy_dps(zone).mul_scalar_in_place(_params.get_value(&"wave_hit_interval_sec"))
+
+
+## Size of one hit of the Area Boss of [param zone]: the zone DPS concentrated.
+func boss_hit(zone: int) -> BigNumber:
+	return enemy_dps(zone).mul_scalar_in_place(_params.get_value(&"boss_attack_interval_sec"))
+
+
+## Evasion of the Area Boss of [param zone] (GDD Survival §7).
+func boss_evasion(zone: int) -> float:
+	return _params.get_value(&"boss_evasion_per_zone") * zone
+
+
+## Life of a defensive base of [param item_level] (placeholder defenses until M4).
+func defense_life(item_level: int) -> BigNumber:
+	return _tiered(item_level, &"life_base", &"defense_growth_t1", &"defense_growth_t2")
+
+
+## Armor of a defensive base of [param item_level].
+func defense_armor(item_level: int) -> BigNumber:
+	return _tiered(item_level, &"armor_base", &"defense_growth_t1", &"defense_growth_t2")
 
 
 ## XP granted by a standard enemy of [param zone].
@@ -47,10 +74,16 @@ func enemy_gold(zone: int) -> BigNumber:
 	return enemy_life(zone).mul_scalar_in_place(1.0 / _params.get_value(&"gold_divisor"))
 
 
-## Reward multiplier of enemy [param index]: minibosses give their life multiplier.
+## Life and reward multiplier of enemy [param index]: the last enemy of a miniboss or
+## Area Boss zone uses its encounter multiplier (GDD Progression §2.3).
 func reward_multiplier(zone: int, index: int, enemies_in_zone: int) -> float:
-	if index == enemies_in_zone - 1 and zone_encounter(zone) == EncounterType.MINIBOSS:
-		return _params.get_value(&"miniboss_life_mult")
+	if index != enemies_in_zone - 1:
+		return 1.0
+	match zone_encounter(zone):
+		EncounterType.MINIBOSS:
+			return _params.get_value(&"miniboss_life_mult")
+		EncounterType.AREA_BOSS:
+			return _params.get_value(&"area_boss_life_mult")
 	return 1.0
 
 

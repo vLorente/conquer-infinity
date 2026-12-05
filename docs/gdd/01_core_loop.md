@@ -70,7 +70,8 @@ Para mantener viva la esencia *clicker* sin caer en la repetición tediosa duran
 
 ### Anatomía de los Combates de Jefe:
 
-* **Jefes de Área (1 Fase — Cada 50 zonas):** Al alcanzar un umbral de vida (por ejemplo, al $50\%$ o al llegar al $1\%$ como golpe de gracia), el jefe activa una mecánica temática (romper una barrera rúnica, interrumpir una canalización o destruir cristales de curación) que debe superarse mediante clics rápidos en un tiempo límite.
+* **Jefes de Área (1 Fase — Cada 50 zonas):** Al bajar al **$50\%$ de su vida**, el jefe levanta una **barrera** (mecánica temática: barrera rúnica, canalización o cristales de curación) que se rompe con **$20$ clics en $10\text{ s}$**. Mientras la barrera está activa el jefe no recibe daño, **su temporizador se pausa** y sigue atacando. No romperla a tiempo cuenta como derrota.
+* **Desafiar Jefe:** El último enemigo de la zona de un Jefe de Área es siempre el jefe (también al volver a farmearla). Tras una derrota, el botón **Desafiar Jefe** lleva directamente al combate contra el jefe pendiente.
 * **Jefes Maestros (3 Fases — Cada 500 zonas):** Combates climáticos divididos en tres tramos de vida, introduciendo una mecánica de clic distinta al completar cada fase:
   1. *Transición Fase 1* $\rightarrow$ *2:* Ruptura de guardia o escudo elemental.
   2. *Transición Fase 2* $\rightarrow$ *3:* Interrupción de habilidad devastadora (supervivencia). Si no se interrumpe, el **Golpe Devastador** impacta con su daño completo.

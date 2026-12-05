@@ -62,6 +62,11 @@ func assign_rank(node_id: StringName) -> bool:
 	return _running and session.tree.assign(session.run, node_id)
 
 
+## "Challenge Boss": fights the next unlocked Area Boss right away.
+func challenge_boss() -> bool:
+	return _running and session.combat.challenge_boss()
+
+
 ## Enables or disables automatic advance to the next zone.
 func set_auto_advance(enabled: bool) -> void:
 	if _running:

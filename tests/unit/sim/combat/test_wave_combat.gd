@@ -5,12 +5,12 @@ var _session: GameSession
 var _combat: WaveCombat
 var _run: RunState
 var _killed: Array[int] = []
-var _locked: Array[int] = []
+var _bosses: Array[int] = []
 
 
 func before_test() -> void:
 	_killed.clear()
-	_locked.clear()
+	_bosses.clear()
 
 
 ## Builds a seeded session with balance [param overrides] and an optional run.
@@ -19,15 +19,15 @@ func _setup(overrides: Dictionary = {}, run: RunState = null) -> void:
 	_combat = _session.combat
 	_run = _session.run
 	_combat.enemy_killed.connect(_on_killed)
-	_combat.boss_locked.connect(_on_locked)
+	_combat.boss_started.connect(_on_boss_started)
 
 
 func _on_killed(_zone: int, index: int) -> void:
 	_killed.append(index)
 
 
-func _on_locked(zone: int) -> void:
-	_locked.append(zone)
+func _on_boss_started(zone: int) -> void:
+	_bosses.append(zone)
 
 
 func test_new_run_spawns_first_enemy() -> void:
@@ -116,17 +116,17 @@ func test_miniboss_is_last_enemy_of_zone_ten() -> void:
 	assert_float(_run.enemy_max_life.div(normal).to_float()).is_equal_approx(5.0, 1e-9)
 
 
-func test_area_boss_zone_loops_without_boss() -> void:
+func test_last_enemy_of_boss_zone_is_the_area_boss() -> void:
 	var run: RunState = SimFixtures.active_run()
 	run.zone = 50
 	run.highest_zone = 50
 	_setup({&"weapon_damage_base": 1e12}, run)
-	assert_int(_combat.enemies_to_clear()).is_equal(9)
+	assert_int(_combat.enemies_to_clear()).is_equal(10)
 	_combat.tick(9.05)
-	assert_array(_locked).contains_exactly([50])
-	assert_int(_run.zone).is_equal(50)
+	assert_array(_bosses).contains_exactly([50])
+	assert_object(_combat.boss()).is_not_null()
+	assert_int(_run.kills_in_zone).is_equal(9)
 	assert_int(_run.highest_zone).is_equal(50)
-	assert_int(_run.kills_in_zone).is_equal(0)
 
 
 func test_aggregate_matches_ticks_when_farming() -> void:

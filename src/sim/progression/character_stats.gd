@@ -52,3 +52,41 @@ func passive_dps(state: RunState) -> BigNumber:
 ## Damage of one manual click: a weapon hit boosted by click%.
 func click_damage(state: RunState) -> BigNumber:
 	return weapon_damage(state).mul_scalar_in_place(1.0 + _tree.stat_total(state, &"click_pct"))
+
+
+## iLvl of the placeholder defensive bases for the current zone (until M4).
+func placeholder_defense_level(state: RunState) -> int:
+	return maxi(1, state.zone - _params.get_int(&"placeholder_defense_lag_zones"))
+
+
+## Maximum life of the character.
+func max_life(state: RunState) -> BigNumber:
+	return _curve.defense_life(placeholder_defense_level(state))
+
+
+## Armor of the character.
+func armor(state: RunState) -> BigNumber:
+	return _curve.defense_armor(placeholder_defense_level(state))
+
+
+## Block chance, capped (GDD Survival §3).
+func block_chance(_state: RunState) -> float:
+	return minf(_params.get_value(&"block_chance"), _params.get_value(&"block_max_chance"))
+
+
+## Life regenerated per second.
+func life_regen(state: RunState) -> BigNumber:
+	return max_life(state).mul_scalar_in_place(_params.get_value(&"life_regen_fraction"))
+
+
+## Accuracy of the character (GDD Survival §7: grows with the level).
+func accuracy(state: RunState) -> float:
+	return _params.get_value(&"accuracy_per_level") * maxi(state.level(), 1)
+
+
+## Chance that passive attacks hit a boss with [param evasion] (clicks never miss).
+func hit_chance(state: RunState, evasion: float) -> float:
+	var acc: float = accuracy(state)
+	var denominator: float = acc + _params.get_value(&"accuracy_k") * maxf(evasion, 0.0)
+	var chance: float = 1.0 if denominator <= 0.0 else acc / denominator
+	return clampf(chance, _params.get_value(&"min_hit_chance"), 1.0)
