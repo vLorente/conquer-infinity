@@ -26,14 +26,15 @@
 Antiguo campo de batalla donde cayó la legión del Guerrero: colinas quemadas, empalizadas rotas y estandartes hechos jirones bajo un cielo crepuscular.
 
 * **Acento de color:** naranja brasa del crepúsculo y de los rescoldos, sobre grises y pardos apagados.
+* **Excepción a `00_direccion_de_arte.md` §2:** el cielo de este bioma es **cálido** (crepúsculo brasa: violeta oscuro, carmesí apagado y naranja en el horizonte). Para que el Guerrero y los enemigos sigan destacando, la capa media y la de suelo se mantienen **oscuras y desaturadas**, casi siluetas violáceas. Los demás biomas siguen la regla general.
 
 ### 3.1. Fondos
 
-| Asset | Tamaño | Prioridad |
-| :--- | :--- | :--- |
-| Capa lejana: cielo crepuscular y montañas | $320 \times 180$ | P1 |
-| Capa media: colinas, empalizadas y estandartes | $640 \times 180$, encadenable | P1 |
-| Capa de suelo: tierra quemada con restos de armas | $320 \times 40$, encadenable | P1 |
+| Asset | Tamaño | Contenido | Prioridad |
+| :--- | :--- | :--- | :--- |
+| Capa lejana: cielo crepuscular y montañas | $320 \times 180$ | Degradado de `#2e222f` a `#e6904e` en el horizonte, con montañas en silueta oscura. **Quieta** (no hace *parallax*). | P1 |
+| Capa media: colinas, empalizadas y estandartes | $640 \times 180$, encadenable | Colinas bajas, tramos de empalizada rota, 2–3 estandartes raídos y **un hito**: una torre de vigía en ruinas. Deja mucho cielo libre para que se lean las criaturas voladoras. *Parallax* lento. | P1 |
+| Capa de suelo: tierra quemada con restos de armas | $320 \times 40$, encadenable | Espadas y lanzas clavadas, huesos y cráneos, y rescoldos naranjas en las grietas (estáticos). Se mueve a la velocidad del paso del Guerrero. | P1 |
 
 La variante de arena de jefe y las partículas de ambiente del bioma están en `m8_pulido.md`.
 

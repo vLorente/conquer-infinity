@@ -21,5 +21,16 @@
         ]
       }
     ]
+  },
+  "extraKnownMarketplaces": {
+    "aseprite-ai-artist": {
+      "source": {
+        "source": "github",
+        "repo": "with-pebbly/aseprite-ai-artist"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "aseprite@aseprite-ai-artist": true
   }
 }

@@ -28,7 +28,7 @@
 
 ## 2. Tono Visual: "Oscuro con Color"
 
-* **Escenarios:** fríos, desaturados y de bajo contraste (azules, grises y verdes apagados). Son el telón de fondo.
+* **Escenarios:** fríos, desaturados y de bajo contraste (azules, grises y verdes apagados). Son el telón de fondo. Excepción: el cielo cálido del Bioma I (`docs/art/m2_combate_de_oleadas.md` §3).
 * **Personajes y enemigos:** más contraste que el fondo y contorno oscuro selectivo para que se lean siempre.
 * **Color saturado reservado** a cuatro usos:
   1. Color de identidad de cada clase (§6).
