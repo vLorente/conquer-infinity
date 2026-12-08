@@ -440,6 +440,16 @@ HIT = [
     pose(lean=-1, bob=1, hand=(26, 24), dir=(1, -2), shield=(29, 24), cloth=1),
 ]
 
+BLOCK = [
+    # brace: crouch behind the shield raised to face height, sword drawn back
+    pose(lean=0, bob=1, shield=(31, 20), hand=(25, 24), dir=(1, -3), cloth=1),
+    # impact: the blow lands on the shield, body pushed back, spark on the face
+    pose(lean=-1, bob=1, shield=(30, 20), hand=(24, 24), dir=(1, -3),
+         fx=spark(39, 20)),
+    # settle back towards the high guard
+    pose(lean=0, bob=1, cloth=1, shield=(30, 22), hand=(26, 25)),
+]
+
 DEATH = [
     # stagger: struck hard, torso and head thrown back, guard broken
     pose(lean=-2, head=-1, hand=(24, 22), dir=(1, -3), shield=(27, 23), cloth=1),
@@ -489,6 +499,7 @@ ANIMATIONS = [
     ("hit", HIT, [130, 170]),
     ("death", DEATH, [120, 140, 120, 160, 220, 700]),
     ("walk", WALK, [110] * 8),
+    ("block", BLOCK, [120, 220, 140]),
 ]
 
 
