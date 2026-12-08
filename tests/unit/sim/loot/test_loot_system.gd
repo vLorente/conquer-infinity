@@ -181,6 +181,7 @@ func test_auto_equip_off_keeps_items_in_stash() -> void:
 
 func test_auto_equip_on_equips_better_drop() -> void:
 	_setup({&"drop_chance_normal": 1.0})
+	_inventory.auto_equip = true
 	var equipped: Array[Item] = []
 	_loot.item_auto_equipped.connect(func(item: Item) -> void: equipped.append(item))
 	# Starter gear is item level 1; zone 80 drops are clear upgrades.
@@ -326,6 +327,7 @@ func test_full_stash_gamble_dismantles_new_item_into_gold() -> void:
 
 func test_full_stash_upgrade_dismantles_replaced_item() -> void:
 	_setup({&"drop_chance_normal": 1.0, &"stash_capacity": 0})
+	_inventory.auto_equip = true
 	var old_weapon: int = _inventory.equipped[&"weapon"]
 	_session.run.highest_zone = 60
 	_session.run.gold = BigNumber.from_float(1e12)

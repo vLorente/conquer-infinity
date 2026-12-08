@@ -51,3 +51,13 @@ func test_kills_during_ticks_drop_items_into_the_inventory() -> void:
 	var before: int = session.account.inventory.items.size()
 	session.advance(3.05, false)
 	assert_int(session.account.inventory.items.size()).is_equal(before + 3)
+
+
+func test_drops_are_not_equipped_unless_auto_equip_is_on() -> void:
+	var session: GameSession = SimFixtures.session(
+		{&"drop_chance_normal": 1.0, &"weapon_damage_base": 1e9}
+	)
+	assert_bool(session.account.inventory.auto_equip).is_false()
+	var before: Dictionary = session.account.inventory.equipped.duplicate()
+	session.combat.advance_aggregate(200.0)
+	assert_dict(session.account.inventory.equipped).is_equal(before)

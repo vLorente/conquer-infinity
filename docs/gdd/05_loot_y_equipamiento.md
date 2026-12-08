@@ -36,7 +36,7 @@ Todas las oleadas y jefes otorgan **Experiencia (XP)** y **Oro** de forma garant
 
 * **Experiencia (XP):** Se invierte en subir de nivel las **habilidades pasivas de la clase activa** durante la *run* y como requisito parcial para los Nodos Generales.
 * **Oro:** Se utiliza en la **Tienda de Apuestas (*Gambling*)**, en la Forja y como requisito parcial para los Nodos Generales.
-* **Tienda de Apuestas (*Gambling*):** Permite gastar oro para comprar objetos sin identificar de una **ranura específica** (Arma, Casco, Pechera, Guantes, Botas, Amuleto o Anillo). El coste y el nivel del objeto escalan según la zona máxima alcanzada en la *run* actual, ofreciendo una vía dirigida para cubrir huecos débiles del equipo y buscar piezas Raras o Únicas.
+* **Tienda de Apuestas (*Gambling*):** Permite gastar oro para comprar objetos sin identificar de una **ranura específica** (Arma, Mano Secundaria, Casco, Pechera, Guantes, Botas, Amuleto o Anillo). El coste y el nivel del objeto escalan según la zona máxima alcanzada en la *run* actual, ofreciendo una vía dirigida para cubrir huecos débiles del equipo y buscar piezas Raras o Únicas.
 
 ## 3. Ranuras de Equipo, Compañero y Persistencia entre Prestigios
 
@@ -207,7 +207,7 @@ Solo afijos que ya tienen efecto en el juego; críticos, Ira/Frenesí y Sangrado
 * **Tienda de Apuestas:** `Coste = 35 · 1,18^(z_max − 1)` (tramo inicial) con `z_max` = zona más alta de la *run*; el objeto sale con `iLvl = z_max`.
 * **Alijo:** capacidad $100$. Si se llena, se desmantela el objeto nuevo (o el que reemplazó al equiparse).
 * **Desmantelar (M4a):** da oro igual a una fracción del coste de apuesta de su iLvl: Común $5\%$, Mágico $10\%$, Raro $20\%$. Los materiales de forja llegan con el Filtro de Botín y la Forja.
-* **Equipar mejoras automáticamente** (activado por defecto): compara el objeto nuevo con el equipado mediante `log(DPS potencial) + log(Vida efectiva frente a las oleadas)` y lo equipa si mejora.
+* **Equipar mejoras automáticamente** (opción del jugador, **desactivada por defecto**): compara el objeto nuevo con el equipado mediante `log(DPS potencial) + log(Vida efectiva frente a las oleadas)` y lo equipa si mejora.
 
 ### 8.5. Calibración (M4a)
 Parámetros: `W0 = 5` (antes $6$), coste base de la Tienda $35$ (antes $100$), `affix_value_mult = 0,5`.

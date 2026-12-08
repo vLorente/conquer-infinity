@@ -3,9 +3,9 @@ extends RefCounted
 ## Simulated player for the balance regression tests.
 ##
 ## Behaviour: clicks while the automatic attack is locked and while a boss barrier
-## is up; assigns ranks with the default template; spends gold in the Gambling Shop
-## on the item type with the lowest equipped item level (empty slots first) with
-## auto-equip on; after a defeat farms the previous zone for RETRY_SEC and then
+## is up; assigns ranks with the default template; turns auto-equip on and spends
+## gold in the Gambling Shop on the item type with the lowest equipped item level
+## (empty slots first); after a defeat farms the previous zone for RETRY_SEC and then
 ## challenges the boss again.
 
 const FRAME_SEC: float = 0.25
@@ -26,6 +26,7 @@ var _click_budget: float = 0.0
 
 func _init(overrides: Dictionary = {}, seed: int = 42) -> void:
 	session = SimFixtures.session(overrides, RunState.new(), seed)
+	session.account.inventory.auto_equip = true
 	session.combat.auto_assign_template = session.default_template()
 	session.combat.boss_started.connect(_on_boss_started)
 
