@@ -103,6 +103,15 @@ def frame(p):
 
     def boot(suffix, ankle):
         ax = int(round(ankle[0]))
+        if p.get("kneel") and suffix == "_far":
+            # kneeling: the shin lies on the ground, toes curled under behind the ankle
+            rows("boot" + suffix, ax - 4, 41, [
+                "..####.",
+                ".######",
+                "#######",
+                "###....",
+            ])
+            return
         rows("boot" + suffix, ax - 2, 38, [
             ".####..",
             "#####..",
@@ -161,9 +170,15 @@ def frame(p):
     ] + ["###############"] * c)
     rows("skirt", cx - 6, 32 + b + c, ["##.###.####.##."])
     rows("belt", cx - 5, 26 + b, ["############"])
+    if p.get("kneel"):
+        # kneeling: the raised near thigh comes forward out of the skirt
+        hip, knee, ankle = legs[""]
+        capsule("leg", hip, knee, 2.7, 2.2)
+        capsule("leg", knee, (ankle[0], ankle[1] - 1), 2.2, 1.8)
+        boot("", ankle)
 
     # --- head: helmet with nasal, face opening, beard ---
-    hx, hy = 23.5 + lx + p.get("head", 0), 11.0 + b
+    hx, hy = 23.5 + lx + p.get("head", 0), 11.0 + b + p.get("head_dy", 0)
     ell("helmet", hx, hy, 4.0, 3.9)
     rows("beard", int(hx) - 1, int(hy) + 3, ["..#####", ".######", "..####."])
     rows("face", int(hx) + 1, int(hy), ["###", "###", "##."])
@@ -424,12 +439,35 @@ HIT = [
     pose(lean=-1, bob=1, hand=(26, 24), dir=(1, -2), shield=(29, 24), cloth=1),
 ]
 
+DEATH = [
+    # stagger: struck hard, torso and head thrown back, guard broken
+    pose(lean=-2, head=-1, hand=(24, 22), dir=(1, -3), shield=(27, 23), cloth=1),
+    # legs give way: hips drop, knees buckle forward, sword tip falls
+    pose(lean=-1, bob=3, hand=(27, 21), dir=(1, 1), blade=17, shield=(26, 24)),
+    # down onto the back knee; sword swung point-down in front, shield slipping
+    pose(lean=0, bob=6, kneel=True, ankle_far=(15, 43), ankle_near=(31, 42),
+         hand=(31, 18), dir=(0, 1), blade=17, shield=(13, 30), shield_behind=True, cloth=1),
+    # sword planted, weight on it, back bent forward
+    pose(lean=1, bob=7, kneel=True, ankle_far=(15, 43), ankle_near=(33, 43),
+         hand=(32, 17), dir=(0, 1), blade=19, shield=(12, 30), shield_behind=True,
+         head_dy=1),
+    # head drops
+    pose(lean=1, bob=7, kneel=True, ankle_far=(15, 43), ankle_near=(33, 43),
+         hand=(32, 17), dir=(0, 1), blade=19, shield=(12, 30), shield_behind=True,
+         head_dy=2, cloth=1),
+    # final hold: kneeling, leaning on the sword, head bowed
+    pose(lean=1, bob=7, kneel=True, ankle_far=(15, 43), ankle_near=(33, 43),
+         hand=(32, 17), dir=(0, 1), blade=19, shield=(12, 30), shield_behind=True,
+         head_dy=2),
+]
+
 # (tag, poses, frame durations in ms); Aseprite frames follow this order.
 ANIMATIONS = [
     ("idle", IDLE, [200, 200, 200, 200]),
     ("attack", ATTACK, [100, 180, 60, 100, 110, 120]),
     ("click", CLICK, [120, 150, 60, 220, 100, 120]),
     ("hit", HIT, [130, 170]),
+    ("death", DEATH, [120, 140, 120, 160, 220, 700]),
 ]
 
 
