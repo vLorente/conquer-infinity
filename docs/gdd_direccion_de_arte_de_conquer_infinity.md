@@ -97,7 +97,7 @@ El flujo se ejecuta desde Claude Code con Aseprite abierto, normalmente con `/as
 Veterano de una legión caída que sigue marchando cuando todos los demás han caído. Conecta con la *Marcha del Conquistador* y con el "infinito" del título. Es sobrio y está curtido: un superviviente, no un héroe reluciente.
 
 ### 7.2. Diseño
-* **Proporciones:** unas $4$ cabezas de alto, con hombros y escudo exagerados para dar peso a la silueta.
+* **Proporciones:** unas $6$ cabezas de alto (cabeza de $\sim 6$–$7$ px, piernas de $\sim 17$ px sobre una figura de $\sim 37$ px), con anatomía realista: longitudes fijas de brazo y pierna en todas las poses, rodillas y codos que se doblan en su sentido natural y la muñeca a la altura del medio muslo con el brazo caído. Hombros y escudo algo exagerados para dar peso a la silueta.
 * **Cabeza:** casco con nasal que deja ver barba y una cicatriz. Los ojos pueden brillar en naranja brasa con la Ira alta.
 * **Cuerpo:** cota de malla, hombreras grandes y un **tabardo carmesí raído** que lleva el color de clase.
 * **Armas:** espada larga en la mano derecha (lado del espectador) y escudo redondo o de lágrima en la izquierda, siempre visible.
