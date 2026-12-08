@@ -174,11 +174,11 @@ Las variantes se hacen como capas y recoloreado sobre las mismas poses. **En la 
 **Criterio de cierre:** las piezas se ven coherentes juntas a $\times 4$ en la escena de combate de Godot.
 
 ### 9.2. *Vertical Slice* (tras validar la diversión)
-Guerrero completo (animaciones P1 + VFX de Ira, Frenesí, Sangrado y Golpe Aplastante), enemigos y jefes de las zonas $1$–$200$ e iconos del *loot* de la *slice*. Los biomas y la lista de enemigos se definirán en un documento aparte.
+Guerrero completo (animaciones P1 + VFX de Ira, Frenesí, Sangrado y Golpe Aplastante), enemigos y jefes de las zonas $1$–$200$ e iconos del *loot* de la *slice*. El inventario completo (biomas cada $100$ zonas, enemigos, jefes, VFX, iconos e interfaz) está desglosado por hito en `docs/art/` (índice en `docs/art/README.md`).
 
 ## 10. Pendiente
 * Elegir la paleta definitiva (prueba de estilo).
 * Fijar los colores de rareza junto al doc. Loot y Equipamiento.
-* Definir biomas, enemigos y jefes por tramo de zonas.
+* Confirmar biomas, enemigos y jefes propuestos en `docs/art/` (épica #10).
 * Verificar Aseprite Wizard con Godot 4.7 (M0).
 * Revisar los términos de PixelLab (plan gratuito, uso comercial) y la declaración de IA en Steam antes de publicar.

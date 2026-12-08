@@ -14,5 +14,8 @@ the claude.ai Project "Godot"; keep both in sync when the design changes.
 | `gdd/07_progresion_y_curvas.md` | Scaling curves, XP/levels, prestige points, pacing targets, slice balance |
 | `gdd/08_progreso_offline_y_plataforma.md` | Offline progress, platform, saves, localization |
 | `arquitectura_tecnica.md` | Technical architecture and milestones M0–M8 |
+| `art/README.md` | Art index: shared criteria, animation specs per creature type, total volume |
+| `art/00_direccion_de_arte.md` | Art direction: style, tone, specs, tools, sprite workflow, character sheets |
+| `art/m2_…` to `art/m8_…` | Art needed per milestone (tracked in epic #10, issues #11–#17) |
 
 Balance sheet: https://claude.ai/artifact/JcdCGBUq4LgCDeTDx3F95S
