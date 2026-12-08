@@ -112,7 +112,8 @@ def frame(p):
                 "###....",
             ])
             return
-        rows("boot" + suffix, ax - 2, 38, [
+        lift = min(0, int(math.floor(ankle[1] - 42 + 0.5)))  # raised foot (walk)
+        rows("boot" + suffix, ax - 2, 38 + lift, [
             ".####..",
             "#####..",
             "#####..",
@@ -461,6 +462,25 @@ DEATH = [
          head_dy=2),
 ]
 
+
+def _step(front, back, bob, cloth, near_front):
+    """One walk frame: `front`/`back` ankles, assigned to the near or far leg."""
+    near, far = (front, back) if near_front else (back, front)
+    return pose(ankle_near=near, ankle_far=far, bob=bob, cloth=cloth, lean=1)
+
+
+# Walk cycle in place: contact, down, passing (raised foot), up; then the other leg.
+WALK = [
+    _step((29, 42), (16, 42), 1, 0, True),
+    _step((27, 42), (18, 41), 2, 1, True),
+    _step((24, 42), (22, 39), 0, 1, True),
+    _step((21, 42), (26, 40), -1, 0, True),
+    _step((29, 42), (16, 42), 1, 0, False),
+    _step((27, 42), (18, 41), 2, 1, False),
+    _step((24, 42), (22, 39), 0, 1, False),
+    _step((21, 42), (26, 40), -1, 0, False),
+]
+
 # (tag, poses, frame durations in ms); Aseprite frames follow this order.
 ANIMATIONS = [
     ("idle", IDLE, [200, 200, 200, 200]),
@@ -468,6 +488,7 @@ ANIMATIONS = [
     ("click", CLICK, [120, 150, 60, 220, 100, 120]),
     ("hit", HIT, [130, 170]),
     ("death", DEATH, [120, 140, 120, 160, 220, 700]),
+    ("walk", WALK, [110] * 8),
 ]
 
 
