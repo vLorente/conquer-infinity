@@ -210,6 +210,13 @@ Solo afijos que ya tienen efecto en el juego; críticos, Ira/Frenesí y Sangrado
 * **Equipar mejoras automáticamente** (activado por defecto): compara el objeto nuevo con el equipado mediante `log(DPS potencial) + log(Vida efectiva frente a las oleadas)` y lo equipa si mejora.
 
 ### 8.5. Calibración (M4a)
-Con el bot de los tests de balance (compra en la Tienda la ranura de menor iLvl, equipa mejoras y reintenta los jefes cada $30\text{ s}$): zona $50$ en $\sim 14,7$ min y **muro en el Jefe de Área de la zona $100$ a los $\sim 40$ min**. Para ello el daño base del arma pasa de `W0 = 6` a **`W0 = 5`** y el coste base de la Tienda de $100$ a **$35$**.
+Parámetros: `W0 = 5` (antes $6$), coste base de la Tienda $35$ (antes $100$), `affix_value_mult = 0,5`.
 
-La hoja de balance modela el equipo en la pestaña **Equipo**: apuestas por zona ($1,43$), drops por zona ($0,16$), retraso medio del equipo (~$2,8$ zonas) y multiplicador medio de afijos al DPS (~$\times 1,40$), con un **ajuste medido** de $0,8$ que la alinea con el juego (equipo subóptimo, apertura a clics y reparto entre ataque y defensa). Con él la hoja da zona $50$ en $14,4$ min y muro en la zona $100$ a los $37,4$ min, frente a $14,7$ y $40,3$ min en el juego.
+Con el bot de los tests de balance (compra en la Tienda la ranura de menor iLvl, equipa mejoras y reintenta los jefes cada $30\text{ s}$) y **8 semillas**, el loot introduce mucha varianza en la primera *run*:
+
+* **Zona $50$:** entre $11,8$ y $21,4$ min (mediana ~$16$).
+* **Muro** (regla de la hoja: $180\text{ s}$ sin avanzar): $3$ partidas en el Jefe $100$ a los ~$40$ min, $1$ en el Jefe $50$ a los $17$ min y $4$ que superan el $100$ y avanzan despacio hasta la zona ~$150$ en $75$–$90$ min.
+
+**Decisión:** se acepta la varianza por ahora. Los tests comprueban la **mediana** con márgenes amplios (zona $50$ en $12$–$18$ min, muro en las zonas $100$–$150$) y la recalibración fina queda para el M8 (playtest).
+
+La hoja de balance modela el equipo en la pestaña **Equipo** con valores medios: apuestas por zona ($1,43$), drops por zona ($0,16$), retraso medio del equipo (~$2,8$ zonas) y multiplicador medio de afijos al DPS (~$\times 1,40$), con un **ajuste medido** de $0,8$. Con él da zona $50$ en $14,4$ min y muro en la zona $100$ a los $37,4$ min: describe una partida media, no la dispersión de las partidas reales.
