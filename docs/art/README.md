@@ -57,5 +57,4 @@
 ## 4. Pendiente
 * Confirmar los temas de los biomas, los nombres y los conceptos de enemigos y jefes.
 * Confirmar los $10$ Únicos de la *slice* en `docs/gdd/05_loot_y_equipamiento.md`.
-* Validar el encuadre de $320 \times 180$ con el diseño de la interfaz.
 * Definir los Notables del árbol reducido del Guerrero (afecta al número de iconos de `m3_jefes_y_defensa.md`).

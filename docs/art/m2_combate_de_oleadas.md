@@ -10,7 +10,8 @@
 
 | Parámetro | Valor propuesto |
 | :--- | :--- |
-| **Resolución nativa del `SubViewport`** | $320 \times 180$ px ($\times 4$ = $1280 \times 720$ en pantalla). El resto de la pantalla ($1920 \times 1080$) queda para la interfaz. **A validar con el diseño de la UI.** |
+| **Resolución nativa del `SubViewport`** | $320 \times 180$ px ($\times 4$ = $1280 \times 720$ en pantalla a $1920 \times 1080$). Va arriba a la izquierda; debajo, los controles de combate, y a la derecha, una columna de $640$ px con el árbol y el inventario. |
+| **Escala entera** | La interfaz escala con la ventana (`canvas_items`), así que el combate usa la mayor escala **entera** que cabe ($\times 4$ a 1080p, $\times 3$ a 900p, $\times 8$ en 4K) y se centra en su hueco. Nunca hay píxeles de tamaño irregular. |
 | **Línea de suelo** | $y \approx 150$ px |
 | **Posición del héroe** | $x \approx 70$ px (centro del sprite) |
 | **Posición del enemigo** | $x \approx 240$ px; los jefes se anclan al borde derecho |

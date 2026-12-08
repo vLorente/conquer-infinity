@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://src/ui/screens/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://src/ui/components/inventory_panel.gd" id="2_inventory"]
+[ext_resource type="PackedScene" path="res://src/ui/combat/combat_view.tscn" id="3_combat_view"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -12,33 +13,46 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_main")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Layout" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 48
-theme_override_constants/margin_top = 32
-theme_override_constants/margin_right = 48
-theme_override_constants/margin_bottom = 32
+theme_override_constants/separation = 0
 
-[node name="Columns" type="HBoxContainer" parent="Margin"]
+[node name="Left" type="VBoxContainer" parent="Layout"]
 layout_mode = 2
-theme_override_constants/separation = 48
+theme_override_constants/separation = 0
 
-[node name="Combat" type="VBoxContainer" parent="Margin/Columns"]
+[node name="CombatView" parent="Layout/Left" instance=ExtResource("3_combat_view")]
+layout_mode = 2
+
+[node name="CombatScroll" type="ScrollContainer" parent="Layout/Left"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CombatMargin" type="MarginContainer" parent="Layout/Left/CombatScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 16
+
+[node name="Combat" type="VBoxContainer" parent="Layout/Left/CombatScroll/CombatMargin"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="Margin/Columns/Combat"]
+[node name="Title" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "UI_GAME_TITLE"
 
-[node name="SaveBlockedLabel" type="Label" parent="Margin/Columns/Combat"]
+[node name="SaveBlockedLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 visible = false
 modulate = Color(1, 0.45, 0.4, 1)
@@ -46,16 +60,16 @@ layout_mode = 2
 autowrap_mode = 3
 text = "UI_SAVE_BLOCKED"
 
-[node name="ZoneLabel" type="Label" parent="Margin/Columns/Combat"]
+[node name="ZoneLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 
-[node name="EnemyLabel" type="Label" parent="Margin/Columns/Combat"]
+[node name="EnemyLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="EnemyLife" type="ProgressBar" parent="Margin/Columns/Combat"]
+[node name="EnemyLife" type="ProgressBar" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
@@ -63,30 +77,30 @@ max_value = 1.0
 step = 0.0
 show_percentage = false
 
-[node name="EnemyLifeLabel" type="Label" parent="Margin/Columns/Combat"]
+[node name="EnemyLifeLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="AttackButton" type="Button" parent="Margin/Columns/Combat"]
+[node name="AttackButton" type="Button" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "UI_ATTACK"
 
-[node name="BossLabel" type="Label" parent="Margin/Columns/Combat"]
+[node name="BossLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 autowrap_mode = 3
 
-[node name="PlayerLifeLabel" type="Label" parent="Margin/Columns/Combat"]
+[node name="PlayerLifeLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="PlayerLife" type="ProgressBar" parent="Margin/Columns/Combat"]
+[node name="PlayerLife" type="ProgressBar" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 modulate = Color(0.55, 1, 0.55, 1)
 custom_minimum_size = Vector2(0, 20)
@@ -95,58 +109,75 @@ max_value = 1.0
 step = 0.0
 show_percentage = false
 
-[node name="ChallengeBoss" type="Button" parent="Margin/Columns/Combat"]
+[node name="ChallengeBoss" type="Button" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "UI_CHALLENGE_BOSS"
 
-[node name="DefeatLabel" type="Label" parent="Margin/Columns/Combat"]
+[node name="DefeatLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 visible = false
 modulate = Color(1, 0.6, 0.45, 1)
 layout_mode = 2
 autowrap_mode = 3
 
-[node name="AutoAdvance" type="CheckButton" parent="Margin/Columns/Combat"]
+[node name="AutoAdvance" type="CheckButton" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 layout_mode = 2
 button_pressed = true
 text = "UI_AUTO_ADVANCE"
 
-[node name="StatsLabel" type="Label" parent="Margin/Columns/Combat"]
+[node name="StatsLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="VersionLabel" type="Label" parent="Margin/Columns/Combat"]
+[node name="VersionLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 10
 
-[node name="Tree" type="VBoxContainer" parent="Margin/Columns"]
+[node name="SideScroll" type="ScrollContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="SideMargin" type="MarginContainer" parent="Layout/SideScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Side" type="VBoxContainer" parent="Layout/SideScroll/SideMargin"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Tree" type="VBoxContainer" parent="Layout/SideScroll/SideMargin/Side"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="TreeTitle" type="Label" parent="Margin/Columns/Tree"]
+[node name="TreeTitle" type="Label" parent="Layout/SideScroll/SideMargin/Side/Tree"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "UI_PASSIVE_TREE"
 
-[node name="LevelLabel" type="Label" parent="Margin/Columns/Tree"]
+[node name="LevelLabel" type="Label" parent="Layout/SideScroll/SideMargin/Side/Tree"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="RankCostLabel" type="Label" parent="Margin/Columns/Tree"]
+[node name="RankCostLabel" type="Label" parent="Layout/SideScroll/SideMargin/Side/Tree"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="NodeList" type="VBoxContainer" parent="Margin/Columns/Tree"]
+[node name="NodeList" type="VBoxContainer" parent="Layout/SideScroll/SideMargin/Side/Tree"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Inventory" type="VBoxContainer" parent="Margin/Columns"]
+[node name="Inventory" type="VBoxContainer" parent="Layout/SideScroll/SideMargin/Side"]
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("2_inventory")
