@@ -392,6 +392,13 @@ def spark(cx, cy):
     return [(cx + x, cy + y, h) for x, y, h in pts]
 
 
+def glint(cx, cy):
+    """Four-point star flash (blade shine)."""
+    pts = [(0, 0, W_), (-1, 0, G_), (1, 0, G_), (0, -1, G_), (0, 1, G_),
+           (-2, 0, G_), (2, 0, G_), (0, -2, G_), (0, 2, G_)]
+    return [(cx + x, cy + y, h) for x, y, h in pts]
+
+
 def speed_lines(x0, ys, n):
     """Horizontal motion lines of length n ending at x0."""
     return [(x0 - i, y, G_) for y in ys for i in range(n)]
@@ -450,6 +457,21 @@ BLOCK = [
     pose(lean=0, bob=1, cloth=1, shield=(30, 22), hand=(26, 25)),
 ]
 
+VICTORY = [
+    # gather: dip, sword lowered, shield swung back to the side
+    pose(lean=0, bob=1, hand=(26, 24), dir=(1, -1), shield=(17, 27), shield_behind=True,
+         cloth=1),
+    # raise: chest out, sword thrust high overhead
+    pose(lean=-1, bob=-1, hand=(27, 9), dir=(2, -1), blade=14, shield=(16, 27),
+         shield_behind=True, head=-1),
+    # hold with a glint at the point
+    pose(lean=-1, bob=-1, hand=(27, 9), dir=(2, -1), blade=14, shield=(16, 27),
+         shield_behind=True, head=-1, cloth=1, fx=glint(40, 2)),
+    # hold, breathing
+    pose(lean=-1, bob=0, hand=(27, 10), dir=(2, -1), blade=14, shield=(16, 28),
+         shield_behind=True, head=-1),
+]
+
 DEATH = [
     # stagger: struck hard, torso and head thrown back, guard broken
     pose(lean=-2, head=-1, hand=(24, 22), dir=(1, -3), shield=(27, 23), cloth=1),
@@ -500,6 +522,7 @@ ANIMATIONS = [
     ("death", DEATH, [120, 140, 120, 160, 220, 700]),
     ("walk", WALK, [110] * 8),
     ("block", BLOCK, [120, 220, 140]),
+    ("victory", VICTORY, [140, 160, 260, 400]),
 ]
 
 
