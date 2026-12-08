@@ -1,0 +1,27 @@
+{
+	"version": 3,
+	"saved_at_unix": 1765200000.0,
+	"account": {
+		"max_zone_reached": 61,
+		"prestige_count": 0,
+		"defeated_boss_zones": [50]
+	},
+	"run": {
+		"zone": 61,
+		"kills_in_zone": 2,
+		"enemy_life": [3.2, 5],
+		"enemy_max_life": [4.1, 5],
+		"enemy_alive_sec": 0.2,
+		"life_fraction": 0.75,
+		"gold": [6.5, 6],
+		"xp": [2.0, 4],
+		"ranks": {"warrior_brute_force": 10, "warrior_battle_rhythm": 10, "warrior_heavy_hands": 10, "warrior_might_mastery": 60},
+		"total_ranks": 90,
+		"auto_advance": true,
+		"highest_zone": 62,
+		"elapsed_sec": 1100.0
+	},
+	"rng": {
+		"master_seed": "424242"
+	}
+}

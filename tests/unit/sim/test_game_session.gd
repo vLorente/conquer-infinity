@@ -14,9 +14,7 @@ func test_snapshot_roundtrip_restores_progress() -> void:
 	session.advance(35.05, false)
 	var json: String = JSON.stringify(session.snapshot(), "", true, true)
 	var restored: GameSession = GameSession.from_snapshot(
-		SimFixtures.params({&"weapon_damage_base": 1e9}),
-		SimFixtures.nodes(),
-		JSON.parse_string(json)
+		SimFixtures.data({&"weapon_damage_base": 1e9}), JSON.parse_string(json)
 	)
 	assert_int(restored.run.zone).is_equal(session.run.zone)
 	assert_int(restored.run.kills_in_zone).is_equal(session.run.kills_in_zone)
@@ -40,8 +38,16 @@ func test_new_session_records_starting_zone() -> void:
 func test_snapshot_without_rng_key_loads() -> void:
 	var data: Dictionary = SimFixtures.session().snapshot()
 	data.erase("rng")
-	var restored: GameSession = GameSession.from_snapshot(
-		SimFixtures.params(), SimFixtures.nodes(), data
-	)
+	var restored: GameSession = GameSession.from_snapshot(SimFixtures.data(), data)
 	assert_object(restored.rng).is_not_null()
 	assert_int(restored.run.zone).is_equal(1)
+
+
+func test_kills_during_ticks_drop_items_into_the_inventory() -> void:
+	var session: GameSession = SimFixtures.session(
+		{&"drop_chance_normal": 1.0, &"weapon_damage_base": 1e9}
+	)
+	session.account.inventory.auto_equip = false
+	var before: int = session.account.inventory.items.size()
+	session.advance(3.05, false)
+	assert_int(session.account.inventory.items.size()).is_equal(before + 3)

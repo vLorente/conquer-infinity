@@ -44,7 +44,7 @@ func test_game_session_roundtrip_through_save_files() -> void:
 	var loader: SaveLoader = SaveLoader.load_from(_store, SaveMigrator.new())
 	assert_int(loader.status).is_equal(SaveLoader.Status.OK)
 	var restored: GameSession = GameSession.from_snapshot(
-		SimFixtures.params({&"weapon_damage_base": 1e9}), SimFixtures.nodes(), loader.data
+		SimFixtures.data({&"weapon_damage_base": 1e9}), loader.data
 	)
 	assert_int(restored.run.zone).is_equal(session.run.zone)
 	assert_int(restored.run.kills_in_zone).is_equal(session.run.kills_in_zone)

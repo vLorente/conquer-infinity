@@ -16,39 +16,46 @@ var tree: PassiveTree
 var stats: CharacterStats
 var defense: DefenseModel
 var combat: WaveCombat
+var generator: ItemGenerator
+var equipment: Equipment
+var loot: LootSystem
 
 
 func _init(
-	params: BalanceParams,
-	nodes: Dictionary[StringName, PassiveNodeDef],
+	data: GameData,
 	p_account: AccountState = AccountState.new(),
 	p_run: RunState = RunState.new(),
 	p_rng: RngStreams = RngStreams.new()
 ) -> void:
+	var params: BalanceParams = data.params
 	account = p_account
 	run = p_run
 	rng = p_rng
 	curve = ZoneCurve.new(params)
-	tree = PassiveTree.new(params, nodes)
-	stats = CharacterStats.new(params, curve, tree)
+	tree = PassiveTree.new(params, data.passive_nodes)
+	stats = CharacterStats.new(params, curve, tree, data.item_bases, account)
 	defense = DefenseModel.new(params, curve, stats)
+	generator = ItemGenerator.new(params, curve, data.item_bases, data.affixes)
+	equipment = Equipment.new(stats, defense, account)
+	loot = LootSystem.new(params, curve, generator, equipment, rng)
+	loot.set_state(run, account)
+	loot.grant_starter_set_if_empty()
 	combat = WaveCombat.new(params, curve, tree, stats, defense, rng)
 	combat.set_state(run, account)
 	combat.zone_changed.connect(_on_zone_changed)
+	combat.enemy_killed.connect(loot.on_enemy_killed)
+	combat.enemies_farmed.connect(loot.on_enemies_farmed)
 	_on_zone_changed(run.zone)
 
 
 ## Builds a session from a save snapshot ({"account", "run", "rng"}).
 ## A snapshot without RNG data gets the tolerant defaults of [method RngStreams.from_dict].
-static func from_snapshot(
-	params: BalanceParams, nodes: Dictionary[StringName, PassiveNodeDef], data: Dictionary
-) -> GameSession:
+static func from_snapshot(data: GameData, snapshot_data: Dictionary) -> GameSession:
 	return GameSession.new(
-		params,
-		nodes,
-		AccountState.from_dict(data.get("account", {})),
-		RunState.from_dict(data.get("run", {})),
-		RngStreams.from_dict(data.get("rng", {}))
+		data,
+		AccountState.from_dict(snapshot_data.get("account", {})),
+		RunState.from_dict(snapshot_data.get("run", {})),
+		RngStreams.from_dict(snapshot_data.get("rng", {}))
 	)
 
 

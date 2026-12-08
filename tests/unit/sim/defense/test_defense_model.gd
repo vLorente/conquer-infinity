@@ -42,19 +42,9 @@ func test_boss_hit_concentrates_zone_dps() -> void:
 	assert_float(_session.curve.boss_hit(50).to_float()).is_equal_approx(dps * interval, 1e-6)
 
 
-func test_placeholder_defenses_trail_the_zone() -> void:
-	_run.zone = 20
-	var lag: int = _params.get_int(&"placeholder_defense_lag_zones")
-	assert_int(_session.stats.placeholder_defense_level(_run)).is_equal(20 - lag)
-	var expected: BigNumber = _session.curve.defense_life(20 - lag)
-	assert_bool(_session.stats.max_life(_run).is_equal_approx(expected)).is_true()
-
-
 func test_block_chance_is_capped() -> void:
-	var session: GameSession = SimFixtures.session(
-		{&"block_chance": 0.75, &"block_max_chance": 0.5}
-	)
-	assert_float(session.stats.block_chance(session.run)).is_equal(0.5)
+	var session: GameSession = SimFixtures.session({&"block_max_chance": 0.1})
+	assert_float(session.stats.block_chance(session.run)).is_equal(0.1)
 
 
 func test_hit_chance_has_a_floor() -> void:

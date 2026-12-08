@@ -164,3 +164,59 @@ Para facilitar la gestión del inventario durante el farmeo continuo (también d
 
 * **Auto-Desmantelamiento:** Todo objeto que caiga y no cumpla las reglas configuradas por el jugador se desmantela automáticamente al instante, convirtiéndose en materiales de forja (*Polvo*, *Esencias* o *Esquirlas*) o en oro.
 * **Criterios de Filtrado:** El jugador puede establecer reglas por rareza mínima, nivel de objeto (*Item Level*), ranura específica y presencia de afijos o *Tiers* mínimos deseados (vital a partir del nivel $3000$ para capturar bases Raras óptimas destinadas a la Forja Imperial).
+
+## 8. Valores de la *Vertical Slice* (M4a)
+
+Concreción del núcleo de loot para el Guerrero (zonas $1$–$200$). Los números viven en `data/source/*.csv` y en la hoja de balance.
+
+### 8.1. Bases de Equipo
+| Base | Ranura | Estadística base |
+| :--- | :--- | :--- |
+| **Espada de Guerrero** | Arma | Daño del arma: `W0 · gw^(iLvl − 1)` |
+| **Escudo de Cometa** | Mano secundaria | $20\%$ de la Armadura del set + **$20\%$ de Bloqueo** |
+| **Yelmo de Hierro** | Casco | $20\%$ de la Armadura y $25\%$ de la Vida del set |
+| **Coraza de Hierro** | Pechera | $30\%$ de la Armadura y $35\%$ de la Vida del set |
+| **Guanteletes de Hierro** | Guantes | $15\%$ de la Armadura y $20\%$ de la Vida del set |
+| **Grebas de Hierro** | Botas | $15\%$ de la Armadura y $20\%$ de la Vida del set |
+| **Amuleto de Hueso** / **Anillo de Hierro** | Joyería | Sin estadística base (solo afijos) |
+
+* El "set" es la curva de defensas de la hoja (`Arm0`, `L0`, crecimiento `gd`) evaluada en el iLvl de cada pieza.
+* **Equipo inicial:** toda cuenta nueva recibe un set **Común de iLvl 1** (arma, escudo y las 4 piezas defensivas). Los Comunes no tienen afijos ni implícito en la *slice*.
+
+### 8.2. Rareza
+| Fuente | Común | Mágico | Raro |
+| :--- | :--- | :--- | :--- |
+| **Drops** | $60\%$ | $30\%$ | $10\%$ |
+| **Tienda de Apuestas** | $50\%$ | $35\%$ | $15\%$ |
+
+### 8.3. Afijos de la *Slice* (Tiers T10–T8, iLvl $1$–$249$)
+Solo afijos que ya tienen efecto en el juego; críticos, Ira/Frenesí y Sangrado llegan con las mecánicas del Guerrero, antes de los Únicos (M4b).
+
+| Afijo | Tipo | T10 | T9 | T8 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Daño físico añadido** (fracción del daño de arma de su iLvl) | Prefijo | $4$–$8\%$ | $8$–$12\%$ | $12$–$16\%$ |
+| **`%` Daño físico aumentado** | Prefijo | $4$–$8\%$ | $8$–$12\%$ | $12$–$16\%$ |
+| **`%` Velocidad de ataque** | Sufijo | $2$–$4\%$ | $4$–$6\%$ | $6$–$8\%$ |
+| **`%` del DPS añadido al clic** | Sufijo | $2$–$4\%$ | $4$–$6\%$ | $6$–$8\%$ |
+
+* El Tier se elige al azar entre los que permite el iLvl y el valor al azar dentro del Tier.
+* **Multiplicador global de afijos:** los valores tirados se multiplican por `affix_value_mult` ($0,5$ en la calibración actual), palanca de balance de la hoja.
+
+### 8.4. Drops, Cofres y Tienda
+* **Drops:** `P_normal` $1,5\%$; Minijefe $\times 6,67$ (tope $50\%$); Jefe de Área: cofre de $2$ objetos garantizado en la 1.ª victoria de la *run*, después `P_normal` $\times 3$. Cada objeto cae con ranura al azar e `iLvl = zona`.
+* **Tienda de Apuestas:** `Coste = 35 · 1,18^(z_max − 1)` (tramo inicial) con `z_max` = zona más alta de la *run*; el objeto sale con `iLvl = z_max`.
+* **Alijo:** capacidad $100$. Si se llena, se desmantela el objeto nuevo (o el que reemplazó al equiparse).
+* **Desmantelar (M4a):** da oro igual a una fracción del coste de apuesta de su iLvl: Común $5\%$, Mágico $10\%$, Raro $20\%$. Los materiales de forja llegan con el Filtro de Botín y la Forja.
+* **Equipar mejoras automáticamente** (activado por defecto): compara el objeto nuevo con el equipado mediante `log(DPS potencial) + log(Vida efectiva frente a las oleadas)` y lo equipa si mejora.
+
+### 8.5. Calibración (M4a)
+Parámetros: `W0 = 5` (antes $6$), coste base de la Tienda $35$ (antes $100$), `affix_value_mult = 0,5`.
+
+Con el bot de los tests de balance (compra en la Tienda la ranura de menor iLvl, equipa mejoras y reintenta los jefes cada $30\text{ s}$) y **8 semillas**, el loot introduce mucha varianza en la primera *run*:
+
+* **Zona $50$:** entre $11,8$ y $21,4$ min (mediana ~$16$).
+* **Muro** (regla de la hoja: $180\text{ s}$ sin avanzar): $3$ partidas en el Jefe $100$ a los ~$40$ min, $1$ en el Jefe $50$ a los $17$ min y $4$ que superan el $100$ y avanzan despacio hasta la zona ~$150$ en $75$–$90$ min.
+
+**Decisión:** se acepta la varianza por ahora. Los tests comprueban la **mediana** con márgenes amplios (zona $50$ en $12$–$18$ min, muro en las zonas $100$–$150$) y la recalibración fina queda para el M8 (playtest).
+
+La hoja de balance modela el equipo en la pestaña **Equipo** con valores medios: apuestas por zona ($1,43$), drops por zona ($0,16$), retraso medio del equipo (~$2,8$ zonas) y multiplicador medio de afijos al DPS (~$\times 1,40$), con un **ajuste medido** de $0,8$. Con él da zona $50$ en $14,4$ min y muro en la zona $100$ a los $37,4$ min: describe una partida media, no la dispersión de las partidas reales.

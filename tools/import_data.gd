@@ -24,6 +24,20 @@ func _init() -> void:
 				errors.append_array(importer.errors)
 				if resource != null:
 					outputs[BalanceParamsImporter.OUTPUT_FILE] = resource
+			ItemBasesImporter.SOURCE_FILE:
+				var bases_importer: ItemBasesImporter = ItemBasesImporter.new()
+				bases_importer.translation_keys = _translation_keys()
+				var bases: ItemBaseTable = bases_importer.import_table(CsvTable.load_file(path))
+				errors.append_array(bases_importer.errors)
+				if bases != null:
+					outputs[ItemBasesImporter.OUTPUT_FILE] = bases
+			AffixesImporter.SOURCE_FILE:
+				var affixes_importer: AffixesImporter = AffixesImporter.new()
+				affixes_importer.translation_keys = _translation_keys()
+				var affixes: AffixTable = affixes_importer.import_table(CsvTable.load_file(path))
+				errors.append_array(affixes_importer.errors)
+				if affixes != null:
+					outputs[AffixesImporter.OUTPUT_FILE] = affixes
 			PassiveNodesImporter.SOURCE_FILE:
 				var nodes_importer: PassiveNodesImporter = PassiveNodesImporter.new()
 				nodes_importer.translation_keys = _translation_keys()

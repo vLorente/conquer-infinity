@@ -79,9 +79,9 @@ Existe un **único flujo de derrota** para todo el juego, sin pérdida de experi
 
 > **Nota de diseño:** La penalización de la muerte es exclusivamente de ritmo (retroceso de zona y pausa del avance automático). Ningún recurso se pierde.
 
-### 6.1. Defensas Provisionales (hasta el Loot)
+### 6.1. Defensas del Equipo
 
-Hasta que existan las bases de equipo (M4), la Vida máxima y la Armadura del personaje siguen la curva de defensas de la hoja de balance con un **retraso de $3$ zonas** respecto a la zona actual (igual que el arma provisional), con Bloqueo $20\%$ y Regeneración $3\%$ de la Vida máx./s.
+Desde el M4a la Vida máxima, la Armadura y el Bloqueo salen de las bases equipadas (Loot §8.1); la Regeneración es $3\%$ de la Vida máx./s.
 
 ## 7. Precisión, Evasión de Jefes y Exposición
 

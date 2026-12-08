@@ -15,7 +15,7 @@ enemies,miniboss_life_mult,5,Miniboss life multiplier (every 10 zones)
 enemies,area_boss_life_mult,10,Area boss life multiplier (every 50 zones)
 enemies,area_boss_timer_sec,30,Area boss DPS check timer
 enemies,enemy_dps_fraction,0.07,Enemy damage per second as a fraction of its own life
-warrior,weapon_damage_base,6,Weapon damage at iLvl 1
+warrior,weapon_damage_base,5,Weapon damage at iLvl 1
 warrior,weapon_growth_t1,1.15,Weapon damage growth per iLvl in the initial tier
 warrior,weapon_growth_t2,1.072,Weapon damage growth per iLvl in the middle tier
 warrior,tree_damage_per_rank,0.04,Additive damage per passive tree rank
@@ -28,9 +28,8 @@ warrior,life_base,60,Life of the defensive bases at iLvl 1
 warrior,defense_growth_t1,1.18,Defensive base growth per iLvl in the initial tier
 warrior,defense_growth_t2,1.10,Defensive base growth per iLvl in the middle tier
 warrior,life_regen_fraction,0.03,Life regeneration per second as a fraction of max life
-warrior,block_chance,0.2,Block chance
 warrior,block_reduction,0.7,Damage reduction of a blocked hit
-economy,gamble_cost_base,100,Gambling cost in zone 1 (gold)
+economy,gamble_cost_base,35,Gambling cost in zone 1 (gold)
 economy,gamble_cost_growth_t1,1.18,Gambling cost growth per zone in the initial tier
 economy,gamble_cost_growth_t2,1.10,Gambling cost growth per zone in the middle tier
 prestige,class_points_zone_divisor,10,Class Points = INT((max zone / divisor) ^ exponent)
@@ -44,7 +43,6 @@ prestige,embestida_min_enemies,5,Embestida: minimum enemies per zone
 offline,offline_cap_hours,4,Offline progress cap (hours)
 offline,offline_efficiency,0.5,Offline efficiency relative to active play
 combat,sim_tick_sec,0.1,Fixed simulation step for active combat (seconds)
-placeholder,placeholder_gear_lag_zones,3,Until loot (M4): weapon iLvl = current zone minus this lag
 combat,wave_hit_interval_sec,1,Standard enemies and minibosses hit once per this many seconds (aggregate model)
 combat,boss_attack_interval_sec,3,Area Bosses hit once per this many seconds with the zone DPS concentrated
 combat,accuracy_per_level,10,Player accuracy per character level
@@ -60,4 +58,19 @@ combat,boss_phase_time_sec,10,Seconds to break the barrier
 defense,armor_hit_factor,5,Armor reduction = armor / (armor + factor * hit)
 defense,armor_max_reduction,0.9,Cap of the armor reduction
 defense,block_max_chance,0.75,Cap of the block chance
-placeholder,placeholder_defense_lag_zones,3,Until loot (M4): life and armor follow the zone minus this lag
+loot,drop_chance_normal,0.015,P_normal: chance that a standard enemy drops an item
+loot,miniboss_drop_mult,6.67,Miniboss drop chance = P_normal x this
+loot,miniboss_drop_cap,0.5,Cap of the miniboss drop chance
+loot,boss_farm_drop_mult,3,Area Boss drop chance after its first victory in the run = P_normal x this
+loot,boss_chest_items,2,Items in an Area Chest
+loot,rarity_weight_common,60,Weight of Common in drops
+loot,rarity_weight_magic,30,Weight of Magic in drops
+loot,rarity_weight_rare,10,Weight of Rare in drops
+loot,gamble_weight_common,50,Weight of Common in the Gambling Shop
+loot,gamble_weight_magic,35,Weight of Magic in the Gambling Shop
+loot,gamble_weight_rare,15,Weight of Rare in the Gambling Shop
+loot,stash_capacity,100,Items kept in the stash; extra drops are dismantled
+loot,dismantle_gold_common,0.05,Gold from dismantling a Common item (fraction of its gambling cost)
+loot,dismantle_gold_magic,0.1,Gold from dismantling a Magic item (fraction of its gambling cost)
+loot,dismantle_gold_rare,0.2,Gold from dismantling a Rare item (fraction of its gambling cost)
+loot,affix_value_mult,0.5,Global multiplier on rolled affix values (balance knob over affixes.csv)

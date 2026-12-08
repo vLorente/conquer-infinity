@@ -2,9 +2,8 @@ class_name AccountState
 extends RefCounted
 ## Persistent account-wide progress (survives prestige).
 ##
-## Milestone M1 only defines the account-wide fields needed by the save system and
-## by account progression rules (max historical zone drives Embestida and Marcha del
-## Conquistador, GDD Passive Tree §3.1.1 and §6). Later milestones extend it.
+## Max historical zone drives Embestida and Marcha del Conquistador (GDD Passive Tree
+## §3.1.1 and §6); the inventory holds the stash and equipped items (GDD Loot §3).
 
 ## Highest zone ever reached on this account.
 var max_zone_reached: int = 0
@@ -12,6 +11,8 @@ var max_zone_reached: int = 0
 var prestige_count: int = 0
 ## Area/Master bosses defeated at least once (zone numbers), for skip rules.
 var defeated_boss_zones: PackedInt32Array = PackedInt32Array()
+## Stash and equipped items (GDD Loot §3).
+var inventory: InventoryState = InventoryState.new()
 
 
 ## Serialises to a JSON-friendly dictionary.
@@ -20,6 +21,7 @@ func to_dict() -> Dictionary:
 		"max_zone_reached": max_zone_reached,
 		"prestige_count": prestige_count,
 		"defeated_boss_zones": Array(defeated_boss_zones),
+		"inventory": inventory.to_dict(),
 	}
 
 
@@ -31,4 +33,5 @@ static func from_dict(data: Dictionary) -> AccountState:
 	var bosses: Array = data.get("defeated_boss_zones", [])
 	for zone: Variant in bosses:
 		state.defeated_boss_zones.append(int(zone))
+	state.inventory = InventoryState.from_dict(data.get("inventory", {}))
 	return state
