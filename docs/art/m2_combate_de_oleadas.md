@@ -10,16 +10,16 @@
 
 | Parámetro | Valor propuesto |
 | :--- | :--- |
-| **Resolución nativa del `SubViewport`** | $320 \times 180$ px ($\times 4$ = $1280 \times 720$ en pantalla a $1920 \times 1080$). Va arriba a la izquierda; debajo, los controles de combate, y a la derecha, una columna de $640$ px con el árbol y el inventario. |
-| **Escala entera** | La interfaz escala con la ventana (`canvas_items`), así que el combate usa la mayor escala **entera** que cabe ($\times 4$ a 1080p, $\times 3$ a 900p, $\times 8$ en 4K) y se centra en su hueco. Nunca hay píxeles de tamaño irregular. |
-| **Línea de suelo** | $y \approx 150$ px |
-| **Posición del héroe** | $x \approx 70$ px (centro del sprite) |
+| **Resolución nativa del `SubViewport`** | $480 \times 270$ px ($\times 4$ = $1920 \times 1080$, pantalla completa). La interfaz (controles de combate, árbol, inventario) se superpone al combate en alta resolución. |
+| **Escala entera** | La interfaz escala con la ventana (`canvas_items`), así que el combate usa la mayor escala **entera** que cabe ($\times 4$ a 1080p, $\times 3$ a 900p, $\times 2$ a 720p, $\times 8$ en 4K) y se centra en su hueco. Nunca hay píxeles de tamaño irregular. |
+| **Línea de suelo** | $y \approx 225$ px |
+| **Posición del héroe** | $x \approx 105$ px (centro del sprite) |
 | **Posición del enemigo** | $x \approx 240$ px; los jefes se anclan al borde derecho |
 | **Avance entre oleadas** | El héroe usa la animación `walk` en su sitio mientras se desplazan las capas del fondo (*parallax*) |
 
 ## 2. Guerrero
 
-**Hecho** (#8, #9): `idle`, `attack`, `click`, `hit`, `death`, `walk`, `block` y `victory` en `assets/characters/warrior.aseprite`. Falta solo importarlo y colocarlo en la escena con el encuadre del §1.
+**Hecho** (#8, #9; rehecho en #11): `idle`, `attack`, `click`, `hit`, `death`, `walk`, `block` y `victory` en `assets/characters/warrior.aseprite`, lienzo de $80 \times 80$ con el cuerpo de $\sim 48$ px y los pies en la fila $75$. Sale de las referencias de `referencias/guerrero.md` con `tools/art/ref_to_sprite.py guerrero`. Falta colocarlo en la escena con el encuadre del §1.
 
 ## 3. Bioma I — *Las Marcas de Ceniza* (zonas $1$–$100$)
 
@@ -32,13 +32,13 @@ Antiguo campo de batalla donde cayó la legión del Guerrero: colinas quemadas, 
 
 | Asset | Tamaño | Contenido | Prioridad |
 | :--- | :--- | :--- | :--- |
-| Capa lejana: cielo crepuscular y montañas | $320 \times 180$ | Degradado de `#2e222f` a `#e6904e` en el horizonte, con montañas en silueta oscura. **Quieta** (no hace *parallax*). | P1 |
-| Capa media: colinas, empalizadas y estandartes | $640 \times 180$, encadenable | Colinas bajas, tramos de empalizada rota, 2–3 estandartes raídos y **un hito**: una torre de vigía en ruinas. Deja mucho cielo libre para que se lean las criaturas voladoras. *Parallax* lento. | P1 |
-| Capa de suelo: tierra quemada con restos de armas | $320 \times 40$, encadenable | Espadas y lanzas clavadas, huesos y cráneos, y rescoldos naranjas en las grietas (estáticos). Se mueve a la velocidad del paso del Guerrero. | P1 |
+| Capa lejana: cielo crepuscular y montañas | $480 \times 270$ | Degradado de `#2e222f` a `#e6904e` en el horizonte, con montañas en silueta oscura. **Quieta** (no hace *parallax*). | P1 |
+| Capa media: colinas, empalizadas y estandartes | $960 \times 270$, encadenable | Colinas bajas, tramos de empalizada rota, 2–3 estandartes raídos y **un hito**: una torre de vigía en ruinas. Deja mucho cielo libre para que se lean las criaturas voladoras. *Parallax* lento. | P1 |
+| Capa de suelo: tierra quemada con restos de armas | $480 \times 60$, encadenable | Espadas y lanzas clavadas, huesos y cráneos, y rescoldos naranjas en las grietas (estáticos). Se mueve a la velocidad del paso del Guerrero. | P1 |
 
 La variante de arena de jefe y las partículas de ambiente del bioma están en `m8_pulido.md`.
 
-### 3.2. Enemigos Básicos ($48 \times 48$)
+### 3.2. Enemigos Básicos ($64 \times 64$)
 
 | Enemigo | Concepto | Silueta | Prioridad |
 | :--- | :--- | :--- | :--- |
@@ -47,7 +47,7 @@ La variante de arena de jefe y las partículas de ambiente del bioma están en `
 | **Lobo Ceniciento** | Lobo famélico con el pelaje quemado | Horizontal y alargada | P1 |
 | **Cuervo de Batalla** | Cuervo gigante (en vuelo) | Flotante; rompe la línea del suelo | P1 |
 
-### 3.3. Minijefes ($64 \times 64$)
+### 3.3. Minijefes ($96 \times 96$)
 
 | Minijefe | Zonas | Concepto | Prioridad |
 | :--- | :--- | :--- | :--- |

@@ -16,11 +16,11 @@ Bosque anegado tras una crecida antigua: troncos podridos, agua negra, niebla ba
 
 | Asset | Tamaño | Prioridad |
 | :--- | :--- | :--- |
-| Capa lejana: copas muertas y niebla | $320 \times 180$ | P1 |
-| Capa media: troncos anegados y hongos luminosos | $640 \times 180$, encadenable | P1 |
-| Capa de suelo: cieno y agua somera | $320 \times 40$, encadenable | P1 |
+| Capa lejana: copas muertas y niebla | $480 \times 270$ | P1 |
+| Capa media: troncos anegados y hongos luminosos | $960 \times 270$, encadenable | P1 |
+| Capa de suelo: cieno y agua somera | $480 \times 60$, encadenable | P1 |
 
-### 1.2. Enemigos Básicos ($48 \times 48$)
+### 1.2. Enemigos Básicos ($64 \times 64$)
 
 | Enemigo | Concepto | Silueta | Prioridad |
 | :--- | :--- | :--- | :--- |
@@ -29,7 +29,7 @@ Bosque anegado tras una crecida antigua: troncos podridos, agua negra, niebla ba
 | **Portador de Esporas** | Criatura fúngica con sombrero luminoso | Alta y redondeada | P1 |
 | **Moscardón del Pantano** | Insecto gigante (en vuelo) | Flotante | P1 |
 
-### 1.3. Minijefes ($64 \times 64$)
+### 1.3. Minijefes ($96 \times 96$)
 
 | Minijefe | Zonas | Concepto | Prioridad |
 | :--- | :--- | :--- | :--- |
@@ -40,7 +40,7 @@ Bosque anegado tras una crecida antigua: troncos podridos, agua negra, niebla ba
 
 Cada minijefe lleva su variante de paleta para la segunda aparición (zonas $160$–$190$).
 
-## 2. Jefes de Área ($96 \times 96$)
+## 2. Jefes de Área ($128 \times 128$)
 
 | Jefe | Zona | Bioma | Concepto | Barrera de la fase de clic |
 | :--- | :--- | :--- | :--- | :--- |

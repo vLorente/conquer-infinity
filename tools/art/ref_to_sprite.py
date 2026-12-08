@@ -1,0 +1,465 @@
+"""Turn a refined Gemini reference into the base pixels of a sprite (Resurrect 64).
+
+Pipeline (docs/art/referencias/): mask the figure against the plain grey background, split a
+pose sheet into one connected figure per pose, crop, downscale with Lanczos (premultiplied by
+the mask so the background does not bleed in), then snap every pixel to the nearest palette
+colour in CIELAB. Ember accents the snap loses are restored from the reference's warm pixels.
+The result is a base to touch up by hand, not finished art.
+
+Usage:
+    uv run --with pillow --with numpy python tools/art/ref_to_sprite.py ASSET OUT_DIR
+
+ASSET is a key of ASSETS below. OUT_DIR gets f01.png... (one 1x PNG per frame, in tag order)
+plus strip.png, and the tag ranges and durations are printed for Aseprite.
+"""
+
+import sys
+from collections import deque
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageEnhance, ImageFilter
+
+REPO = Path(__file__).resolve().parents[2]
+# References live in one folder per asset: docs/art/referencias/img/<asset>/.
+REF = REPO / "docs" / "art" / "referencias" / "img"
+PALETTE = REPO / "assets" / "palettes" / "resurrect-64.hex"
+
+# Palette subsets a figure may snap to ("all" means the whole Resurrect 64 palette).
+FUR = ["#2e222f", "#3e3546", "#45293f", "#694f62", "#625565", "#7f708a", "#966c6c", "#ab947a",
+       "#6e2727", "#9e4539", "#fb6b1d", "#f9c22b"]
+EMBER, EMBER_HOT, EMBER_DIM = "#fb6b1d", "#f9c22b", "#9e4539"
+# The Warrior: neutral and violet steel greys, crimson, leather and wood browns, skin.
+STEEL_CRIMSON = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
+                 "#6e2727", "#7a3045", "#ae2334", "#b33831", "#694f62", "#966c6c", "#ab947a",
+                 "#9e4539", "#cd683d", "#e6904e"]
+
+# Per asset: canvas, scale (sprite px per reference px), the base pose, the pose sheet poses
+# sheets (poses picked left to right, named sheet key + index, e.g. "b2") and the frames. A
+# pose is (canvas x of its left edge, reference y of the ground line, extra px down). A frame
+# is (pose, dx, dy, breathe, embers), where breathe lifts the rows above that canvas row by dy
+# only, and embers is "", "flicker" or "dim".
+ASSETS = {
+    "lobo_ceniciento": {
+        "size": 64,
+        "ground_row": 59,
+        "colors": FUR,
+        "embers": True,
+        "base": {"file": "lobo_ceniciento_base.jpeg", "width": 56, "x": 4, "y_cut": 1560},
+        "sheets": {
+            # first sheet: anticipation, lunge, snarl, rear-up, stagger, dead
+            "a": {"file": "lobo_ceniciento_poses.jpeg", "scale": 0.11,
+                  "shadow_band": (860, 945),
+                  "poses": [(9, 905, 0), (1, 905, 0), (3, 905, 0), (14, 905, 1), (8, 905, 1),
+                            (5, 934, 0)]},
+            # second sheet (in-betweens): mid-leap, bite open, bite shut, flinch, buckling,
+            # falling; its wolf is greyer, so its colours are matched to the base pose
+            "b": {"file": "lobo_ceniciento_poses_b.jpeg", "scale": 0.115,
+                  "shadow_band": (820, 900), "match_base": True,
+                  "poses": [(1, 862, 0), (1, 862, 0), (2, 862, 0), (10, 862, 0), (8, 862, 0),
+                            (4, 895, 0)]},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 46, ""),
+                      ("base", 0, 1, 46, "flicker"), ("base", 0, 0, 0, "")],
+             [220, 180, 220, 180]),
+            ("attack", [("a0", 0, 0, 0, ""), ("b0", 0, 0, 0, ""), ("b1", 0, 0, 0, ""),
+                        ("b2", 0, 0, 0, ""), ("base", 0, 0, 0, "")],
+             [180, 110, 150, 130, 130]),
+            ("hit", [("b3", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [130, 170]),
+            ("death", [("a3", 0, 0, 0, ""), ("b4", 0, 0, 0, ""), ("b5", 0, 0, 0, ""),
+                       ("a5", 0, 0, 0, ""), ("a5", 0, 0, 0, "dim")],
+             [120, 140, 130, 160, 700]),
+        ],
+    },
+    "guerrero": {
+        "size": 80,
+        "height": 80,
+        "ground_row": 75,
+        "colors": STEEL_CRIMSON,
+        "despeckle": True,
+        "brightness": 1.6,
+        "contrast": 1.15,
+        "base": {"file": "guerrero_base.jpeg", "scale": 0.027, "x": 14},
+        "sheets": {
+            "a": {"file": "guerrero_poses_attack.jpeg", "scale": 0.071, "neutral": False,
+                  "shadow_band": (1010, 1080), "split": [(1990, (1990, 700, 2320, 890, 13))]},
+            "c": {"file": "guerrero_poses_click.jpeg", "scale": 0.071, "neutral": False,
+                  "shadow_band": (1000, 1070)},
+            "h": {"file": "guerrero_poses_hit_block.jpeg", "scale": 0.104, "neutral": False,
+                  "shadow_band": (1265, 1330)},
+            "d": {"file": "guerrero_poses_death.jpeg", "scale": 0.06, "neutral": False,
+                  "shadow_band": (1035, 1100), "count": 6,
+                  # The last pose's shield lies on the ground in front of the feet line.
+                  "poses": [(None, None, 0)] * 5 + [(None, 1062, 0)]},
+            "w": {"file": "guerrero_poses_walk.jpeg", "scale": 0.06, "neutral": False,
+                  "shadow_band": (1085, 1150), "anchor": "mid"},
+            "v": {"file": "guerrero_poses_victory.jpeg", "scale": 0.068, "neutral": False,
+                  "shadow_band": (1460, 1530), "count": 4, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 56, ""), ("base", 0, 1, 56, ""),
+                      ("base", 0, 0, 0, "")],
+             [220, 180, 220, 180]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(6)], [100, 180, 60, 100, 110, 120]),
+            ("click", [(f"c{i}", 0, 0, 0, "") for i in range(6)], [120, 150, 60, 220, 100, 120]),
+            ("hit", [("h0", 0, 0, 0, ""), ("h1", 0, 0, 0, "")], [130, 170]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(6)], [120, 140, 120, 160, 220, 700]),
+            ("walk", [(f"w{i}", 0, 0, 0, "") for i in range(8)], [110] * 8),
+            ("block", [("h2", 0, 0, 0, ""), ("h3", 0, 0, 0, ""), ("h4", 0, 0, 0, "")],
+             [120, 220, 140]),
+            ("victory", [(f"v{i}", 0, 0, 0, "") for i in range(4)], [140, 160, 260, 400]),
+        ],
+    },
+}
+
+
+def _rgb(h):
+    return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
+
+
+def _lab(c):
+    c = c / 255
+    c = np.where(c > 0.04045, ((c + 0.055) / 1.055) ** 2.4, c / 12.92)
+    m = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722],
+                  [0.0193, 0.1192, 0.9505]])
+    xyz = c @ m.T / np.array([0.9505, 1, 1.089])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]),
+                     200 * (f[..., 1] - f[..., 2])], -1)
+
+
+def _mask(a, shadow_band=None, neutral=True):
+    """Figure mask: far from the background grey; on a pose sheet, minus grey cast shadows.
+
+    neutral=False keeps grey pixels (steel armour) and only drops shadows inside the band.
+    """
+    bg = np.median(np.concatenate([a[:20].reshape(-1, 3), a[:, :20].reshape(-1, 3)]), 0)
+    diff = np.abs(a - bg).sum(2)
+    warm = a[..., 0] - a[..., 2]
+    if not shadow_band:
+        m = diff > 22
+        img = Image.fromarray((m * 255).astype("uint8"))
+        img = img.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(5))
+        return np.asarray(img) > 0
+    if neutral:
+        m = (diff > 24) & ~((np.abs(warm) < 8) & (diff < 60))
+    else:
+        m = diff > 22
+    band = np.zeros(m.shape, bool)
+    band[shadow_band[0]:shadow_band[1]] = True
+    if neutral:
+        m &= ~(band & (warm < 6) & (a.mean(2) > 72))
+    else:
+        m &= ~(band & (np.abs(warm) < 10) & (a.mean(2) < bg.mean()) & (diff < 90))
+    img = Image.fromarray((m * 255).astype("uint8"))
+    img = img.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(7 if neutral else 5))
+    return np.asarray(img) > 0
+
+
+def _components(m, q=4, min_cells=400):
+    """Connected figures of a mask (on a 1/q grid), left to right, as full-size masks."""
+    sm = m[::q, ::q]
+    h, w = sm.shape
+    lab = np.zeros(sm.shape, int)
+    found = []
+    for y in range(h):
+        for x in range(w):
+            if not sm[y, x] or lab[y, x]:
+                continue
+            n = len(found) + 1
+            lab[y, x] = n
+            todo, cells = deque([(y, x)]), []
+            while todo:
+                cy, cx = todo.popleft()
+                cells.append((cy, cx))
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        ny, nx = cy + dy, cx + dx
+                        if 0 <= ny < h and 0 <= nx < w and sm[ny, nx] and not lab[ny, nx]:
+                            lab[ny, nx] = n
+                            todo.append((ny, nx))
+            found.append((min(c[1] for c in cells), n, len(cells)))
+    out, small = [], []
+    for _, n, cells in sorted(found):
+        full = np.kron(lab == n, np.ones((q, q), bool))[:m.shape[0], :m.shape[1]] & m
+        if cells >= min_cells:
+            out.append(full)
+        elif cells >= min_cells // 8:
+            small.append(full)
+    # Loose pieces (a raised blade cut off by the mask) join the figure they overlap most.
+    for piece in small:
+        px = piece.any(0)
+        overlap = [(px & f.any(0)).sum() for f in out]
+        if out and max(overlap) > 0:
+            out[int(np.argmax(overlap))] |= piece
+    return out
+
+
+def _merge_smallest(figures):
+    """Join the smallest figure to the one whose columns it overlaps most (or the nearest)."""
+    i = int(np.argmin([f.sum() for f in figures]))
+    piece = figures.pop(i)
+    cols = np.where(piece.any(0))[0]
+    centre = cols.mean()
+
+    def score(f):
+        fc = np.where(f.any(0))[0]
+        return (np.isin(cols, fc).sum(), -abs(fc.mean() - centre))
+
+    j = max(range(len(figures)), key=lambda k: score(figures[k]))
+    figures[j] = figures[j] | piece
+    return figures
+
+
+def _split(figures, x, thin=None):
+    """Split the figure spanning source column x into a left and a right figure.
+
+    thin=(x0, y0, x1, y1, k): pixels of the right part inside that box that vanish under a
+    k-pixel opening (a thin blade reaching across) go to the left figure.
+    """
+    out = []
+    for f in figures:
+        xs = np.where(f.any(0))[0]
+        if not xs.min() < x < xs.max():
+            out.append(f)
+            continue
+        left, right = f.copy(), f.copy()
+        left[:, x:] = False
+        right[:, :x] = False
+        if thin:
+            x0, y0, x1, y1, k = thin
+            box = np.zeros(f.shape, bool)
+            box[y0:y1, x0:x1] = True
+            img = Image.fromarray(np.uint8(right * 255))
+            opened = np.asarray(img.filter(ImageFilter.MinFilter(k))
+                                .filter(ImageFilter.MaxFilter(k))) > 0
+            blade = right & ~opened & box
+            left |= blade
+            right &= ~blade
+        out += [left, right]
+    return out
+
+
+def _stats(img, mask):
+    """Per-channel mean and standard deviation of the figure's pixels."""
+    px = np.asarray(img).astype(float)[mask]
+    return px.mean(0), px.std(0)
+
+
+def _downscale(img, mask, scale=None, width=None, match=None):
+    """Crop to the mask, downscale; returns (rgb, alpha, top y of the crop, scale).
+
+    With match=(mean, std), the figure's colours are first shifted to those statistics.
+    """
+    ys, xs = np.where(mask)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    s = scale if scale else width / (x1 - x0)
+    w, h = round((x1 - x0) * s), round((y1 - y0) * s)
+    rgb = np.asarray(img.crop((x0, y0, x1, y1))).astype(float)
+    mk = mask[y0:y1, x0:x1].astype(float)
+    if match is not None:
+        mean, std = _stats(img, mask)
+        rgb = np.clip((rgb - mean) / np.maximum(std, 1) * match[1] + match[0], 0, 255)
+    pre = Image.fromarray(np.uint8(np.clip(rgb * mk[..., None], 0, 255)))
+    small = np.asarray(pre.resize((w, h), Image.LANCZOS)).astype(float)
+    mk_img = Image.fromarray(np.uint8(mk * 255))
+    cov = np.asarray(mk_img.resize((w, h), Image.BOX)).astype(float) / 255
+    cov_l = np.asarray(mk_img.resize((w, h), Image.LANCZOS)).astype(float) / 255
+    col = np.floor(np.clip(small / np.maximum(cov_l, 0.2)[..., None], 0, 255))
+    return col, cov > 0.42, y0, s
+
+
+def _fill_holes(alpha):
+    """Close transparent pixels enclosed by the figure (not reachable from the border)."""
+    h, w = alpha.shape
+    seen = np.zeros(alpha.shape, bool)
+    todo = deque((y, x) for y in range(h) for x in range(w)
+                 if (y in (0, h - 1) or x in (0, w - 1)) and not alpha[y, x])
+    for y, x in todo:
+        seen[y, x] = True
+    while todo:
+        y, x = todo.popleft()
+        for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= ny < h and 0 <= nx < w and not alpha[ny, nx] and not seen[ny, nx]:
+                seen[ny, nx] = True
+                todo.append((ny, nx))
+    return alpha | ~seen
+
+
+def _palette(colors):
+    if colors == "all":
+        return ["#" + ln.strip().lower() for ln in PALETTE.read_text().split() if ln.strip()]
+    return colors
+
+
+def _snap(col, alpha, colors, embers):
+    """Nearest palette colour per pixel (CIELAB); embers restored from warm pixels if asked."""
+    alpha = _fill_holes(alpha)
+    hexes = _palette(colors)
+    pal = _lab(np.array([_rgb(h) for h in hexes]))
+    lab = _lab(col)
+    h, w = alpha.shape
+    grid = [["."] * w for _ in range(h)]
+    for y in range(h):
+        for x in range(w):
+            if not alpha[y, x]:
+                continue
+            r, g, b = col[y, x]
+            if embers and r > g + 60 and r > 170:
+                grid[y][x] = EMBER
+            elif embers and r > 150 and g > 120 and b < 70:
+                grid[y][x] = EMBER_HOT
+            else:
+                grid[y][x] = hexes[int(((pal - lab[y, x]) ** 2).sum(1).argmin())]
+    return grid
+
+
+def _place(grid, size, x, bottom):
+    """Put a figure grid on an empty canvas with its left edge at x and last row at bottom.
+
+    size is the canvas (width, height).
+    """
+    width, height = size
+    out = [["."] * width for _ in range(height)]
+    top = bottom + 1 - len(grid)
+    for j, row in enumerate(grid):
+        for i, c in enumerate(row):
+            if c != "." and 0 <= top + j < height and 0 <= x + i < width:
+                out[top + j][x + i] = c
+    return out
+
+
+def _foot(grid, ground):
+    """Leftmost opaque column in the three rows above the ground: the back foot."""
+    cols = [x for y in range(ground - 2, ground + 1) for x, c in enumerate(grid[y]) if c != "."]
+    return min(cols) if cols else 0
+
+
+def _mid(grid):
+    """Mean opaque column of a placed figure."""
+    cols = [x for row in grid for x, c in enumerate(row) if c != "."]
+    return sum(cols) / len(cols)
+
+
+def _despeckle(grid):
+    """Drop opaque pixels with no opaque neighbour (8-way): noise at 1x."""
+    h, w = len(grid), len(grid[0])
+
+    def alone(y, x):
+        return all(grid[ny][nx] == "." for ny in range(max(0, y - 1), min(h, y + 2))
+                   for nx in range(max(0, x - 1), min(w, x + 2)) if (ny, nx) != (y, x))
+
+    return [["." if c != "." and alone(y, x) else c for x, c in enumerate(row)]
+            for y, row in enumerate(grid)]
+
+
+def _frame(g, dx, dy, breathe, embers):
+    height, width = len(g), len(g[0])
+    out = [["."] * width for _ in range(height)]
+    for y in range(height):
+        for x in range(width):
+            c = g[y][x]
+            if c == ".":
+                continue
+            ny = y + dy if (not breathe or y < breathe) else y
+            if 0 <= ny < height and 0 <= x + dx < width:
+                out[ny][x + dx] = c
+    if breathe and dy > 0:
+        for x in range(width):
+            if g[breathe - 1][x] != "." and out[breathe][x] == ".":
+                out[breathe][x] = g[breathe - 1][x]
+    swap = {"flicker": {EMBER: EMBER_HOT, EMBER_DIM: EMBER},
+            "dim": {EMBER: EMBER_DIM, EMBER_HOT: EMBER}}.get(embers, {})
+    return [[swap.get(c, c) for c in row] for row in out]
+
+
+def build(name):
+    """All frames of an asset as colour grids, plus the tag table."""
+    cfg = ASSETS[name]
+    size, ground = (cfg["size"], cfg.get("height", cfg["size"])), cfg["ground_row"]
+
+    def snap(col, alpha):
+        return _snap(col, alpha, cfg["colors"], cfg.get("embers", False))
+
+    def tone(img):
+        img = ImageEnhance.Brightness(img).enhance(cfg.get("brightness", 1.0))
+        return ImageEnhance.Contrast(img).enhance(cfg.get("contrast", 1.25))
+
+    base_cfg = cfg["base"]
+    img = Image.open(REF / name / base_cfg["file"]).convert("RGB")
+    a = np.asarray(img).astype(int)
+    m = _mask(a)
+    m[base_cfg.get("y_cut", len(m)):] = False
+    base_img = tone(img)
+    base_stats = _stats(base_img, m)
+    col, alpha, _, _ = _downscale(base_img, m, width=base_cfg.get("width"),
+                                  scale=base_cfg.get("scale"))
+    poses = {"base": _place(snap(col, alpha), size, base_cfg["x"], ground)}
+    base_foot, base_mid = _foot(poses["base"], ground), _mid(poses["base"])
+    for key, sheet in cfg.get("sheets", {}).items():
+        img = Image.open(REF / name / sheet["file"]).convert("RGB")
+        a = np.asarray(img).astype(int)
+        figures = _components(_mask(a, sheet["shadow_band"], sheet.get("neutral", True)))
+        for cut in sheet.get("split", []):
+            figures = _split(figures, *cut)
+        while len(figures) > sheet.get("count", len(figures)):
+            figures = _merge_smallest(figures)
+        contrast = tone(img)
+        match = base_stats if sheet.get("match_base") else None
+        specs = sheet.get("poses") or [(None, None, 0)] * len(figures)
+        for i, (x, ground_y, down) in enumerate(specs):
+            col, alpha, y0, s = _downscale(contrast, figures[i], scale=sheet["scale"],
+                                           match=match)
+            if ground_y is None:
+                ground_y = np.where(figures[i])[0].max() + 1
+            top = ground + 1 - round((ground_y - y0) * s) + down
+            grid = snap(col, alpha)
+            if x is None:
+                placed = _place(grid, size, 0, top + len(alpha) - 1)
+                anchor = sheet.get("anchor", "foot")
+                if anchor == "foot":
+                    x = base_foot - _foot(placed, ground)
+                else:
+                    x = round(base_mid - _mid(placed))
+            poses[f"{key}{i}"] = _place(grid, size, x, top + len(alpha) - 1)
+    frames, tags, n = [], [], 1
+    for tag, specs, durations in cfg["frames"]:
+        tags.append((tag, n, n + len(specs) - 1, durations))
+        for pose, dx, dy, breathe, embers in specs:
+            g = _frame(poses[pose], dx, dy, breathe, embers)
+            frames.append(_despeckle(g) if cfg.get("despeckle") else g)
+            n += 1
+    return frames, tags
+
+
+def _to_image(grid):
+    im = Image.new("RGBA", (len(grid[0]), len(grid)))
+    for y, row in enumerate(grid):
+        for x, c in enumerate(row):
+            if c != ".":
+                im.putpixel((x, y), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
+    return im
+
+
+def main(argv):
+    """Write every frame as a 1x PNG and a filmstrip; print the tags."""
+    out = Path(argv[2])
+    out.mkdir(parents=True, exist_ok=True)
+    frames, tags = build(argv[1])
+    ims = [_to_image(g) for g in frames]
+    for i, im in enumerate(ims, 1):
+        im.save(out / f"f{i:02d}.png")
+    size, height = ims[0].size
+    strip = Image.new("RGBA", ((size + 4) * len(ims), height), (255, 255, 255, 255))
+    for i, im in enumerate(ims):
+        tile = Image.new("RGBA", (size, height), (46, 34, 47, 255))
+        tile.alpha_composite(im)
+        strip.paste(tile, (i * (size + 4), 0))
+    strip.save(out / "strip.png")
+    for tag, first, last, durations in tags:
+        print(f"{tag}: frames {first}-{last}, durations {durations}")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

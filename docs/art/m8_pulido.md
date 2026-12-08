@@ -14,8 +14,8 @@ Todo lo marcado como P2 en `m2_*` a `m7_*` que no se haya producido en su hito (
 
 | Asset | Tamaño | Prioridad |
 | :--- | :--- | :--- |
-| Arena de jefe del Bioma I (capa media con elementos propios) | $640 \times 180$ | P2 |
-| Arena de jefe del Bioma II | $640 \times 180$ | P2 |
+| Arena de jefe del Bioma I (capa media con elementos propios) | $960 \times 270$ | P2 |
+| Arena de jefe del Bioma II | $960 \times 270$ | P2 |
 | Partículas del Bioma I: ceniza y brasas | $4$–$8$ px, $2$–$3$ sprites | P2 |
 | Partículas del Bioma II: esporas y luciérnagas | $4$–$8$ px, $2$–$3$ sprites | P2 |
 

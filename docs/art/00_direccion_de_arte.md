@@ -42,15 +42,15 @@
 
 | Elemento | Lienzo | Notas |
 | :--- | :--- | :--- |
-| **Personajes jugables** | $48 \times 48$ px | La figura mide $\sim 36$ px. Es más fácil de dibujar que $64 \times 64$ y se sigue leyendo bien. |
-| **Enemigos estándar** | $48 \times 48$ px | Misma escala que el héroe. |
-| **Minijefes** | $64 \times 64$ px | |
-| **Jefes de Área** | $96 \times 96$ px | |
-| **Jefes Maestros** | $128 \times 128$ px | |
+| **Personajes jugables** | $80 \times 80$ px | El cuerpo mide $\sim 48$ px (casco a pies) con los pies en la fila $75$. El lienzo deja sitio a las armas alzadas y a las estocadas largas. Se subió desde $48 \times 48$ para ganar detalle en caras, armas y anatomía. |
+| **Enemigos estándar** | $64 \times 64$ px | Misma escala que el héroe. |
+| **Minijefes** | $96 \times 96$ px | |
+| **Jefes de Área** | $128 \times 128$ px | |
+| **Jefes Maestros** | $192 \times 192$ px | |
 | **Iconos de objeto** | $32 \times 32$ px | Fondo transparente; el marco de rareza lo pinta la interfaz. |
 | **Efectos (VFX)** | $32$–$64$ px | Sobre la misma rejilla de píxel. |
 
-* **Escalado:** entero **$\times 4$** dentro de un `SubViewport` de combate (un héroe de $36$ px ocupa $\sim 144$ px en pantalla). La interfaz sigue en alta resolución ($1920 \times 1080$).
+* **Escalado:** entero **$\times 4$** de un `SubViewport` de combate de $480 \times 270$ que ocupa toda la pantalla a $1920 \times 1080$ (un héroe de $48$ px ocupa $\sim 192$ px). La interfaz va en alta resolución, superpuesta al combate.
 * **Godot:** filtro de textura `Nearest`, *snap* 2D de transformaciones y vértices a píxel, sin rotaciones ni escalados no enteros en los sprites.
 * **Paleta:** una sola paleta de Lospec de $32$–$64$ colores. Candidatas para probar sobre el Guerrero: *Resurrect 64*, *Apollo* y *Endesga 32*. Se elige una tras la prueba de estilo y se congela.
 * **Velocidad de animación:** $8$–$12$ fps con duraciones por frame (los frames clave del golpe duran más).
@@ -76,7 +76,7 @@
 El flujo se ejecuta desde Claude Code con Aseprite abierto, normalmente con `/aseprite:studio` o con los skills sueltos (`brief` $\rightarrow$ `concept` $\rightarrow$ `draw` $\rightarrow$ `animate` $\rightarrow$ `review` $\rightarrow$ `export`). Al agente se le da siempre este documento como encargo (lienzo, paleta, luz, contorno y ficha del personaje), y el jugador corrige a mano en Aseprite lo que haga falta.
 
 1. **Referencias:** *moodboard* de 5–10 imágenes del tono buscado y de la clase.
-2. **Silueta:** la figura en un solo color a $48 \times 48$. Tiene que reconocerse la clase solo por la forma; si no se reconoce, se corrige aquí.
+2. **Silueta:** la figura en un solo color a su lienzo ($80 \times 80$ el héroe, $64 \times 64$ un enemigo estándar). Tiene que reconocerse la clase solo por la forma; si no se reconoce, se corrige aquí.
 3. **Base:** se rellena la silueta con la paleta cerrada, a mano o partiendo de una generación de PixelLab llevada a la paleta.
 4. **Limpieza:** modo indexado con la paleta, contorno selectivo, luz arriba-izquierda y eliminación de píxeles sueltos.
 5. **Animación:** etiquetas de Aseprite por animación (`idle`, `attack`, `click`, `hit`, `death`, `walk`, `block`, `victory`). Se reutilizan poses y se usan *smear frames* en los golpes.
@@ -97,7 +97,7 @@ El flujo se ejecuta desde Claude Code con Aseprite abierto, normalmente con `/as
 Veterano de una legión caída que sigue marchando cuando todos los demás han caído. Conecta con la *Marcha del Conquistador* y con el "infinito" del título. Es sobrio y está curtido: un superviviente, no un héroe reluciente.
 
 ### 7.2. Diseño
-* **Proporciones:** unas $6$ cabezas de alto (cabeza de $\sim 6$–$7$ px, piernas de $\sim 17$ px sobre una figura de $\sim 37$ px), con anatomía realista: longitudes fijas de brazo y pierna en todas las poses, rodillas y codos que se doblan en su sentido natural y la muñeca a la altura del medio muslo con el brazo caído. Hombros y escudo algo exagerados para dar peso a la silueta.
+* **Proporciones:** unas $6$ cabezas de alto (cabeza de $\sim 8$–$9$ px, piernas de $\sim 22$ px sobre una figura de $\sim 48$ px), con anatomía realista: longitudes fijas de brazo y pierna en todas las poses, rodillas y codos que se doblan en su sentido natural y la muñeca a la altura del medio muslo con el brazo caído. Hombros y escudo algo exagerados para dar peso a la silueta.
 * **Cabeza:** casco con nasal que deja ver barba y una cicatriz. Los ojos pueden brillar en naranja brasa con la Ira alta.
 * **Cuerpo:** cota de malla, hombreras grandes y un **tabardo carmesí raído** que lleva el color de clase.
 * **Armas:** espada larga en la mano derecha (lado del espectador) y escudo redondo o de lágrima en la izquierda, siempre visible.

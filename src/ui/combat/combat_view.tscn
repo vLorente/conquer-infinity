@@ -63,7 +63,7 @@ sprite_frames = ExtResource("2_warrior")
 animation = &"idle"
 autoplay = "idle"
 centered = false
-offset = Vector2(-24, -45)
+offset = Vector2(-30, -76)
 
 [node name="EnemyAnchor" type="Marker2D" parent="Stage/Viewport"]
 position = Vector2(240, 150)
