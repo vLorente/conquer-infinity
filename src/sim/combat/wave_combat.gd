@@ -407,7 +407,10 @@ func _resolve_enemies(available_sec: float, dps: BigNumber, max_kills: int) -> f
 
 
 func _count_farmed_kill(index: int, count: int) -> void:
-	if _curve.reward_multiplier(_state.zone, index, _enemies()) > 1.0:
+	var is_miniboss_zone: bool = (
+		_curve.zone_encounter(_state.zone) == ZoneCurve.EncounterType.MINIBOSS
+	)
+	if is_miniboss_zone and index == _enemies() - 1:
 		_farmed_miniboss += count
 	else:
 		_farmed_standard += count

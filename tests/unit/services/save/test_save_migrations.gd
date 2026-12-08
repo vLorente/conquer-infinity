@@ -79,3 +79,19 @@ func test_migrated_v3_save_gets_the_starter_set() -> void:
 	var session: GameSession = GameSession.from_snapshot(SimFixtures.data(), migrated)
 	assert_int(session.account.inventory.equipped_items().size()).is_equal(6)
 	assert_int(session.run.zone).is_equal(5)
+
+
+func test_v3_fixture_loads_with_starter_set_and_keeps_the_run() -> void:
+	var data: Dictionary = JSON.parse_string(
+		FileAccess.get_file_as_string("res://tests/fixtures/saves/save_v3.json")
+	)
+	var migrator: SaveMigrator = SaveMigrator.new()
+	var migrated: Dictionary = migrator.migrate(data)
+	assert_str(migrator.last_error).is_empty()
+	var session: GameSession = GameSession.from_snapshot(SimFixtures.data(), migrated)
+	assert_int(session.account.inventory.equipped_items().size()).is_equal(6)
+	assert_int(session.run.zone).is_equal(61)
+	assert_int(session.run.total_ranks).is_equal(90)
+	assert_float(session.run.life_fraction).is_equal_approx(0.75, 1e-9)
+	assert_float(session.run.gold.to_float()).is_equal_approx(6.5e6, 1e-3)
+	assert_bool(50 in session.account.defeated_boss_zones).is_true()

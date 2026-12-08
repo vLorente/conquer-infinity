@@ -6,6 +6,7 @@ extends RefCounted
 ## twice. Each affix gets a random Tier among those its item level allows and a
 ## random value inside that Tier. All randomness comes from the given stream.
 
+## Prefixes (and suffixes) rolled per rarity.
 const PREFIXES_BY_RARITY: Dictionary[int, int] = {
 	Item.Rarity.COMMON: 0, Item.Rarity.MAGIC: 1, Item.Rarity.RARE: 2
 }
@@ -48,12 +49,14 @@ func generate(
 	return item
 
 
-## A random item type among those that have bases.
+## A random item type among those that have bases, weighted by how many slots it
+## fills ("random slot": rings are 2 of the 9 slots).
 func random_item_type(rng: RandomNumberGenerator) -> StringName:
 	var types: Array[StringName] = []
 	for item_type: String in ItemBaseDef.ITEM_TYPES:
 		if not _bases_of_type(StringName(item_type)).is_empty():
-			types.append(StringName(item_type))
+			for _slot: StringName in InventoryState.slots_for_type(StringName(item_type)):
+				types.append(StringName(item_type))
 	return types[rng.randi_range(0, types.size() - 1)]
 
 

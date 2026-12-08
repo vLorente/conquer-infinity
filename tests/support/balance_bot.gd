@@ -24,8 +24,8 @@ var _retry_at: float = -1.0
 var _click_budget: float = 0.0
 
 
-func _init(overrides: Dictionary = {}) -> void:
-	session = SimFixtures.session(overrides, RunState.new())
+func _init(overrides: Dictionary = {}, seed: int = 42) -> void:
+	session = SimFixtures.session(overrides, RunState.new(), seed)
 	session.combat.auto_assign_template = session.default_template()
 	session.combat.boss_started.connect(_on_boss_started)
 

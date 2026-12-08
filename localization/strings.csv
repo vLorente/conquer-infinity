@@ -94,3 +94,6 @@ ITEM_TYPE_GLOVES,Gloves,Guantes
 ITEM_TYPE_BOOTS,Boots,Botas
 ITEM_TYPE_AMULET,Amulet,Amuleto
 ITEM_TYPE_RING,Ring,Anillo
+UI_SLOT_LINE,{slot}: {item},{slot}: {item}
+UI_EMPTY_SLOT,—,—
+UI_ITEM_SEPARATOR, · , · 

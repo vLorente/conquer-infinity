@@ -9,6 +9,7 @@ var item_bases: Dictionary[StringName, ItemBaseDef] = {}
 var affixes: Array[AffixDef] = []
 
 
+## Bundles the given data (all read-only).
 func _init(
 	p_params: BalanceParams,
 	p_passive_nodes: Dictionary[StringName, PassiveNodeDef],

@@ -51,10 +51,12 @@ static func active_run() -> RunState:
 
 ## A session with fixed seed built from [param overrides]. Without [param run] it
 ## uses [method active_run]; pass RunState.new() for a fresh click-only run.
-static func session(overrides: Dictionary = {}, run: RunState = null) -> GameSession:
+static func session(
+	overrides: Dictionary = {}, run: RunState = null, seed: int = 42
+) -> GameSession:
 	var state: RunState = run if run != null else active_run()
 	var result: GameSession = GameSession.new(
-		data(overrides), AccountState.new(), state, RngStreams.new(42)
+		data(overrides), AccountState.new(), state, RngStreams.new(seed)
 	)
 	set_gear_level(result, state.zone - GEAR_LAG_ZONES)
 	return result

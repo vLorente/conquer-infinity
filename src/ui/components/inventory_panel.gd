@@ -19,6 +19,7 @@ const RARITY_COLORS: Dictionary[int, Color] = {
 var _style: NumberStyle
 var _since_refresh: float = REFRESH_INTERVAL_SEC
 var _shown_revision: int = -1
+var _shown_inventory: InventoryState
 var _equipped_box: VBoxContainer
 var _stash_box: VBoxContainer
 var _stash_title: Label
@@ -73,7 +74,8 @@ func _process(delta: float) -> void:
 		button.disabled = session.run.gold.lt(cost)
 	_auto_equip.set_pressed_no_signal(session.account.inventory.auto_equip)
 	var inventory: InventoryState = session.account.inventory
-	if inventory.revision != _shown_revision:
+	if inventory != _shown_inventory or inventory.revision != _shown_revision:
+		_shown_inventory = inventory
 		_shown_revision = inventory.revision
 		_rebuild(session)
 
@@ -86,7 +88,8 @@ func _rebuild(session: GameSession) -> void:
 		var item: Item = inventory.equipped_item(slot)
 		var label: Label = Label.new()
 		var slot_name: String = tr("SLOT_%s" % String(slot).to_upper())
-		label.text = "%s: %s" % [slot_name, "—" if item == null else describe(session, item)]
+		var item_text: String = tr("UI_EMPTY_SLOT") if item == null else describe(session, item)
+		label.text = tr("UI_SLOT_LINE").format({"slot": slot_name, "item": item_text})
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if item != null:
 			label.modulate = RARITY_COLORS[item.rarity]
@@ -139,7 +142,7 @@ func describe(session: GameSession, item: Item) -> String:
 			value = String.num(float(affix["value"]) * 100.0, 1)
 		var key: String = "AFFIX_%s" % String(affix["id"]).to_upper()
 		parts.append(tr(key).format({"value": value}))
-	return " · ".join(parts)
+	return tr("UI_ITEM_SEPARATOR").join(parts)
 
 
 func _add_title(key: String) -> Label:

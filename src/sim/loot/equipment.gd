@@ -28,18 +28,16 @@ func score(state: RunState) -> float:
 	var dps_log: float = -100.0 if dps.is_zero() else dps.log10()
 	var through_log: float = 0.0
 	if not incoming.is_zero():
-		through_log = incoming.log10() - state_enemy_dps_log(state)
+		through_log = incoming.log10() - _defense.enemy_dps_log10(state)
 	return dps_log + life.log10() - through_log
 
 
-## log10 of the raw enemy DPS of the current zone (normalises the defence term).
-func state_enemy_dps_log(state: RunState) -> float:
-	return _defense.enemy_dps_log10(state)
-
-
-## Score change of equipping [param uid] in [param slot] (positive = better).
+## Score change of equipping [param uid] in [param slot] (positive = better). An
+## item that is already equipped scores 0 (the equipment is never left changed).
 func score_delta(state: RunState, uid: int, slot: StringName) -> float:
 	var inventory: InventoryState = _account.inventory
+	if inventory.is_equipped(uid):
+		return 0.0
 	var before: float = score(state)
 	var previous: int = inventory.equipped.get(slot, 0)
 	if not inventory.equip(uid, slot):

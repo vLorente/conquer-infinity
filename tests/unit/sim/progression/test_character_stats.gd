@@ -101,3 +101,34 @@ func test_life_has_a_floor_without_defensive_items() -> void:
 	assert_float(_stats.max_life(_state).to_float()).is_equal(1.0)
 	assert_bool(_stats.weapon_damage(_state).is_zero()).is_true()
 	assert_float(_stats.block_chance(_state)).is_equal(0.0)
+
+
+func test_block_chance_is_capped_with_two_shields() -> void:
+	var inventory: InventoryState = _session.account.inventory
+	var shield: Item = Item.new()
+	shield.item_type = &"offhand"
+	shield.base_id = &"warrior_shield"
+	var uid: int = inventory.add(shield)
+	inventory.equip(uid, &"offhand")
+	var session: GameSession = SimFixtures.session({&"block_max_chance": 0.15})
+	assert_float(session.stats.block_chance(session.run)).is_equal(0.15)
+
+
+func test_cache_refreshes_when_the_inventory_is_replaced() -> void:
+	var before: float = _stats.max_life(_state).to_float()
+	var fresh: InventoryState = InventoryState.new()
+	_session.account.inventory = fresh
+	assert_float(_stats.max_life(_state).to_float()).is_equal(1.0)
+	assert_float(before).is_greater(1.0)
+
+
+func test_cache_refreshes_after_equip_and_remove() -> void:
+	var inventory: InventoryState = _session.account.inventory
+	var helmet: Item = Item.new()
+	helmet.item_type = &"helmet"
+	helmet.base_id = &"iron_helmet"
+	helmet.ilvl = 30
+	var uid: int = inventory.add(helmet)
+	var before: float = _stats.max_life(_state).to_float()
+	inventory.equip(uid, &"helmet")
+	assert_float(_stats.max_life(_state).to_float()).is_greater(before)

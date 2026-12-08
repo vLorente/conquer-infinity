@@ -18,6 +18,7 @@ var _bases: Dictionary[StringName, ItemBaseDef]
 var _account: AccountState
 ## Cached gear-derived values, valid for [member _gear_revision].
 var _gear_revision: int = -1
+var _gear_inventory: InventoryState
 var _gear_stats: Dictionary[StringName, float] = {}
 var _gear_weapon_damage: BigNumber
 var _gear_life: BigNumber
@@ -106,8 +107,9 @@ func block_chance(_state: RunState) -> float:
 ## Recomputes the gear-derived values when the inventory changed.
 func _refresh_gear() -> void:
 	var inventory: InventoryState = _account.inventory
-	if inventory.revision == _gear_revision:
+	if inventory == _gear_inventory and inventory.revision == _gear_revision:
 		return
+	_gear_inventory = inventory
 	_gear_revision = inventory.revision
 	_gear_stats.clear()
 	_gear_weapon_damage = BigNumber.zero()

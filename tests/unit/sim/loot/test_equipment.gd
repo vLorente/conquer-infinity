@@ -129,3 +129,12 @@ func test_manual_equip_ignores_score() -> void:
 	var uid: int = _add(&"weapon", &"warrior_sword", 1)
 	assert_bool(_session.equipment.equip(uid, &"weapon")).is_true()
 	assert_int(_inventory.equipped[&"weapon"]).is_equal(uid)
+
+
+func test_score_delta_of_an_equipped_item_is_zero_and_changes_nothing() -> void:
+	var session: GameSession = SimFixtures.session()
+	var inventory: InventoryState = session.account.inventory
+	var weapon_uid: int = inventory.equipped[&"weapon"]
+	var before: Dictionary = inventory.equipped.duplicate()
+	assert_float(session.equipment.score_delta(session.run, weapon_uid, &"weapon")).is_equal(0.0)
+	assert_dict(inventory.equipped).is_equal(before)
