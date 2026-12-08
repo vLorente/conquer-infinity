@@ -165,7 +165,7 @@ func test_from_empty_dict_gives_defaults() -> void:
 	assert_bool(state.items.is_empty()).is_true()
 	assert_bool(state.equipped.is_empty()).is_true()
 	assert_int(state.next_uid).is_equal(1)
-	assert_bool(state.auto_equip).is_true()
+	assert_bool(state.auto_equip).is_false()
 
 
 func test_from_dict_drops_equipped_missing_item() -> void:

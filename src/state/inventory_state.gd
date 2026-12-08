@@ -15,8 +15,8 @@ var equipped: Dictionary[StringName, int] = {}
 var next_uid: int = 1
 ## Bumped on every change of the owned or equipped items (cache key for stats).
 var revision: int = 0
-## Equip better items automatically when they arrive.
-var auto_equip: bool = true
+## Equip better items automatically when they arrive (player option, off by default).
+var auto_equip: bool = false
 
 
 ## Slots that accept items of [param item_type].
@@ -125,5 +125,5 @@ static func from_dict(data: Dictionary) -> InventoryState:
 	var equipped_data: Dictionary = data.get("equipped", {})
 	for slot: String in equipped_data:
 		state.equip(int(equipped_data[slot]), StringName(slot))
-	state.auto_equip = bool(data.get("auto_equip", true))
+	state.auto_equip = bool(data.get("auto_equip", false))
 	return state
