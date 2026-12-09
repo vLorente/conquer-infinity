@@ -304,20 +304,7 @@ ASSETS = {
         # mask, but keep the gaps between the legs open.
         "base": {"file": "abominacion_de_carrona_base.jpeg", "scale": 0.042, "x": 12,
                  "shadow_band": (1690, 1900), "shadow_diff": 200, "fill": True,
-                 "fill_max": 150,
-                 # The sunk skull needs dark sockets with bile-green eyes and a dark jaw to
-                 # read, and the seams bile seeping down in streaks.
-                 "patch": [(22, 42, "#2e222f"), (23, 42, "#d5e04b"), (23, 43, "#2e222f"),
-                           (25, 42, "#2e222f"), (26, 42, "#d5e04b"), (26, 43, "#2e222f"),
-                           (21, 46, "#2e222f"), (22, 46, "#c7dcd0"), (23, 46, "#2e222f"),
-                           (24, 46, "#c7dcd0"), (25, 46, "#2e222f"),
-                           (44, 37, "#d5e04b"), (44, 38, "#a2a947"), (44, 39, "#a2a947"),
-                           (44, 40, "#a2a947"), (44, 41, "#676633"), (36, 51, "#d5e04b"),
-                           (36, 52, "#a2a947"), (36, 53, "#a2a947"), (36, 54, "#a2a947"),
-                           (36, 55, "#676633"), (52, 43, "#d5e04b"), (52, 44, "#a2a947"),
-                           (52, 45, "#a2a947"), (52, 46, "#a2a947"), (52, 47, "#676633"),
-                           (30, 35, "#d5e04b"), (30, 36, "#a2a947"), (30, 37, "#a2a947"),
-                           (30, 38, "#a2a947"), (30, 39, "#676633")]},
+                 "fill_max": 150},
         "sheets": {
             # Wind-up, fists high, slam, impact, recover x2, then the hit flinch.
             "a": {"file": "abominacion_de_carrona_poses_attack.jpeg", "scale": 0.165,
@@ -338,11 +325,9 @@ ASSETS = {
              [280, 240, 280, 240]),
             ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(6)],
              [220, 260, 90, 200, 140, 160]),
-            # The sheet's flinch and struck poses turn into an upright biped: the hit reuses
-            # the crouched wind-up pushed back, and the death starts from the crouch.
-            ("hit", [("a0", 3, 0, 0, ""), ("base", 0, 0, 0, "")], [140, 180]),
-            ("death", [(f"d{i}", 0, 0, 0, "") for i in (1, 2, 3, 4, 5, 5)],
-             [160, 160, 180, 220, 300, 800]),
+            ("hit", [("a6", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [140, 180]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(6)],
+             [140, 160, 160, 180, 220, 800]),
         ],
     },
     "guerrero": {
