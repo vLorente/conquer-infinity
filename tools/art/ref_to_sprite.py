@@ -105,7 +105,46 @@ DRUID = ["#2e222f", "#313638", "#374e4a", "#547e64", "#4c3e24", "#676633", "#452
 # fungi on the back; the glowing gills come from the glow snap.
 SPORE = ["#2e222f", "#313638", "#4c3e24", "#694f62", "#966c6c", "#ab947a", "#7f708a",
          "#c7dcd0", "#45293f", "#6b3e75", "#905ea9"]
+# The Hive Queen: dark green chitin, pale egg-laden abdomen, bronze eyes, grey stinger.
+QUEEN = ["#2e222f", "#313638", "#374e4a", "#547e64", "#92a984", "#b2ba90", "#676633",
+         "#a2a947", "#45293f", "#7f708a", "#9babb2", "#c7dcd0"]
 ASSETS = {
+    "reina_de_la_colmena": {
+        "size": 96,
+        "ground_row": 90,
+        "colors": QUEEN,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.2,
+        # Long: the base sits to the right so the forward stab keeps inside the canvas.
+        "base": {"file": "reina_de_la_colmena_base.jpeg", "scale": 0.032, "x": 28,
+                 "shadow_band": (1830, 1900), "shadow_diff": 320},
+        "sheets": {
+            # Rear up, stinger cocked, strike, hold, recovery, upright, then the hit flinch.
+            # The abdomen tip stays put: anchor on the rightmost column.
+            "a": {"file": "reina_de_la_colmena_poses_attack.jpeg", "scale": 0.14,
+                  "neutral": False, "shadow_band": (860, 905), "shadow_diff": 320,
+                  "count": 7, "anchor": "right"},
+            # Struck, legs buckling, tipping over, deflating, curled, still.
+            "d": {"file": "reina_de_la_colmena_poses_death.jpeg", "scale": 0.14,
+                  "neutral": False, "shadow_band": (860, 940), "shadow_diff": 400,
+                  "count": 6, "anchor": "mid"},
+        },
+        # Second appearance (zone 180): violet eggs, purple chitin, pink abdomen.
+        "variant": {"#0eaf9b": "#6b3e75", "#30e1b9": "#905ea9", "#8ff8e2": "#a884f3",
+                    "#374e4a": "#45293f", "#547e64": "#6b3e75", "#92a984": "#a24b6f",
+                    "#b2ba90": "#cf657f"},
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 60, ""), ("base", 0, 1, 60, ""),
+                      ("base", 0, 0, 0, "")],
+             [240, 200, 240, 200]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(6)],
+             [220, 200, 90, 180, 140, 160]),
+            ("hit", [("a6", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [140, 180]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(6)],
+             [140, 160, 160, 180, 220, 800]),
+        ],
+    },
     "portador_de_esporas": {
         "size": 64,
         "ground_row": 59,
@@ -1021,6 +1060,11 @@ def _mid(grid):
     return sum(cols) / len(cols)
 
 
+def _right(grid):
+    """Rightmost opaque column of a placed figure."""
+    return max(x for row in grid for x, c in enumerate(row) if c != ".")
+
+
 def _calm(grid, box, keep=()):
     """Dim the embers inside box (x0, y0, x1, y1, inclusive) one step, except the keep pixels.
 
@@ -1169,6 +1213,8 @@ def build(name):
                     x = _foot(poses["base"], ground, right) - foot
                 elif eye is not None and base_eye is not None:
                     x = round(base_eye - eye)
+                elif anchor == "right":
+                    x = _right(poses["base"]) - _right(placed)
                 else:
                     x = round(base_mid - _mid(placed))
             poses[f"{key}{i}"] = _place(grid, size, x, top + len(alpha) - 1)
