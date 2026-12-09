@@ -5,13 +5,13 @@
 ## Decisiones de diseño ya tomadas
 
 * **Concepto:** esqueleto con restos de la armadura de la legión del Guerrero. Silueta humanoide erguida con lanza.
-* **Equipo:** casco de acero y **una sola hombrera** de acero, escudo redondo de madera **roto** en el brazo cercano y una lanza.
+* **Equipo:** casco de acero, **una sola hombrera** de acero y una lanza larga sujeta con las dos manos. **Sin escudo**: así la silueta queda limpia y no se confunde con la del Guerrero.
 * **Hueso:** cálido, amarillento y viejo (no blanco).
 * **Cara:** calavera en tres cuartos con las **cuencas vacías** y oscuras, sin brillo.
 * **Ataque:** estocada con la lanza.
 * **Muerte:** se desarma y cae en un montón de huesos.
 * **Vista:** perfil lateral, mirando a la **izquierda** (hacia el héroe). Luz desde arriba a la izquierda.
-* **Paleta del sprite:** Resurrect 64. Los colores de referencia son hueso `#694f62` / `#966c6c` / `#ab947a`, acero `#484a77` / `#7f708a` / `#9babb2`, madera `#4c3e24` / `#9e4539`, astil `#9e4539` y contorno `#2e222f`.
+* **Paleta del sprite:** Resurrect 64. Los colores de referencia son hueso `#694f62` / `#966c6c` / `#ab947a`, acero `#484a77` / `#7f708a` / `#9babb2`, astil `#9e4539` y contorno `#2e222f`.
 
 ## Prompt principal (pose base)
 
@@ -20,9 +20,8 @@ High-definition realistic illustration, detailed concept-art drawing of an undea
 a full human skeleton of old, warm, yellowed bone wearing the remains of a fallen legion's
 gear, shown in strict side profile, full body, facing LEFT.
 Gear: a dented steel helmet, a single steel pauldron on the near shoulder, scraps of rotten
-leather straps, a round wooden shield with a steel rim that is broken (a large piece missing)
-held on the near arm, and a long spear held in both hands, levelled forward at chest height
-in a guard stance, the spear tip pointing left.
+leather straps, and a long spear held in both hands, levelled forward at chest height in a
+guard stance, the spear tip pointing left. No shield and nothing else in the hands.
 Skull seen slightly in three-quarter view under the helmet, empty dark eye sockets, no glow,
 jaw slightly open. Ribcage, spine and pelvis clearly visible between the gear; thin bony
 limbs with correct human proportions; knees slightly bent, feet planted apart on the ground.
@@ -65,12 +64,12 @@ gear, colours, scale and lighting, strict side profile facing LEFT, plain flat n
 mid-grey background, no cast shadows, no text. Five poses in a single row, evenly spaced
 with wide gaps, the same scale, on one shared ground line:
 1) struck: skull thrown back, spear slipping from the hands;
-2) knees buckling, spear falling, the shield arm dropping;
+2) knees buckling, spear falling, the arms dropping;
 3) the skeleton coming apart in mid-collapse: skull and helmet tipping off, ribcage
    sinking onto the pelvis, bones separating;
 4) a loose heap of bones hitting the ground, helmet rolling;
-5) final rest: a flat pile of bones on the ground with the helmet, the broken shield and
-   the spear lying beside it.
+5) final rest: a flat pile of bones on the ground with the helmet and the spear lying
+   beside it.
 Spacing rule: leave a wide empty gap of plain background between neighbouring poses.
 No two figures may touch or overlap anywhere, including weapons, shields, tails, paws,
 claws, wings and loose bones; if a pose is long, make the whole row wider instead of

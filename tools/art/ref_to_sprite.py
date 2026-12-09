@@ -39,6 +39,11 @@ STEEL_CRIMSON = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2
 # pose is (canvas x of its left edge, reference y of the ground line, extra px down). A frame
 # is (pose, dx, dy, breathe, embers), where breathe lifts the rows above that canvas row by dy
 # only, and embers is "", "flicker" or "dim".
+BONE_STEEL = ["#2e222f", "#3e3546", "#45293f", "#4c3e24", "#694f62", "#625565", "#ab947a",
+              "#b2ba90", "#7f708a", "#9babb2", "#c7dcd0", "#484a77", "#9e4539", "#6e2727",
+              "#313638"]
+GHOUL = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
+         "#694f62", "#966c6c", "#4c3e24", "#313638", "#fb6b1d", "#f9c22b"]
 ASSETS = {
     "lobo_ceniciento": {
         "size": 64,
@@ -70,6 +75,76 @@ ASSETS = {
             ("death", [("a3", 0, 0, 0, ""), ("b4", 0, 0, 0, ""), ("b5", 0, 0, 0, ""),
                        ("a5", 0, 0, 0, ""), ("a5", 0, 0, 0, "dim")],
              [120, 140, 130, 160, 700]),
+        ],
+    },
+    "legionario_caido": {
+        "size": 64,
+        "ground_row": 59,
+        "colors": BONE_STEEL,
+        "brightness": 1.45,
+        "contrast": 1.25,
+        "despeckle": True,
+        "base": {"file": "legionario_caido_base.jpeg", "scale": 0.0258, "x": 10,
+                 "shadow_band": (1790, 1960), "shadow_diff": 220,
+                 # The warm light turns the helmet bone-coloured: repaint dome, brow band and
+                 # nasal guard in steel so the head does not read as a bald skull.
+                 "patch": [(33, 13, "#625565"), (34, 13, "#625565"), (35, 13, "#313638"),
+                           (32, 14, "#625565"), (33, 14, "#7f708a"), (34, 14, "#625565"),
+                           (35, 14, "#313638"), (36, 14, "#313638"),
+                           (31, 15, "#625565"), (32, 15, "#7f708a"), (33, 15, "#625565"),
+                           (34, 15, "#625565"), (35, 15, "#313638"), (36, 15, "#313638"),
+                           (31, 16, "#7f708a"), (32, 16, "#625565"), (33, 16, "#3e3546"),
+                           (34, 16, "#625565"), (35, 16, "#3e3546"), (36, 16, "#313638"),
+                           (37, 16, "#313638"), (32, 17, "#3e3546")]},
+        "sheets": {
+            "a": {"file": "legionario_caido_poses_attack.jpeg", "scale": 0.072, "neutral": False,
+                  "shadow_band": (1010, 1080), "anchor": "foot_right"},
+            # Loose spears and skulls join their pose; the spears lie a little below the feet.
+            "d": {"file": "legionario_caido_poses_death.jpeg", "scale": 0.072, "neutral": False,
+                  "shadow_band": (1015, 1080), "count": 5, "anchor": "mid",
+                  "poses": [(None, 1052, 0)] * 5},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 40, ""), ("base", 0, 1, 40, ""),
+                      ("base", 0, 0, 0, "")],
+             [240, 200, 240, 200]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(5)], [200, 80, 160, 110, 120]),
+            ("hit", [("a5", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [130, 170]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(5)], [120, 140, 130, 160, 700]),
+        ],
+    },
+    "necrofago": {
+        "size": 64,
+        "ground_row": 59,
+        "colors": GHOUL,
+        "embers": True,
+        "eye": True,
+        "despeckle": True,
+        "base": {"file": "necrofago_base.jpeg", "width": 42, "x": 16,
+                 "shadow_band": (1700, 1880), "shadow_diff": 220,
+                 # The ember eye is too small to survive the downscale: repaint it.
+                 "patch": [(18, 32, "#f9c22b"), (18, 33, "#fb6b1d")]},
+        "sheets": {
+            "a": {"file": "necrofago_poses_attack.jpeg", "scale": 0.084, "neutral": False,
+                  "shadow_band": (960, 1030), "anchor": "foot_right",
+                  "poses": [(None, 997, 0)] * 6},
+            "d": {"file": "necrofago_poses_death.jpeg", "scale": 0.084, "neutral": False,
+                  # Lying poses are wider than the canvas allows when anchored by the feet:
+                  # place them by hand so the body falls forward (left) and stays inside.
+                  "shadow_band": (950, 1040),
+                  "poses": [(16, None, 0), (13, None, 0), (10, None, 0), (8, None, 0),
+                            (10, None, 0)]},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 34, ""), ("base", 0, 1, 34, ""),
+                      ("base", 0, 0, 0, "")],
+             [240, 200, 240, 200]),
+            # The two airborne poses have no feet to anchor: nudge them forward (left).
+            ("attack", [("a0", 0, 0, 0, ""), ("a1", -3, 0, 0, ""), ("a2", -4, 0, 0, ""),
+                        ("a3", 0, 0, 0, ""), ("a4", 0, 0, 0, "")], [200, 90, 110, 150, 140]),
+            ("hit", [("a5", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [130, 170]),
+            ("death", [("d0", 0, 0, 0, ""), ("d1", 0, 0, 0, ""), ("d2", 0, 0, 0, ""),
+                       ("d3", 0, 0, 0, ""), ("d4", 0, 0, 0, "dim")], [120, 130, 130, 180, 700]),
         ],
     },
     "guerrero": {
@@ -129,7 +204,7 @@ def _lab(c):
                      200 * (f[..., 1] - f[..., 2])], -1)
 
 
-def _mask(a, shadow_band=None, neutral=True):
+def _mask(a, shadow_band=None, neutral=True, shadow_diff=90):
     """Figure mask: far from the background grey; on a pose sheet, minus grey cast shadows.
 
     neutral=False keeps grey pixels (steel armour) and only drops shadows inside the band.
@@ -151,10 +226,17 @@ def _mask(a, shadow_band=None, neutral=True):
     if neutral:
         m &= ~(band & (warm < 6) & (a.mean(2) > 72))
     else:
-        m &= ~(band & (np.abs(warm) < 10) & (a.mean(2) < bg.mean()) & (diff < 90))
+        m &= ~(band & (np.abs(warm) < 10) & (a.mean(2) < bg.mean()) & (diff < shadow_diff))
     img = Image.fromarray((m * 255).astype("uint8"))
     img = img.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(7 if neutral else 5))
     return np.asarray(img) > 0
+
+
+def _fill_mask_holes(m, q=4):
+    """Close background-grey holes enclosed by the figure (grey steel), on a 1/q grid."""
+    small = m[::q, ::q]
+    filled = _fill_holes(small) & ~small
+    return m | np.kron(filled, np.ones((q, q), bool))[:m.shape[0], :m.shape[1]]
 
 
 def _components(m, q=4, min_cells=400):
@@ -239,6 +321,20 @@ def _split(figures, x, thin=None):
             right &= ~blade
         out += [left, right]
     return out
+
+
+def _boost_eye(img, raw, scale):
+    """Grow glowing orange eye pixels to about one sprite pixel so they survive the downscale.
+
+    raw is the untoned source as an int array; the glow is painted in the ember colour, which
+    the ember snap then keeps.
+    """
+    eye = (raw[..., 0] > 180) & (raw[..., 0] - raw[..., 2] > 100) & (raw[..., 1] < 170)
+    k = max(3, round(0.7 / scale)) | 1
+    grown = np.asarray(Image.fromarray(np.uint8(eye * 255)).filter(ImageFilter.MaxFilter(k))) > 0
+    out = np.asarray(img).copy()
+    out[grown] = _rgb(EMBER).astype("uint8")
+    return Image.fromarray(out)
 
 
 def _stats(img, mask):
@@ -330,10 +426,13 @@ def _place(grid, size, x, bottom):
     return out
 
 
-def _foot(grid, ground):
-    """Leftmost opaque column in the three rows above the ground: the back foot."""
+def _foot(grid, ground, right=False):
+    """Back foot column in the three rows above the ground: leftmost pixel for a figure facing
+    right, rightmost (right=True) for one facing left."""
     cols = [x for y in range(ground - 2, ground + 1) for x, c in enumerate(grid[y]) if c != "."]
-    return min(cols) if cols else 0
+    if not cols:
+        return None
+    return max(cols) if right else min(cols)
 
 
 def _mid(grid):
@@ -389,14 +488,20 @@ def build(name):
     base_cfg = cfg["base"]
     img = Image.open(REF / name / base_cfg["file"]).convert("RGB")
     a = np.asarray(img).astype(int)
-    m = _mask(a)
+    band = base_cfg.get("shadow_band")
+    m = _mask(a, band, False, base_cfg.get("shadow_diff", 90)) if band else _mask(a)
+    if base_cfg.get("fill"):
+        m = _fill_mask_holes(m)
     m[base_cfg.get("y_cut", len(m)):] = False
     base_img = tone(img)
     base_stats = _stats(base_img, m)
     col, alpha, _, _ = _downscale(base_img, m, width=base_cfg.get("width"),
                                   scale=base_cfg.get("scale"))
     poses = {"base": _place(snap(col, alpha), size, base_cfg["x"], ground)}
-    base_foot, base_mid = _foot(poses["base"], ground), _mid(poses["base"])
+    # Hand touch-ups on the base pose: rows of (x, y, colour) painted over the quantization.
+    for x, y, c in base_cfg.get("patch", []):
+        poses["base"][y][x] = c
+    base_mid = _mid(poses["base"])
     for key, sheet in cfg.get("sheets", {}).items():
         img = Image.open(REF / name / sheet["file"]).convert("RGB")
         a = np.asarray(img).astype(int)
@@ -406,6 +511,8 @@ def build(name):
         while len(figures) > sheet.get("count", len(figures)):
             figures = _merge_smallest(figures)
         contrast = tone(img)
+        if cfg.get("eye"):
+            contrast = _boost_eye(contrast, a, sheet["scale"])
         match = base_stats if sheet.get("match_base") else None
         specs = sheet.get("poses") or [(None, None, 0)] * len(figures)
         for i, (x, ground_y, down) in enumerate(specs):
@@ -418,8 +525,10 @@ def build(name):
             if x is None:
                 placed = _place(grid, size, 0, top + len(alpha) - 1)
                 anchor = sheet.get("anchor", "foot")
-                if anchor == "foot":
-                    x = base_foot - _foot(placed, ground)
+                right = anchor == "foot_right"
+                foot = _foot(placed, ground, right)
+                if anchor in ("foot", "foot_right") and foot is not None:
+                    x = _foot(poses["base"], ground, right) - foot
                 else:
                     x = round(base_mid - _mid(placed))
             poses[f"{key}{i}"] = _place(grid, size, x, top + len(alpha) - 1)
