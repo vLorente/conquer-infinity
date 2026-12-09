@@ -93,7 +93,7 @@ is long, make the whole row wider instead of squeezing or overlapping the figure
 ## Cómo añadir las imágenes al proyecto
 
 1. **Exporta** desde Gemini las versiones refinadas en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no las pixelices.
-2. **Guárdalas** en la carpeta `docs/art/referencias/img/acechador_del_cieno/` (créala si no existe) con estos nombres:
+2. **Guárdalas** en la carpeta `docs/art/referencias/enemies/bioma_2/img/acechador_del_cieno/` (créala si no existe) con estos nombres:
    * Pose base: `acechador_del_cieno_base.png`.
    * Hoja de `attack` + `hit`: `acechador_del_cieno_poses_attack.png`.
    * Hoja de `death`: `acechador_del_cieno_poses_death.png`.

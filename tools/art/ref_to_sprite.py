@@ -21,8 +21,24 @@ import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 
 REPO = Path(__file__).resolve().parents[2]
-# References live in one folder per asset: docs/art/referencias/img/<asset>/.
-REF = REPO / "docs" / "art" / "referencias" / "img"
+REF_ROOT = REPO / "docs" / "art" / "referencias"
+
+
+class _References:
+    """References live in one folder per asset, next to its document and grouped like
+    assets/: docs/art/referencias/<category>/img/<asset>/. REF / "<asset>" (or
+    REF / "<asset>/<file>") finds that folder without knowing the category.
+    """
+
+    def __truediv__(self, rel):
+        asset, *rest = Path(rel).parts
+        found = sorted(REF_ROOT.glob(f"**/img/{asset}"))
+        if len(found) != 1:
+            raise SystemExit(f"reference folder img/{asset}: found {len(found)}, expected 1")
+        return found[0].joinpath(*rest)
+
+
+REF = _References()
 PALETTE = REPO / "assets" / "palettes" / "resurrect-64.hex"
 
 # Palette subsets a figure may snap to ("all" means the whole Resurrect 64 palette).

@@ -84,7 +84,7 @@ squeezing or overlapping the figures.
 ## Cómo añadir las imágenes al proyecto
 
 1. **Exporta** desde Gemini las versiones refinadas en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no las pixelices.
-2. **Guárdalas** en la carpeta `docs/art/referencias/img/necrofago/` (créala si no existe) con estos nombres:
+2. **Guárdalas** en la carpeta `docs/art/referencias/enemies/bioma_1/img/necrofago/` (créala si no existe) con estos nombres:
    * Pose base: `necrofago_base.png`.
    * Hoja de `attack` + `hit`: `necrofago_poses_attack.png`.
    * Hoja de `death`: `necrofago_poses_death.png`.

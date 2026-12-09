@@ -110,7 +110,7 @@ may not touch or overlap anywhere.
 ## Cómo añadir las imágenes al proyecto
 
 1. **Exporta** desde Gemini las versiones refinadas en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no las pixelices.
-2. **Guárdalas** en la carpeta `docs/art/referencias/img/iconos_m2/` (créala si no existe) con estos nombres:
+2. **Guárdalas** en la carpeta `docs/art/referencias/icons/img/iconos_m2/` (créala si no existe) con estos nombres:
    * Recursos: `iconos_m2_recursos.png`.
    * Nodos Menores: `iconos_m2_nodos.png`.
    * Marcos: `iconos_m2_marcos.png`.

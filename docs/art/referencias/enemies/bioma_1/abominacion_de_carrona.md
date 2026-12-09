@@ -101,7 +101,7 @@ squeezing or overlapping the figures.
 ## Cómo añadir las imágenes al proyecto
 
 1. **Exporta** desde Gemini las versiones refinadas en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no las pixelices.
-2. **Guárdalas** en la carpeta `docs/art/referencias/img/abominacion_de_carrona/` (créala si no existe) con estos nombres:
+2. **Guárdalas** en la carpeta `docs/art/referencias/enemies/bioma_1/img/abominacion_de_carrona/` (créala si no existe) con estos nombres:
    * Pose base: `abominacion_de_carrona_base.png`.
    * Hoja de `attack` + `hit`: `abominacion_de_carrona_poses_attack.png`.
    * Hoja de `death`: `abominacion_de_carrona_poses_death.png`.

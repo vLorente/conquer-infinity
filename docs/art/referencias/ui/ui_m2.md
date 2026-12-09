@@ -85,7 +85,7 @@ bars may touch or overlap.
 ## Cómo añadir las imágenes al proyecto
 
 1. **Exporta** desde Gemini las versiones refinadas en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no las pixelices.
-2. **Guárdalas** en la carpeta `docs/art/referencias/img/ui_m2/` (créala si no existe) con estos nombres:
+2. **Guárdalas** en la carpeta `docs/art/referencias/ui/img/ui_m2/` (créala si no existe) con estos nombres:
    * Paneles: `ui_m2_paneles.png`.
    * Botones e interruptor: `ui_m2_botones.png`.
    * Barras: `ui_m2_barras.png`.

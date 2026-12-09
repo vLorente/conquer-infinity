@@ -80,7 +80,7 @@ claws, wings and loose bones; if a pose is long, make the whole row wider instea
 squeezing or overlapping the figures.
 ```
 
-Guárdala como `docs/art/referencias/img/lobo_ceniciento/lobo_ceniciento_poses_b.png` (o `.jpeg`).
+Guárdala como `docs/art/referencias/enemies/bioma_1/img/lobo_ceniciento/lobo_ceniciento_poses_b.png` (o `.jpeg`).
 
 ## Notas para pasar a pixel art
 
@@ -91,7 +91,7 @@ Guárdala como `docs/art/referencias/img/lobo_ceniciento/lobo_ceniciento_poses_b
 ## Cómo añadir las imágenes al proyecto
 
 1. **Exporta** desde Gemini la versión refinada en **PNG** (si sale en JPG o WebP, conviértela a PNG). Mantén la resolución original: no la reduzcas ni la pixelices.
-2. **Guárdala** en la carpeta `docs/art/referencias/img/lobo_ceniciento/` (créala si no existe) con estos nombres:
+2. **Guárdala** en la carpeta `docs/art/referencias/enemies/bioma_1/img/lobo_ceniciento/` (créala si no existe) con estos nombres:
    * Pose base: `lobo_ceniciento_base.png`.
    * Hoja de poses (opcional): `lobo_ceniciento_poses.png`.
    * Si hay más de una variante para elegir, añade un sufijo: `lobo_ceniciento_base_a.png`, `lobo_ceniciento_base_b.png`...

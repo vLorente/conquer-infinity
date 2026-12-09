@@ -1,6 +1,6 @@
 """Turn the Gemini background references of a biome into base pixels of its layers.
 
-Pipeline (docs/art/referencias/bioma_1_fondos.md): cut the flat green chroma-key background
+Pipeline (docs/art/referencias/backgrounds/bioma_1/bioma_1_fondos.md): cut the flat green chroma-key background
 out (layers in front of the sky), downscale the whole reference with Lanczos (premultiplied by
 the cut-out so the green does not bleed in), make tiling layers seamless by cross-fading their
 overlapping ends, then snap every pixel to a curated Resurrect 64 subset in CIELAB. The sky

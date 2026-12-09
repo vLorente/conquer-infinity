@@ -29,7 +29,7 @@
 * **Placeholders primero:** mientras no se valide la diversión de la *slice*, cualquier asset P1 puede ser un *placeholder* (`00_direccion_de_arte.md` §1.6). Este inventario es el **objetivo de producción**, no un requisito para cerrar los hitos de código.
 * **Especificaciones comunes** (`00_direccion_de_arte.md` §3): una sola dirección (héroe mirando a la derecha y enemigos mirando a la izquierda), paleta cerrada **Resurrect 64** (`assets/palettes/resurrect-64.hex`), luz arriba-izquierda, contorno oscuro selectivo y escalado $\times 4$.
 * **Fuentes:** cada asset se versiona como `.aseprite` en `assets/` (Git LFS) y se importa a Godot con Aseprite Wizard.
-* **Referencias:** antes de empezar el pixel art de un asset nuevo se escribe en `docs/art/referencias/<asset>.md` un prompt para generar con Gemini una ilustración realista en alta definición; cada sesión de Gemini empieza con el contexto de `docs/art/referencias/00_contexto_gemini.md`. Esa imagen, ya refinada, es la referencia para la silueta y las poses.
+* **Referencias:** antes de empezar el pixel art de un asset nuevo se escribe en `docs/art/referencias/<categoría>/<asset>.md` (mismas carpetas que `assets/`) un prompt para generar con Gemini una ilustración realista en alta definición; cada sesión de Gemini empieza con el contexto de `docs/art/referencias/00_contexto_gemini.md`. Esa imagen, ya refinada, es la referencia para la silueta y las poses.
 * **Ubicación propuesta en `assets/`:** `characters/` (héroe), `enemies/bioma_1/`, `enemies/bioma_2/`, `bosses/`, `backgrounds/bioma_1/`, `backgrounds/bioma_2/`, `vfx/`, `icons/items/`, `icons/uniques/`, `icons/resources/`, `icons/tree/`, `icons/status/`, `ui/`, `fonts/`.
 
 ## 2. Especificación de Animaciones por Tipo de Criatura
@@ -48,7 +48,7 @@
 
 | Categoría | Cantidad | Hito |
 | :--- | :--- | :--- |
-| Guerrero | $8$ animaciones, $39$ frames | Rehecho a $80 \times 80$ (cuerpo $\sim 48$ px) desde `referencias/guerrero.md` con `tools/art/ref_to_sprite.py` |
+| Guerrero | $8$ animaciones, $39$ frames | Rehecho a $80 \times 80$ (cuerpo $\sim 48$ px) desde `referencias/characters/guerrero.md` con `tools/art/ref_to_sprite.py` |
 | Fondos | $2$ biomas × $3$ capas (+ $2$ arenas de jefe P2) | M2, M3, M8 |
 | Criaturas | $8$ enemigos básicos + $8$ minijefes + $4$ jefes = **$20$ diseños**, $\sim 384$ frames | M2, M3 |
 | VFX | $\sim 15$ efectos | M2, M3, M4, M8 |

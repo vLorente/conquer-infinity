@@ -117,7 +117,7 @@ figures.
 ## Cómo añadir las imágenes al proyecto
 
 1. **Exporta** desde Gemini las versiones refinadas en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no las pixelices.
-2. **Guárdalas** en la carpeta `docs/art/referencias/img/moscardon_del_pantano/` (créala si no existe) con estos nombres:
+2. **Guárdalas** en la carpeta `docs/art/referencias/enemies/bioma_2/img/moscardon_del_pantano/` (créala si no existe) con estos nombres:
    * Pose base: `moscardon_del_pantano_base.png`.
    * Hoja de `idle`: `moscardon_del_pantano_poses_idle.png`.
    * Hoja de `attack` + `hit`: `moscardon_del_pantano_poses_attack.png`.

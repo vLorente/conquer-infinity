@@ -114,7 +114,7 @@ no watermark.
 ## Cómo añadir las imágenes al proyecto
 
 1. **Exporta** desde Gemini las versiones refinadas en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no las pixelices.
-2. **Guárdalas** en la carpeta `docs/art/referencias/img/bioma_1_fondos/` (créala si no existe) con estos nombres:
+2. **Guárdalas** en la carpeta `docs/art/referencias/backgrounds/bioma_1/img/bioma_1_fondos/` (créala si no existe) con estos nombres:
    * Capa lejana: `bioma_1_fondos_far.png`.
    * Capa media: `bioma_1_fondos_mid_a.png` (mitad izquierda) y `bioma_1_fondos_mid_b.png` (mitad derecha).
    * Capa de suelo: `bioma_1_fondos_ground.png`.

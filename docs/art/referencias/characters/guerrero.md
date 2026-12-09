@@ -166,7 +166,7 @@ Four poses of a weary victory after defeating a boss:
 ## Cómo añadir las imágenes al proyecto
 
 1. **Exporta** desde Gemini las versiones refinadas en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no las pixelices.
-2. **Guárdalas** en la carpeta `docs/art/referencias/img/guerrero/` (créala si no existe) con estos nombres:
+2. **Guárdalas** en la carpeta `docs/art/referencias/characters/img/guerrero/` (créala si no existe) con estos nombres:
    * Pose base: `guerrero_base.png`.
    * Hojas: `guerrero_poses_attack.png`, `guerrero_poses_click.png`, `guerrero_poses_hit_block.png`, `guerrero_poses_death.png`, `guerrero_poses_walk.png` y `guerrero_poses_victory.png`.
    * Si hay variantes para elegir, añade un sufijo: `guerrero_base_a.png`, `guerrero_base_b.png`...

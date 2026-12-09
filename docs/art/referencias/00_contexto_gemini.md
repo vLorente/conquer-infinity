@@ -1,6 +1,6 @@
 # Referencias — Prompt de contexto para Gemini
 
-> **Uso:** se pega **al empezar cada sesión** de Gemini, antes de pedir cualquier imagen. Explica el juego, el estilo y las reglas que tiene que cumplir toda referencia. Después se pega el prompt de cada asset (`docs/art/referencias/<asset>.md`). Va en inglés porque los modelos de imagen lo siguen mejor.
+> **Uso:** se pega **al empezar cada sesión** de Gemini, antes de pedir cualquier imagen. Explica el juego, el estilo y las reglas que tiene que cumplir toda referencia. Después se pega el prompt de cada asset (`docs/art/referencias/<categoría>/<asset>.md`, con las mismas carpetas que `assets/`: `characters/`, `backgrounds/bioma_N/`, `enemies/bioma_N/`, `icons/`, `vfx/` y `ui/`). Va en inglés porque los modelos de imagen lo siguen mejor.
 >
 > **Fuentes:** `docs/art/00_direccion_de_arte.md` (tono, luz, paleta, ficha del Guerrero), `docs/art/README.md` (animaciones por tipo) y `docs/art/m2_combate_de_oleadas.md` (Bioma I y enemigos). Si cambian esos documentos, este prompt se actualiza.
 
@@ -106,6 +106,6 @@ Extra palette families for this region:
 Cada `<asset>.md` explica al final sus nombres de archivo. La regla general es esta:
 
 1. **Exporta** la imagen refinada en **PNG**, con la resolución original y sin pixelizar.
-2. **Guárdala** en la carpeta propia del asset, `docs/art/referencias/img/<asset>/` (créala si no existe), con el nombre `<asset>_base.png` (pose base) y, si las hay, `<asset>_poses_<animación>.png` (una hoja por animación, por ejemplo `guerrero_poses_attack.png`). El `<asset>` es el mismo nombre del `.md` y del `.aseprite`, por ejemplo `lobo_ceniciento`. Las variantes llevan un sufijo: `_a`, `_b`... También vale JPEG, sin recomprimirlo.
+2. **Guárdala** en la carpeta propia del asset, `img/<asset>/`, junto a su `.md` (por ejemplo `docs/art/referencias/enemies/bioma_1/img/lobo_ceniciento/`; créala si no existe), con el nombre `<asset>_base.png` (pose base) y, si las hay, `<asset>_poses_<animación>.png` (una hoja por animación, por ejemplo `guerrero_poses_attack.png`). El `<asset>` es el mismo nombre del `.md` y del `.aseprite`, por ejemplo `lobo_ceniciento`. Las variantes llevan un sufijo: `_a`, `_b`... También vale JPEG, sin recomprimirlo.
 3. **No hace falta tocar Git ni Godot.** Los PNG van por Git LFS y Godot ignora la carpeta (`.gdignore`).
 4. **Avísame** en Claude Code ("referencia de `<asset>` lista") con la ruta o arrastrando la imagen al chat. Desde ahí sigo con la silueta y el idle.

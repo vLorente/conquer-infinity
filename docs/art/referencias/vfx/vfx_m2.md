@@ -91,7 +91,7 @@ between the two rows. No two frames may touch or overlap anywhere.
 ## Cómo añadir las imágenes al proyecto
 
 1. **Exporta** desde Gemini las versiones refinadas en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no las pixelices.
-2. **Guárdalas** en la carpeta `docs/art/referencias/img/vfx_m2/` (créala si no existe) con estos nombres:
+2. **Guárdalas** en la carpeta `docs/art/referencias/vfx/img/vfx_m2/` (créala si no existe) con estos nombres:
    * Impacto normal: `vfx_m2_impacto.png`.
    * Impacto crítico: `vfx_m2_critico.png`.
    * Chispas de muerte: `vfx_m2_muerte.png`.
