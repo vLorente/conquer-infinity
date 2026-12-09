@@ -101,7 +101,41 @@ COLOSSUS = ["#2e222f", "#3e3546", "#45293f", "#4c3e24", "#694f62", "#966c6c", "#
 # The Rotten Druid: moss mantle, furs and leaves, grey bark, stag skull, glowing fungi.
 DRUID = ["#2e222f", "#313638", "#374e4a", "#547e64", "#4c3e24", "#676633", "#45293f",
          "#694f62", "#966c6c", "#ab947a", "#c7dcd0"]
+# The Spore Bearer: rotten pilgrim's robe, grey skin and mycelium, violet-brown cap, shelf
+# fungi on the back; the glowing gills come from the glow snap.
+SPORE = ["#2e222f", "#313638", "#4c3e24", "#694f62", "#966c6c", "#ab947a", "#7f708a",
+         "#c7dcd0", "#45293f", "#6b3e75", "#905ea9"]
 ASSETS = {
+    "portador_de_esporas": {
+        "size": 64,
+        "ground_row": 59,
+        "colors": SPORE,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.2,
+        # The gills' glow and the drifting spores are not part of the figure.
+        "cut_halo": True,
+        "base": {"file": "portador_de_esporas_base.jpeg", "scale": 0.029, "x": 16,
+                 "shadow_band": (1900, 1975), "shadow_diff": 320},
+        "sheets": {
+            # Cap thrown back, lurch, spore burst, follow-through, upright, hit flinch.
+            "a": {"file": "portador_de_esporas_poses_attack.jpeg", "scale": 0.066,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (1030, 1080),
+                  "shadow_diff": 320, "anchor": "mid"},
+            # Struck, sagging, kneeling, slumping, the wilted heap.
+            "d": {"file": "portador_de_esporas_poses_death.jpeg", "scale": 0.052,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (1150, 1205),
+                  "shadow_diff": 320, "count": 5, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 36, ""), ("base", 0, 1, 36, ""),
+                      ("base", 0, 0, 0, "")],
+             [260, 220, 260, 220]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(5)], [220, 120, 200, 140, 140]),
+            ("hit", [("a5", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [130, 170]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(5)], [130, 150, 160, 200, 700]),
+        ],
+    },
     "druida_podrido": {
         "size": 96,
         "ground_row": 90,
