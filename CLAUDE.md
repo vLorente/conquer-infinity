@@ -68,6 +68,9 @@ gdformat src tests tools && gdlint src tests tools
 
 ## Workflow
 
+- **Ask before launching the game** (running `main.tscn` or any scene with a window, screenshots
+  included): it loads and may overwrite the real save game. Headless imports and the test
+  runner do not need asking.
 - Trunk-based: short feature branches, PR into `main`; `main` is always playable.
 - Commits: imperative, English, scoped (`sim/combat: add boss timer`).
 - Milestones (Architecture doc §12): **M0 Foundations** (current) → M1 Core → M2 Waves →
