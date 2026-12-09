@@ -115,7 +115,54 @@ CARRION_LORD = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2"
 # eggs and eyes come from the glow snap.
 MIRE_MOTHER = ["#2e222f", "#313638", "#374e4a", "#547e64", "#92a984", "#b2ba90", "#4c3e24",
                "#676633", "#45293f", "#753c54", "#a24b6f"]
+# The Hollow Marshal: bone rider and horse, dark steel, crimson cloak and caparison, leather,
+# ember eyes and ribs.
+MARSHAL = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
+           "#484a77", "#966c6c", "#ab947a", "#6e2727", "#ae2334", "#e83b3b", "#4c3e24",
+           "#694f62"]
 ASSETS = {
+    "mariscal_hueco": {
+        "size": 128,
+        "ground_row": 122,
+        "colors": MARSHAL,
+        "embers": True,
+        # The crimson cloak must not snap to ember.
+        "strict_embers": True,
+        "eye": True,
+        "eye_base": True,
+        "despeckle": True,
+        "brightness": 1.2,
+        "base": {"file": "mariscal_hueco_base.jpeg", "scale": 0.06, "x": 15,
+                 "shadow_band": (1820, 1960), "shadow_diff": 320},
+        "sheets": {
+            # Sword raised, rearing, hold, charge and cut, follow-through, landing, back to
+            # base, then the hit flinch.
+            "a": {"file": "mariscal_hueco_poses_attack.jpeg", "scale": 0.26,
+                  "neutral": False, "shadow_band": (880, 935), "shadow_diff": 320,
+                  "count": 8, "anchor": "mid"},
+            # Sword held up, the horse stamping, the sword and eyes blazing, back: a loop.
+            # The raised sword may touch the top edge.
+            "c": {"file": "mariscal_hueco_poses_channel.jpeg", "scale": 0.135,
+                  "neutral": False, "shadow_band": (1215, 1270), "shadow_diff": 320,
+                  "count": 4, "anchor": "mid"},
+            # Struck, the horse buckling, falling, rider thrown, collapsing, bones, the heap.
+            "d": {"file": "mariscal_hueco_poses_death.jpeg", "scale": 0.22,
+                  "neutral": False, "shadow_band": (870, 960), "shadow_diff": 320,
+                  "count": 7, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 80, ""), ("base", 0, 1, 80, ""),
+                      ("base", 0, 1, 80, "flicker"), ("base", 0, 0, 0, ""),
+                      ("base", 0, 0, 0, "")],
+             [260, 200, 200, 240, 200, 220]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(7)] + [("base", 0, 0, 0, "")],
+             [200, 220, 300, 90, 200, 180, 160, 160]),
+            ("hit", [("a7", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [150, 190]),
+            ("channel", [(f"c{i}", 0, 0, 0, "") for i in range(4)], [220, 200, 260, 200]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(7)] + [("d6", 0, 0, 0, "dim")],
+             [140, 180, 180, 200, 220, 260, 300, 900]),
+        ],
+    },
     "madre_del_cieno": {
         "size": 128,
         "ground_row": 122,
@@ -277,7 +324,7 @@ ASSETS = {
         "despeckle": True,
         "brightness": 1.3,
         "base": {"file": "druida_podrido_base.jpeg", "scale": 0.035, "x": 14,
-                 "shadow_band": (1880, 1960), "shadow_diff": 320},
+                 "shadow_band": (1820, 1960), "shadow_diff": 320},
         "sheets": {
             # Staff raised, plunged, roots bursting, roots at their peak, pulling it out,
             # upright, then the hit flinch.
