@@ -120,7 +120,54 @@ MIRE_MOTHER = ["#2e222f", "#313638", "#374e4a", "#547e64", "#92a984", "#b2ba90",
 MARSHAL = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
            "#484a77", "#966c6c", "#ab947a", "#6e2727", "#ae2334", "#e83b3b", "#4c3e24",
            "#694f62"]
+# The Drowned King: green-grey skin, weed mantle, blackened bronze armour, coral crown, roots,
+# rusty trident; the glowing eyes come from the glow snap.
+KING = ["#2e222f", "#313638", "#374e4a", "#547e64", "#92a984", "#676633", "#4c3e24",
+        "#a2a947", "#753c54", "#cf657f", "#ed8099", "#45293f", "#694f62", "#9e4539",
+        "#cd683d", "#7f708a"]
 ASSETS = {
+    "rey_ahogado": {
+        "size": 128,
+        "ground_row": 122,
+        "colors": KING,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.2,
+        # The eyes' cold glow spills around the face: not part of the figure.
+        "cut_halo": True,
+        "base": {"file": "rey_ahogado_base.jpeg", "scale": 0.055, "x": 24,
+                 "shadow_band": (1900, 2000), "shadow_diff": 320},
+        "sheets": {
+            # Lift, wind-up, hold, thrust, impact, recovery, back to base, then the hit
+            # flinch. The thrust's trident lies across the hold pose's legs: its warm pixels
+            # go to the thrust, and the hold pose is not used.
+            "a": {"file": "rey_ahogado_poses_attack.jpeg", "scale": 0.16, "neutral": False,
+                  "cut_halo": 120, "shadow_band": (1040, 1090), "shadow_diff": 320,
+                  "split_warm": [(1150, (925, 830, 1160, 1040))],
+                  "count": 8, "anchor": "mid"},
+            # Trident raised, swept back, held high, lowered: a loop.
+            "c": {"file": "rey_ahogado_poses_channel.jpeg", "scale": 0.11, "neutral": False,
+                  "cut_halo": 120, "shadow_band": (1180, 1230), "shadow_diff": 320,
+                  "count": 4, "anchor": "mid"},
+            # Struck, staggering, kneeling, crown slipping, slumped, collapsed, the heap with
+            # the trident planted.
+            "d": {"file": "rey_ahogado_poses_death.jpeg", "scale": 0.155, "neutral": False,
+                  "cut_halo": 120, "shadow_band": (960, 1010), "shadow_diff": 320,
+                  "count": 7, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 70, ""), ("base", 0, 1, 70, ""),
+                      ("base", 0, 1, 70, ""), ("base", 0, 0, 0, ""), ("base", 0, 0, 0, "")],
+             [260, 200, 200, 240, 200, 220]),
+            ("attack", [("a0", 0, 0, 0, ""), ("a1", 0, 0, 0, ""), ("a1", 0, -1, 0, "")]
+             + [(f"a{i}", 0, 0, 0, "") for i in range(3, 7)] + [("base", 0, 0, 0, "")],
+             [220, 200, 300, 90, 200, 180, 160, 160]),
+            ("hit", [("a7", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [150, 190]),
+            ("channel", [(f"c{i}", 0, 0, 0, "") for i in range(4)], [220, 200, 260, 200]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(7)] + [("d6", 0, 0, 0, "")],
+             [140, 180, 180, 200, 220, 260, 300, 900]),
+        ],
+    },
     "mariscal_hueco": {
         "size": 128,
         "ground_row": 122,
