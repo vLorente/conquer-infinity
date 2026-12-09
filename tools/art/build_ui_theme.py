@@ -64,6 +64,14 @@ def main():
             lines.append(f"content_margin_{side} = {float(pad)}")
         sub.append("\n".join(lines))
     sub.append('[sub_resource type="StyleBoxEmpty" id="sb_empty"]')
+    # Scroll bars: flat iron, one sprite pixel (3 px) per step so they sit on the pixel grid.
+    for name, hex_, pad in (("scroll", "#2e222f", 6), ("grabber", "#625565", 0),
+                            ("grabber_hl", "#7f708a", 0), ("grabber_pr", "#9babb2", 0)):
+        lines = [f'[sub_resource type="StyleBoxFlat" id="sb_{name}"]',
+                 f"bg_color = {_color(hex_)}"]
+        lines += [f"content_margin_{side} = {float(pad)}"
+                  for side in ("left", "top", "right", "bottom")]
+        sub.append("\n".join(lines))
 
     def style(owner, slot, name):
         props.append(f'{owner}/styles/{slot} = SubResource("sb_{name}")')
@@ -73,6 +81,11 @@ def main():
     for owner in ("Panel", "PanelContainer"):
         style(owner, "panel", "panel")
     style("TooltipPanel", "panel", "tooltip")
+    for owner in ("VScrollBar", "HScrollBar"):
+        for slot, name in (("scroll", "scroll"), ("scroll_focus", "scroll"),
+                           ("grabber", "grabber"), ("grabber_highlight", "grabber_hl"),
+                           ("grabber_pressed", "grabber_pr")):
+            style(owner, slot, name)
     props.append(f'TooltipLabel/colors/font_color = {_color("#c7dcd0")}')
     props.append(f'Label/colors/font_color = {_color("#c7dcd0")}')
     # Buttons: iron plate, ember border on hover.

@@ -29,10 +29,9 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="Left" type="VBoxContainer" parent="Layout"]
+[node name="Left" type="PanelContainer" parent="Layout"]
 custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
-theme_override_constants/separation = 0
 
 [node name="CombatScroll" type="ScrollContainer" parent="Layout/Left"]
 layout_mode = 2
@@ -42,10 +41,10 @@ horizontal_scroll_mode = 0
 [node name="CombatMargin" type="MarginContainer" parent="Layout/Left/CombatScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 32
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 32
-theme_override_constants/margin_bottom = 16
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 0
 
 [node name="Combat" type="VBoxContainer" parent="Layout/Left/CombatScroll/CombatMargin"]
 layout_mode = 2
@@ -89,7 +88,7 @@ horizontal_alignment = 1
 
 [node name="AttackButton" type="Button" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 160)
+custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
 theme_override_font_sizes/font_size = 48
 text = "UI_ATTACK"
@@ -142,47 +141,51 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 10
 
-[node name="SideScroll" type="ScrollContainer" parent="Layout"]
+[node name="SidePanel" type="PanelContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SideScroll" type="ScrollContainer" parent="Layout/SidePanel"]
 layout_mode = 2
 size_flags_horizontal = 3
 horizontal_scroll_mode = 0
 
-[node name="SideMargin" type="MarginContainer" parent="Layout/SideScroll"]
+[node name="SideMargin" type="MarginContainer" parent="Layout/SidePanel/SideScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 24
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
 
-[node name="Side" type="VBoxContainer" parent="Layout/SideScroll/SideMargin"]
+[node name="Side" type="VBoxContainer" parent="Layout/SidePanel/SideScroll/SideMargin"]
 layout_mode = 2
 theme_override_constants/separation = 32
 
-[node name="Tree" type="VBoxContainer" parent="Layout/SideScroll/SideMargin/Side"]
+[node name="Tree" type="VBoxContainer" parent="Layout/SidePanel/SideScroll/SideMargin/Side"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="TreeTitle" type="Label" parent="Layout/SideScroll/SideMargin/Side/Tree"]
+[node name="TreeTitle" type="Label" parent="Layout/SidePanel/SideScroll/SideMargin/Side/Tree"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "UI_PASSIVE_TREE"
 
-[node name="LevelLabel" type="Label" parent="Layout/SideScroll/SideMargin/Side/Tree"]
+[node name="LevelLabel" type="Label" parent="Layout/SidePanel/SideScroll/SideMargin/Side/Tree"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="RankCostLabel" type="Label" parent="Layout/SideScroll/SideMargin/Side/Tree"]
+[node name="RankCostLabel" type="Label" parent="Layout/SidePanel/SideScroll/SideMargin/Side/Tree"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="NodeList" type="VBoxContainer" parent="Layout/SideScroll/SideMargin/Side/Tree"]
+[node name="NodeList" type="VBoxContainer" parent="Layout/SidePanel/SideScroll/SideMargin/Side/Tree"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Inventory" type="VBoxContainer" parent="Layout/SideScroll/SideMargin/Side"]
+[node name="Inventory" type="VBoxContainer" parent="Layout/SidePanel/SideScroll/SideMargin/Side"]
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("2_inventory")

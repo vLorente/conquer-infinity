@@ -66,8 +66,10 @@ SHEETS = {
                   "interruptor_off", "interruptor_on"],
         "sizes": [(48, 22)] * 4 + [(48, None)] * 2, "colors": ICONS + EMBERS, "reach": 2,
         "brightness": 1.35,
-        "flat": {"boton_normal": ("box", 5), "boton_hover": ("box", 6),
-                 "boton_pulsado": ("box", 6), "boton_deshabilitado": ("box", 5)},
+        # Dark iron faces so light text reads on them; disabled is the darkest, dull plate.
+        "flat": {"boton_normal": ("box", 5, "#3e3546"), "boton_hover": ("box", 6, "#3e3546"),
+                 "boton_pulsado": ("box", 6, "#2e222f"),
+                 "boton_deshabilitado": ("box", 5, "#2e222f")},
         # The hover glow over the grey background must stay ember, not beige.
         "only": {"boton_hover": ["#2e222f", "#3e3546", "#45293f", "#625565", "#9e4539",
                                  "#cd683d", "#fb6b1d", "#f79617", "#f9c22b"]},
@@ -146,10 +148,11 @@ def _centre(grid, size):
     return out
 
 
-def _flatten(grid, mode, margin):
+def _flatten(grid, mode, margin, fill=None):
     """Make a 9-slice piece stretch cleanly.
 
-    "box": the inner rectangle (margin px in from every side) becomes its most common colour.
+    "box": the inner rectangle (margin px in from every side) becomes fill, or its most
+    common colour when fill is None.
     "rows": between the end caps (margin px from left and right), each row becomes its most
     common colour, keeping the vertical shading of a bar.
     """
@@ -161,8 +164,8 @@ def _flatten(grid, mode, margin):
         return max(set(cells), key=cells.count) if cells else "."
 
     if mode == "box":
-        c = common([grid[y][x] for y in range(margin, h - margin)
-                    for x in range(margin, w - margin)])
+        c = fill or common([grid[y][x] for y in range(margin, h - margin)
+                            for x in range(margin, w - margin)])
         for y in range(margin, h - margin):
             for x in range(margin, w - margin):
                 out[y][x] = c

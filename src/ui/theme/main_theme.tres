@@ -119,12 +119,50 @@ content_margin_bottom = 0.0
 
 [sub_resource type="StyleBoxEmpty" id="sb_empty"]
 
+[sub_resource type="StyleBoxFlat" id="sb_scroll"]
+bg_color = Color(0.1804, 0.1333, 0.1843, 1)
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="sb_grabber"]
+bg_color = Color(0.3843, 0.3333, 0.3961, 1)
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="sb_grabber_hl"]
+bg_color = Color(0.498, 0.4392, 0.5412, 1)
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxFlat" id="sb_grabber_pr"]
+bg_color = Color(0.6078, 0.6706, 0.698, 1)
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
 [resource]
 default_font = ExtResource("font_text")
 default_font_size = 32
 Panel/styles/panel = SubResource("sb_panel")
 PanelContainer/styles/panel = SubResource("sb_panel")
 TooltipPanel/styles/panel = SubResource("sb_tooltip")
+VScrollBar/styles/scroll = SubResource("sb_scroll")
+VScrollBar/styles/scroll_focus = SubResource("sb_scroll")
+VScrollBar/styles/grabber = SubResource("sb_grabber")
+VScrollBar/styles/grabber_highlight = SubResource("sb_grabber_hl")
+VScrollBar/styles/grabber_pressed = SubResource("sb_grabber_pr")
+HScrollBar/styles/scroll = SubResource("sb_scroll")
+HScrollBar/styles/scroll_focus = SubResource("sb_scroll")
+HScrollBar/styles/grabber = SubResource("sb_grabber")
+HScrollBar/styles/grabber_highlight = SubResource("sb_grabber_hl")
+HScrollBar/styles/grabber_pressed = SubResource("sb_grabber_pr")
 TooltipLabel/colors/font_color = Color(0.7804, 0.8627, 0.8157, 1)
 Label/colors/font_color = Color(0.7804, 0.8627, 0.8157, 1)
 Button/styles/normal = SubResource("sb_boton_normal")
