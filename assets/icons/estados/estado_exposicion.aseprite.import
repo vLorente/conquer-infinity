@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://c6r7chcbvdb8p"
+path="res://.godot/imported/estado_exposicion.aseprite-06a7c119341cd7583423eb246f7470d7.res"
+
+[deps]
+
+source_file="res://assets/icons/estados/estado_exposicion.aseprite"
+dest_files=["res://.godot/imported/estado_exposicion.aseprite-06a7c119341cd7583423eb246f7470d7.res"]
+
+[params]
+

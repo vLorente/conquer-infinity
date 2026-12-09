@@ -28,6 +28,7 @@ ICONS = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7d
          "#91db69"]
 SOUL = ["#0b5e65", "#0b8a8f", "#0eaf9b", "#30e1b9", "#8ff8e2"]
 EMBERS = ["#fb6b1d", "#f9c22b"]
+BLOOD = ["#2e222f", "#6e2727", "#ae2334", "#e83b3b", "#f68181"]
 
 SHEETS = {
     "recursos": {
@@ -51,6 +52,24 @@ SHEETS = {
         "names": ["marco_menor", "marco_notable", "marco_keystone", "marco_maestria"],
         "size": 40, "fit": 40, "colors": ICONS + EMBERS, "reach": 2,
         "brightness": 1.45,
+    },
+    # M3 status effects, read on health bars: the stars count as part of the spiral.
+    "estados": {
+        "file": "iconos_m3/iconos_m3_estados.jpeg",
+        "names": ["estado_sangrado", "estado_frenesi", "estado_exposicion", "estado_aturdido"],
+        "size": 16, "fit": 16, "colors": ICONS + ["#f68181", "#fbff86"], "reach": 9,
+        "brightness": 1.1,
+        # Two or three ramps per icon, so the outline stays dark instead of olive or brown.
+        "only": {"estado_sangrado": BLOOD, "estado_frenesi": BLOOD,
+                 "estado_exposicion": ["#2e222f", "#3e3546", "#966c6c", "#c7dcd0", "#f79617",
+                                       "#f9c22b", "#fbb954"],
+                 "estado_aturdido": ["#2e222f", "#f79617", "#f9c22b", "#fbb954", "#fbff86"]},
+    },
+    # M3 Notables and Keystone of the Warrior tree (they sit inside the M2 frames).
+    "nodos_m3": {
+        "file": "iconos_m3/iconos_m3_nodos.jpeg",
+        "names": ["nodo_impacto_sismico", "nodo_piel_de_hierro", "nodo_tecnica_resuelta"],
+        "size": 32, "fit": 30, "colors": ICONS + EMBERS, "reach": 14, "brightness": 1.3,
     },
     # Interface pieces: each one resized to an exact sprite size (h None keeps the aspect),
     # on a tight canvas, so the 9-slice margins are the drawn border.
