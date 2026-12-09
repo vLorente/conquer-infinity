@@ -58,6 +58,10 @@ MATRIARCH = ["#2e222f", "#3e3546", "#45293f", "#625565", "#694f62", "#966c6c", "
 CARRION = ["#2e222f", "#3e3546", "#45293f", "#625565", "#694f62", "#7f708a", "#966c6c",
            "#ab947a", "#9babb2", "#c7dcd0", "#6e2727", "#4c3e24", "#676633", "#a2a947",
            "#d5e04b"]
+# The Cursed Standard-Bearer: dark robe, bone, iron chains, crimson banner, violet fire.
+BEARER = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
+          "#ab947a", "#966c6c", "#694f62", "#4c3e24", "#6e2727", "#7a3045", "#6b3e75",
+          "#905ea9", "#a884f3", "#eaaded"]
 ASSETS = {
     "lobo_ceniciento": {
         "size": 64,
@@ -330,6 +334,36 @@ ASSETS = {
              [140, 160, 160, 180, 220, 800]),
         ],
     },
+    "portaestandarte_maldito": {
+        "size": 96,
+        "ground_row": 90,
+        "colors": BEARER,
+        "despeckle": True,
+        # The robe is near-black in the reference: lift it so its folds and chains read.
+        "brightness": 1.4,
+        "base": {"file": "portaestandarte_maldito_base.jpeg", "scale": 0.044, "x": 30,
+                 "shadow_band": (1880, 2000), "shadow_diff": 200},
+        "sheets": {
+            # Lift, banner high, swing, slam, pull back, upright, then the hit flinch. The
+            # swing's banner flies over the slam's fallen banner: cut between them in steps.
+            "a": {"file": "portaestandarte_maldito_poses_attack.jpeg", "scale": 0.098,
+                  "shadow_band": (1080, 1180), "split": [([(0, 1300), (700, 1222)],)],
+                  "count": 7, "anchor": "foot_right"},
+            # Struck, buckling, kneeling, three heaps with the fallen banner.
+            "d": {"file": "portaestandarte_maldito_poses_death.jpeg", "scale": 0.088,
+                  "shadow_band": (1080, 1260), "count": 6, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 50, ""), ("base", 0, 1, 50, ""),
+                      ("base", 0, 0, 0, "")],
+             [260, 220, 260, 220]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(6)],
+             [200, 260, 90, 200, 140, 160]),
+            ("hit", [("a6", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [140, 180]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(6)],
+             [140, 160, 180, 200, 240, 800]),
+        ],
+    },
     "guerrero": {
         "size": 80,
         "height": 80,
@@ -509,18 +543,23 @@ def _merge_smallest(figures):
 def _split(figures, x, thin=None):
     """Split the figure spanning source column x into a left and a right figure.
 
-    thin=(x0, y0, x1, y1, k): pixels of the right part inside that box that vanish under a
-    k-pixel opening (a thin blade reaching across) go to the left figure.
+    x may also be a list of (first row, column) steps, top to bottom, for a stepped cut (a
+    banner flying over the next pose). thin=(x0, y0, x1, y1, k): pixels of the right part
+    inside that box that vanish under a k-pixel opening (a thin blade reaching across) go to
+    the left figure.
     """
+    steps = x if isinstance(x, list) else [(0, x)]
     out = []
     for f in figures:
         xs = np.where(f.any(0))[0]
-        if not xs.min() < x < xs.max():
+        if not any(xs.min() < c < xs.max() for _, c in steps):
             out.append(f)
             continue
         left, right = f.copy(), f.copy()
-        left[:, x:] = False
-        right[:, :x] = False
+        for k, (y0, c) in enumerate(steps):
+            y1 = steps[k + 1][0] if k + 1 < len(steps) else f.shape[0]
+            left[y0:y1, c:] = False
+            right[y0:y1, :c] = False
         if thin:
             x0, y0, x1, y1, k = thin
             box = np.zeros(f.shape, bool)
@@ -782,6 +821,12 @@ def build(name):
         figures = _components(sm)
         for cut in sheet.get("split", []):
             figures = _split(figures, *cut)
+        for (px, py), (tx, ty) in sheet.get("join", []):
+            # A loose piece (a raised banner cut off from its bearer) joins a named figure.
+            i = next(k for k, f in enumerate(figures) if f[py, px])
+            piece = figures.pop(i)
+            j = next(k for k, f in enumerate(figures) if f[ty, tx])
+            figures[j] = figures[j] | piece
         while len(figures) > sheet.get("count", len(figures)):
             figures = _merge_smallest(figures)
         contrast = tone(img)
