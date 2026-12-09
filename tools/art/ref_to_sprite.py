@@ -47,6 +47,10 @@ GHOUL = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7d
 # Blue-black plumage: the two dark blues pull the purple-black reference towards blue.
 CROW = ["#2e222f", "#323353", "#3e3546", "#484a77", "#625565", "#7f708a", "#694f62",
         "#966c6c", "#313638", "#9babb2", "#fb6b1d", "#f9c22b"]
+# The Hollow Centurion: steel, crimson shield paint and crest, leather, ember glow.
+CENTURION = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
+             "#694f62", "#966c6c", "#6e2727", "#7a3045", "#ae2334", "#9e4539",
+             "#fb6b1d", "#f9c22b"]
 ASSETS = {
     "lobo_ceniciento": {
         "size": 64,
@@ -182,6 +186,50 @@ ASSETS = {
             ("hit", [("a5", 0, 0, 0, ""), ("i1", 0, 0, 0, "")], [130, 170]),
             ("death", [("d0", 0, 0, 0, ""), ("d1", 0, 0, 0, ""), ("d2", 0, 0, 0, ""),
                        ("d3", 0, 0, 0, ""), ("d4", 0, 0, 0, "dim")], [120, 130, 130, 180, 700]),
+        ],
+    },
+    "centurion_hueco": {
+        "size": 96,
+        "ground_row": 90,
+        "colors": CENTURION,
+        "embers": True,
+        # Crimson crest and shield paint must not turn into ember orange.
+        "strict_embers": True,
+        # The joint glow is dim and small: catch it from a lower red and grow it on every
+        # pose, the base included, so the hollow armour reads.
+        "eye_base": True,
+        "eye_size": 1.1,
+        "eye_low": 140,
+        "eye_core": 0.5,
+        "glow_halo": True,
+        "brightness": 1.6,
+        "eye": True,
+        "despeckle": True,
+        "base": {"file": "centurion_hueco_base.jpeg", "scale": 0.039, "x": 30,
+                 "shadow_band": (1880, 1960), "shadow_diff": 220,
+                 # Flanges on the mace head so it does not read as a spear tip.
+                 "patch": [(75, 22, "#7f708a"), (76, 26, "#625565"), (75, 26, "#625565"),
+                           (69, 25, "#7f708a"), (68, 26, "#625565")]},
+        "sheets": {
+            "a": {"file": "centurion_hueco_poses_attack.jpeg", "scale": 0.117,
+                  "neutral": False, "shadow_band": (960, 1010), "anchor": "foot_right"},
+            # Loose pieces (crest, mace) join their pose; the heaps are placed by their middle.
+            # Only the brightest sparks of the death sheet glow, so the flare does not turn
+            # into a scatter of orange blocks.
+            "d": {"file": "centurion_hueco_poses_death.jpeg", "scale": 0.095, "neutral": False,
+                  "shadow_band": (1010, 1060), "count": 6, "anchor": "mid",
+                  "eye_size": 0.8, "eye_low": 190},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 52, ""), ("base", 0, 1, 52, ""),
+                      ("base", 0, 0, 0, "")],
+             [260, 220, 260, 220]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(6)],
+             [220, 120, 160, 90, 140, 160]),
+            ("hit", [("a6", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [140, 180]),
+            ("death", [("d0", 0, 0, 0, ""), ("d1", 0, 0, 0, ""), ("d2", 0, 0, 0, ""),
+                       ("d3", 0, 0, 0, ""), ("d4", 0, 0, 0, "dim"), ("d5", 0, 0, 0, "dim")],
+             [140, 160, 150, 150, 220, 800]),
         ],
     },
     "guerrero": {
@@ -360,17 +408,25 @@ def _split(figures, x, thin=None):
     return out
 
 
-def _boost_eye(img, raw, scale):
+def _boost_eye(img, raw, scale, strict=False, size=0.7, low=180, core=0.0):
     """Grow glowing orange eye pixels to about one sprite pixel so they survive the downscale.
 
     raw is the untoned source as an int array; the glow is painted in the ember colour, which
     the ember snap then keeps.
     """
-    eye = (raw[..., 0] > 180) & (raw[..., 0] - raw[..., 2] > 100) & (raw[..., 1] < 170)
-    k = max(3, round(0.7 / scale)) | 1
+    eye = (raw[..., 0] > low) & (raw[..., 0] - raw[..., 2] > 100) & (raw[..., 1] < 170)
+    if strict:
+        # Only fiery orange: crimson paint and horsehair have far more blue for their green.
+        eye &= raw[..., 2] < 0.6 * raw[..., 1]
+    k = max(3, round(size / scale)) | 1
     grown = np.asarray(Image.fromarray(np.uint8(eye * 255)).filter(ImageFilter.MaxFilter(k))) > 0
     out = np.asarray(img).copy()
     out[grown] = _rgb(EMBER).astype("uint8")
+    if core:
+        # A hot yellow centre inside the orange, so the glow has a falloff.
+        kc = max(3, round(core / scale)) | 1
+        hot = np.asarray(Image.fromarray(np.uint8(eye * 255)).filter(ImageFilter.MaxFilter(kc)))
+        out[hot > 0] = _rgb(EMBER_HOT).astype("uint8")
     return Image.fromarray(out)
 
 
@@ -435,7 +491,7 @@ def _palette(colors):
     return colors
 
 
-def _snap(col, alpha, colors, embers):
+def _snap(col, alpha, colors, embers, strict=False):
     """Nearest palette colour per pixel (CIELAB); embers restored from warm pixels if asked."""
     alpha = _fill_holes(alpha)
     hexes = _palette(colors)
@@ -448,7 +504,9 @@ def _snap(col, alpha, colors, embers):
             if not alpha[y, x]:
                 continue
             r, g, b = col[y, x]
-            if embers and r > g + 60 and r > 170:
+            if embers and strict and b >= 0.6 * g:
+                grid[y][x] = hexes[int(((pal - lab[y, x]) ** 2).sum(1).argmin())]
+            elif embers and r > g + 60 and r > 170:
                 grid[y][x] = EMBER
             elif embers and r > 150 and g > 120 and b < 70:
                 grid[y][x] = EMBER_HOT
@@ -485,6 +543,21 @@ def _mid(grid):
     """Mean opaque column of a placed figure."""
     cols = [x for row in grid for x, c in enumerate(row) if c != "."]
     return sum(cols) / len(cols)
+
+
+def _halo(grid, colour=EMBER_DIM):
+    """Ring every ember pixel with a dim ember on its dark 4-neighbours: light spilling out."""
+    dark = {"#2e222f", "#3e3546", "#45293f"}
+    h, w = len(grid), len(grid[0])
+    out = [row[:] for row in grid]
+    for y in range(h):
+        for x in range(w):
+            if grid[y][x] not in (EMBER, EMBER_HOT):
+                continue
+            for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= ny < h and 0 <= nx < w and grid[ny][nx] in dark:
+                    out[ny][nx] = colour
+    return out
 
 
 def _despeckle(grid):
@@ -525,7 +598,8 @@ def build(name):
     size, ground = (cfg["size"], cfg.get("height", cfg["size"])), cfg["ground_row"]
 
     def snap(col, alpha):
-        return _snap(col, alpha, cfg["colors"], cfg.get("embers", False))
+        return _snap(col, alpha, cfg["colors"], cfg.get("embers", False),
+                     cfg.get("strict_embers", False))
 
     def tone(img):
         img = ImageEnhance.Brightness(img).enhance(cfg.get("brightness", 1.0))
@@ -540,6 +614,11 @@ def build(name):
         m = _fill_mask_holes(m)
     m[base_cfg.get("y_cut", len(m)):] = False
     base_img = tone(img)
+    if cfg.get("eye_base"):
+        # Small glows on the base pose too, grown so they survive the downscale.
+        base_img = _boost_eye(base_img, a, base_cfg["scale"], cfg.get("strict_embers", False),
+                              cfg.get("eye_size", 0.7), cfg.get("eye_low", 180),
+                              cfg.get("eye_core", 0.0))
     base_stats = _stats(base_img, m)
     col, alpha, _, _ = _downscale(base_img, m, width=base_cfg.get("width"),
                                   scale=base_cfg.get("scale"))
@@ -560,7 +639,10 @@ def build(name):
             figures = _merge_smallest(figures)
         contrast = tone(img)
         if cfg.get("eye"):
-            contrast = _boost_eye(contrast, a, sheet["scale"])
+            contrast = _boost_eye(contrast, a, sheet["scale"], cfg.get("strict_embers", False),
+                                  sheet.get("eye_size", cfg.get("eye_size", 0.7)),
+                                  sheet.get("eye_low", cfg.get("eye_low", 180)),
+                                  cfg.get("eye_core", 0.0))
         match = base_stats if sheet.get("match_base") else None
         specs = sheet.get("poses") or [(None, None, 0)] * len(figures)
         for i, (x, ground_y, down) in enumerate(specs):
@@ -583,6 +665,8 @@ def build(name):
                 else:
                     x = round(base_mid - _mid(placed))
             poses[f"{key}{i}"] = _place(grid, size, x, top + len(alpha) - 1)
+    if cfg.get("glow_halo"):
+        poses = {k: _halo(v) for k, v in poses.items()}
     frames, tags, n = [], [], 1
     for tag, specs, durations in cfg["frames"]:
         tags.append((tag, n, n + len(specs) - 1, durations))
