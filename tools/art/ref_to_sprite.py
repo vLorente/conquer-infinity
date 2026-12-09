@@ -108,7 +108,55 @@ SPORE = ["#2e222f", "#313638", "#4c3e24", "#694f62", "#966c6c", "#ab947a", "#7f7
 # The Hive Queen: dark green chitin, pale egg-laden abdomen, bronze eyes, grey stinger.
 QUEEN = ["#2e222f", "#313638", "#374e4a", "#547e64", "#92a984", "#b2ba90", "#676633",
          "#a2a947", "#45293f", "#7f708a", "#9babb2", "#c7dcd0"]
+# The Carrion Lord: ash-grey skin, bone crown and femur club, rags, dried blood, ember eyes.
+CARRION_LORD = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#966c6c",
+                "#ab947a", "#c7dcd0", "#4c3e24", "#694f62", "#6e2727", "#ae2334"]
 ASSETS = {
+    "senor_de_la_carrona": {
+        "size": 128,
+        "ground_row": 122,
+        "colors": CARRION_LORD,
+        "embers": True,
+        "eye": True,
+        "eye_base": True,
+        "eye_core": 0.35,
+        "despeckle": True,
+        "brightness": 1.1,
+        "base": {"file": "senor_de_la_carrona_base.jpeg", "scale": 0.057, "x": 20,
+                 "shadow_band": (1830, 1925), "shadow_diff": 320, "fill": True,
+                 "fill_max": 60},
+        "sheets": {
+            # Lift, wind-up, hold, slam, impact, recovery, back to base, then the hit flinch.
+            # The femur of poses 4, 5 and 7 lies over the back foot of the pose before.
+            "a": {"file": "senor_de_la_carrona_poses_attack.jpeg", "scale": 0.177,
+                  "neutral": False, "shadow_band": (1000, 1060), "shadow_diff": 200,
+                  "fill": True, "fill_max": 60,
+                  "split_warm": [([(0, 1200), (500, 1122)], (990, 930, 1150, 1075)),
+                                 (1475, (1390, 920, 1550, 1075)),
+                                 (2190, (2080, 860, 2240, 1040))],
+                  "count": 8, "anchor": "mid"},
+            # Arms spread, inhale, peak, exhale: a loop.
+            "c": {"file": "senor_de_la_carrona_poses_channel.jpeg", "scale": 0.107,
+                  "neutral": False, "shadow_band": (1160, 1215), "shadow_diff": 200,
+                  "fill": True, "fill_max": 60, "count": 4, "anchor": "mid"},
+            # Struck, leaning on the club, kneeling, falling, face down, sagging, the heap.
+            "d": {"file": "senor_de_la_carrona_poses_death.jpeg", "scale": 0.19,
+                  "neutral": False, "shadow_band": (880, 1010), "shadow_diff": 200,
+                  "fill": True, "fill_max": 60, "count": 7, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 70, ""), ("base", 0, 1, 70, ""),
+                      ("base", 0, 1, 70, "flicker"), ("base", 0, 0, 0, ""),
+                      ("base", 0, 0, 0, "")],
+             [260, 200, 200, 240, 200, 220]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(7)] + [("base", 0, 0, 0, "")],
+             [220, 220, 320, 90, 200, 180, 160, 160]),
+            ("hit", [("a7", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [150, 190]),
+            ("channel", [(f"c{i}", 0, 0, 0, "") for i in range(4)], [220, 200, 260, 200]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(7)] + [("d6", 0, 0, 0, "dim")],
+             [140, 180, 180, 180, 200, 240, 300, 900]),
+        ],
+    },
     "reina_de_la_colmena": {
         "size": 96,
         "ground_row": 90,
@@ -918,6 +966,36 @@ def _split(figures, x, thin=None):
     return out
 
 
+def _split_warm(figures, a, col, box, warm=22):
+    """Split the figure spanning column col where a warm prop (a bone club) lies over the next
+    figure's foot: above the box the cut is at col (or a list of (first row, column) steps);
+    inside box (x0, y0, x1, y1) warm pixels go to the right figure and the rest to the left.
+    """
+    x0, y0, x1, y1 = box
+    hot = (a[..., 0] - a[..., 2]) > warm
+    steps = col if isinstance(col, list) else [(0, col)]
+    out = []
+    for f in figures:
+        xs = np.where(f.any(0))[0]
+        if not xs.min() < steps[-1][1] < xs.max():
+            out.append(f)
+            continue
+        left, right = f.copy(), f.copy()
+        for k, (r0, c) in enumerate(steps):
+            r1 = steps[k + 1][0] if k + 1 < len(steps) else y0
+            left[r0:r1, c:] = False
+            right[r0:r1, :c] = False
+        left[y0:, x0:] = False
+        right[y0:, :x0] = False
+        inbox = np.zeros(f.shape, bool)
+        inbox[y0:y1, x0:x1] = True
+        move = right & inbox & ~hot
+        left |= move
+        right &= ~move
+        out += [left, right]
+    return out
+
+
 def _boost_eye(img, raw, scale, strict=False, size=0.7, low=180, core=0.0):
     """Grow glowing orange eye pixels to about one sprite pixel so they survive the downscale.
 
@@ -1180,6 +1258,8 @@ def build(name):
         figures = _components(sm)
         for cut in sheet.get("split", []):
             figures = _split(figures, *cut)
+        for col, box in sheet.get("split_warm", []):
+            figures = _split_warm(figures, a, col, box)
         for (px, py), (tx, ty) in sheet.get("join", []):
             # A loose piece (a raised banner cut off from its bearer) joins a named figure.
             i = next(k for k, f in enumerate(figures) if f[py, px])
