@@ -111,7 +111,50 @@ QUEEN = ["#2e222f", "#313638", "#374e4a", "#547e64", "#92a984", "#b2ba90", "#676
 # The Carrion Lord: ash-grey skin, bone crown and femur club, rags, dried blood, ember eyes.
 CARRION_LORD = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#966c6c",
                 "#ab947a", "#c7dcd0", "#4c3e24", "#694f62", "#6e2727", "#ae2334"]
+# The Mire Mother: dark wet green skin, pale belly, mud and weed, pink-violet mouth; the glowing
+# eggs and eyes come from the glow snap.
+MIRE_MOTHER = ["#2e222f", "#313638", "#374e4a", "#547e64", "#92a984", "#b2ba90", "#4c3e24",
+               "#676633", "#45293f", "#753c54", "#a24b6f"]
 ASSETS = {
+    "madre_del_cieno": {
+        "size": 128,
+        "ground_row": 122,
+        "colors": MIRE_MOTHER,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.2,
+        "cut_halo": True,
+        "base": {"file": "madre_del_cieno_base.jpeg", "scale": 0.0627, "x": 6,
+                 "shadow_band": (1380, 1520), "shadow_diff": 320},
+        "sheets": {
+            # Crouch, rear up, hold, slam (tail flung up), flattened, push up, back to base,
+            # then the hit flinch (drawn facing right). The slam's tail reaches over the next
+            # pose's head.
+            "a": {"file": "madre_del_cieno_poses_attack.jpeg", "scale": 0.31,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (800, 870),
+                  "shadow_diff": 320, "split": [([(0, 1560), (680, 1430)],)], "flip": (7,),
+                  "count": 8, "anchor": "mid"},
+            # Pressed flat, throat swelling, throat at its widest, sinking back: a loop.
+            "c": {"file": "madre_del_cieno_poses_channel.jpeg", "scale": 0.168,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (830, 890),
+                  "shadow_diff": 320, "count": 4, "anchor": "mid"},
+            # Struck, deflating, slumping, sinking, mud rising, a mound, the last mound.
+            "d": {"file": "madre_del_cieno_poses_death.jpeg", "scale": 0.3,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (810, 870),
+                  "shadow_diff": 320, "count": 7, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 90, ""), ("base", 0, 1, 90, ""),
+                      ("base", 0, 1, 90, ""), ("base", 0, 0, 0, ""), ("base", 0, 0, 0, "")],
+             [280, 220, 220, 260, 200, 240]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(7)] + [("base", 0, 0, 0, "")],
+             [220, 220, 320, 90, 220, 180, 160, 160]),
+            ("hit", [("a7", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [150, 190]),
+            ("channel", [(f"c{i}", 0, 0, 0, "") for i in range(4)], [240, 220, 280, 220]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(7)] + [("d6", 0, 0, 0, "")],
+             [140, 180, 180, 200, 220, 260, 300, 900]),
+        ],
+    },
     "senor_de_la_carrona": {
         "size": 128,
         "ground_row": 122,
@@ -1283,6 +1326,9 @@ def build(name):
                 ground_y = np.where(figures[i])[0].max() + 1
             top = ground + 1 - round((ground_y - y0) * s) + down
             grid = snap(col, alpha)
+            if i in sheet.get("flip", ()):
+                # A pose the reference drew facing the wrong way.
+                grid = [row[::-1] for row in grid]
             if x is None:
                 placed = _place(grid, size, 0, top + len(alpha) - 1)
                 anchor = sheet.get("anchor", "foot")
