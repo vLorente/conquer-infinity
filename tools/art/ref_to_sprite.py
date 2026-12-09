@@ -44,6 +44,9 @@ BONE_STEEL = ["#2e222f", "#3e3546", "#45293f", "#4c3e24", "#694f62", "#625565", 
               "#313638"]
 GHOUL = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
          "#694f62", "#966c6c", "#4c3e24", "#313638", "#fb6b1d", "#f9c22b"]
+# Blue-black plumage: the two dark blues pull the purple-black reference towards blue.
+CROW = ["#2e222f", "#323353", "#3e3546", "#484a77", "#625565", "#7f708a", "#694f62",
+        "#966c6c", "#313638", "#9babb2", "#fb6b1d", "#f9c22b"]
 ASSETS = {
     "lobo_ceniciento": {
         "size": 64,
@@ -143,6 +146,40 @@ ASSETS = {
             ("attack", [("a0", 0, 0, 0, ""), ("a1", -3, 0, 0, ""), ("a2", -4, 0, 0, ""),
                         ("a3", 0, 0, 0, ""), ("a4", 0, 0, 0, "")], [200, 90, 110, 150, 140]),
             ("hit", [("a5", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [130, 170]),
+            ("death", [("d0", 0, 0, 0, ""), ("d1", 0, 0, 0, ""), ("d2", 0, 0, 0, ""),
+                       ("d3", 0, 0, 0, ""), ("d4", 0, 0, 0, "dim")], [120, 130, 130, 180, 700]),
+        ],
+    },
+    "cuervo_de_batalla": {
+        "size": 64,
+        "ground_row": 59,
+        "colors": CROW,
+        "embers": True,
+        "eye": True,
+        "despeckle": True,
+        "brightness": 1.8,
+        # A flier: the base hovers with its eye on row 26 (bottom = lowest wing tip), and the
+        # sheet poses line up on the eye column ("eye" anchor) and a reference eye line.
+        "base": {"file": "cuervo_de_batalla_base.jpeg", "scale": 0.0219, "x": 10,
+                 "bottom": 52},
+        "sheets": {
+            "i": {"file": "cuervo_de_batalla_poses_idle.jpeg", "scale": 0.055, "neutral": False,
+                  "shadow_band": None, "anchor": "eye", "poses": [(None, 628, -33)] * 4},
+            "a": {"file": "cuervo_de_batalla_poses_attack.jpeg", "scale": 0.077,
+                  "neutral": False, "shadow_band": None, "anchor": "eye",
+                  "poses": [(None, 632, -33)] * 6},
+            # Struck and falling in the air, then three poses on the ground.
+            "d": {"file": "cuervo_de_batalla_poses_death.jpeg", "scale": 0.065, "neutral": False,
+                  "shadow_band": (1030, 1130), "anchor": "eye", "count": 5,
+                  "poses": [(None, 425, -33), (None, 851, -19), (None, 1045, 0), (None, 1085, 0),
+                            (None, 1050, 0)]},
+        },
+        "frames": [
+            ("idle", [(f"i{i}", 0, 0, 0, "") for i in range(4)], [110, 90, 110, 90]),
+            # Dive and strike drop towards the ground, the pull-up climbs back.
+            ("attack", [("a0", 0, -2, 0, ""), ("a1", -2, 6, 0, ""), ("a2", -4, 12, 0, ""),
+                        ("a3", -2, 5, 0, ""), ("a4", 0, 0, 0, "")], [180, 90, 140, 110, 130]),
+            ("hit", [("a5", 0, 0, 0, ""), ("i1", 0, 0, 0, "")], [130, 170]),
             ("death", [("d0", 0, 0, 0, ""), ("d1", 0, 0, 0, ""), ("d2", 0, 0, 0, ""),
                        ("d3", 0, 0, 0, ""), ("d4", 0, 0, 0, "dim")], [120, 130, 130, 180, 700]),
         ],
@@ -337,6 +374,15 @@ def _boost_eye(img, raw, scale):
     return Image.fromarray(out)
 
 
+def _eye_col(raw, mask, x, scale):
+    """Canvas column of a figure's glowing eye when its crop is placed at x (None if unlit)."""
+    eye = (raw[..., 0] > 180) & (raw[..., 0] - raw[..., 2] > 100) & (raw[..., 1] < 170) & mask
+    cols = np.where(eye.any(0))[0]
+    if not len(cols):
+        return None
+    return x + (np.where(eye)[1].mean() - np.where(mask.any(0))[0].min()) * scale
+
+
 def _stats(img, mask):
     """Per-channel mean and standard deviation of the figure's pixels."""
     px = np.asarray(img).astype(float)[mask]
@@ -497,7 +543,9 @@ def build(name):
     base_stats = _stats(base_img, m)
     col, alpha, _, _ = _downscale(base_img, m, width=base_cfg.get("width"),
                                   scale=base_cfg.get("scale"))
-    poses = {"base": _place(snap(col, alpha), size, base_cfg["x"], ground)}
+    poses = {"base": _place(snap(col, alpha), size, base_cfg["x"],
+                            base_cfg.get("bottom", ground))}
+    base_eye = _eye_col(a, m, base_cfg["x"], col.shape[1] / np.ptp(np.where(m.any(0))[0]))
     # Hand touch-ups on the base pose: rows of (x, y, colour) painted over the quantization.
     for x, y, c in base_cfg.get("patch", []):
         poses["base"][y][x] = c
@@ -505,7 +553,7 @@ def build(name):
     for key, sheet in cfg.get("sheets", {}).items():
         img = Image.open(REF / name / sheet["file"]).convert("RGB")
         a = np.asarray(img).astype(int)
-        figures = _components(_mask(a, sheet["shadow_band"], sheet.get("neutral", True)))
+        figures = _components(_mask(a, sheet.get("shadow_band"), sheet.get("neutral", True)))
         for cut in sheet.get("split", []):
             figures = _split(figures, *cut)
         while len(figures) > sheet.get("count", len(figures)):
@@ -527,8 +575,11 @@ def build(name):
                 anchor = sheet.get("anchor", "foot")
                 right = anchor == "foot_right"
                 foot = _foot(placed, ground, right)
+                eye = _eye_col(a, figures[i], 0, s) if anchor == "eye" else None
                 if anchor in ("foot", "foot_right") and foot is not None:
                     x = _foot(poses["base"], ground, right) - foot
+                elif eye is not None and base_eye is not None:
+                    x = round(base_eye - eye)
                 else:
                     x = round(base_mid - _mid(placed))
             poses[f"{key}{i}"] = _place(grid, size, x, top + len(alpha) - 1)
