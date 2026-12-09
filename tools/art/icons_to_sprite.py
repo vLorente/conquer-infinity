@@ -93,6 +93,49 @@ SHEETS = {
         "only": {"boton_hover": ["#2e222f", "#3e3546", "#45293f", "#625565", "#9e4539",
                                  "#cd683d", "#fb6b1d", "#f79617", "#f9c22b"]},
     },
+    # M3 boss button: the crowned skull stays in the left cap, the plain plate stretches.
+    "ui_boton_jefe": {
+        "file": "ui_m3/ui_m3_boton_jefe.jpeg",
+        "names": ["boton_jefe_normal", "boton_jefe_hover", "boton_jefe_pulsado",
+                  "boton_jefe_deshabilitado"],
+        "sizes": [(64, 22)] * 4, "colors": ICONS + EMBERS, "reach": 2, "brightness": 1.3,
+        "flat": {"boton_jefe_normal": ("box", 5, "#3e3546", 22),
+                 "boton_jefe_hover": ("box", 5, "#3e3546", 22),
+                 "boton_jefe_pulsado": ("box", 5, "#2e222f", 22),
+                 "boton_jefe_deshabilitado": ("box", 5, "#2e222f", 22)},
+        # Iron, crimson and bone only, so the border stays crimson and the skull bone.
+        "only": {**{n: ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2",
+                        "#6e2727", "#ae2334", "#e83b3b", "#4c3e24", "#ab947a", "#c7dcd0"]
+                    for n in ("boton_jefe_normal", "boton_jefe_pulsado")},
+                 "boton_jefe_deshabilitado": ["#2e222f", "#3e3546", "#625565", "#7f708a",
+                                              "#9babb2", "#694f62", "#966c6c"]},
+        # The reference hover glow bleeds into the grey background: hover is the normal
+        # button with its crimson border turned to embers instead.
+        "derive": {"boton_jefe_hover": ("boton_jefe_normal", {
+            "#6e2727": "#9e4539", "#ae2334": "#fb6b1d", "#e83b3b": "#f9c22b"})},
+    },
+    # M3 boss bars on the M2 frame: rage (and its full Frenzy variant), the boss timer with
+    # its hourglass, and the 20-click barrier in three colours (one shared frame).
+    "ui_barras_m3": {
+        "file": "ui_m3/ui_m3_barras.jpeg",
+        "names": ["barra_ira", "barra_ira_llena", "barra_tiempo", "barra_barrera",
+                  "barra_barrera_runica", "barra_barrera_cristales"],
+        "sizes": [(96, 11)] * 3 + [(106, 11)] * 3,
+        "colors": ICONS + EMBERS + ["#8fd3ff", "#4d9be6", "#4d65b4", "#a884f3", "#905ea9",
+                                    "#6b3e75", "#30e1b9", "#0eaf9b", "#0b8a8f"],
+        "reach": 2, "brightness": 1.25,
+        # The Frenzy frame glows ember over the grey background: keep it iron and ember.
+        "only": {"barra_ira_llena": ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a",
+                                     "#6e2727", "#9e4539", "#cd683d", "#fb6b1d", "#f79617",
+                                     "#f9c22b"]},
+        "flat": {"barra_ira": ("rows_lit", 4), "barra_ira_llena": ("rows", 4),
+                 "barra_tiempo": ("rows_lit", 4, None, 9)},
+        "also": {"barra_tiempo": {"barra_tiempo_vacia": ("rows_dark", 4, None, 9)}},
+        "segments": {"barra_barrera": (20, 3, 5, ("#8fd3ff", "#4d9be6", "#4d65b4"))},
+        "strip_only": {"barra_barrera_runica": (20, 3, 5, ("#a884f3", "#905ea9", "#6b3e75")),
+                       "barra_barrera_cristales": (20, 3, 5,
+                                                   ("#30e1b9", "#0eaf9b", "#0b8a8f"))},
+    },
     "ui_barras": {
         "file": "ui_m2/ui_m2_barras.jpeg",
         "names": ["barra_vacia", "barra_vida_heroe", "barra_vida_enemigo", "barra_xp",
@@ -101,7 +144,7 @@ SHEETS = {
         "brightness": 1.25,
         "flat": {n: ("rows", 4) for n in ("barra_vacia", "barra_vida_heroe",
                                           "barra_vida_enemigo", "barra_xp")},
-        "segments": ("barra_zona",),
+        "segments": {"barra_zona": ()},
     },
 }
 
@@ -167,15 +210,18 @@ def _centre(grid, size):
     return out
 
 
-def _flatten(grid, mode, margin, fill=None):
+def _flatten(grid, mode, margin, fill=None, left=None):
     """Make a 9-slice piece stretch cleanly.
 
-    "box": the inner rectangle (margin px in from every side) becomes fill, or its most
-    common colour when fill is None.
-    "rows": between the end caps (margin px from left and right), each row becomes its most
-    common colour, keeping the vertical shading of a bar.
+    "box": the inner rectangle (margin px in from every side, left px from the left edge
+    when given) becomes fill, or its most common colour when fill is None.
+    "rows": between the end caps (margin px from the right, left or margin px from the
+    left), each row becomes its most common colour, keeping the vertical shading of a bar.
+    "rows_lit" / "rows_dark": the same, with each row's colour taken from the first 55% or
+    the last 20% of the inside, for a reference bar drawn partly full.
     """
     h, w = len(grid), len(grid[0])
+    left = margin if left is None else left
     out = [row[:] for row in grid]
 
     def common(cells):
@@ -184,29 +230,33 @@ def _flatten(grid, mode, margin, fill=None):
 
     if mode == "box":
         c = fill or common([grid[y][x] for y in range(margin, h - margin)
-                            for x in range(margin, w - margin)])
+                            for x in range(left, w - margin)])
         for y in range(margin, h - margin):
-            for x in range(margin, w - margin):
+            for x in range(left, w - margin):
                 out[y][x] = c
-    else:
-        for y in range(h):
-            c = common(grid[y][margin:w - margin])
-            for x in range(margin, w - margin):
-                out[y][x] = c
+        return out
+    inner = w - margin - left
+    lo, hi = {"rows": (0, inner), "rows_lit": (0, int(inner * 0.55)),
+              "rows_dark": (int(inner * 0.8), inner)}[mode]
+    for y in range(h):
+        c = common(grid[y][left + lo:left + hi])
+        for x in range(left, w - margin):
+            out[y][x] = c
     return out
 
 
-def _segments(grid, count=10, inset=3, rows=5):
-    """Zone-progress textures from a segmented bar: (frame with empty segments, lit strip).
+def _segments(grid, count=10, inset=3, rows=5, lit=("#fbb954", "#f9c22b", "#f79617")):
+    """Segmented-bar textures: (frame with empty segments, lit strip).
 
     The inside (inset px from the edges, rows tall) is redrawn as count equal segments
-    split by 1 px dividers, so the progress strip fills exactly one segment per enemy.
+    split by 1 px dividers, so the strip fills exactly one segment per step (an enemy of the
+    zone, a click on a barrier). lit is the (top, middle, bottom) colour of a lit segment.
     """
     w = len(grid[0])
     inner = w - 2 * inset
     step = inner // count
     empty = ["#45293f"] + ["#2e222f"] * (rows - 1)
-    lit = ["#fbb954"] + ["#f9c22b"] * (rows - 2) + ["#f79617"]
+    lit = [lit[0]] + [lit[1]] * (rows - 2) + [lit[2]]
     frame = [row[:] for row in grid]
     strip = [["."] * inner for _ in range(rows)]
     for x in range(inner):
@@ -249,11 +299,17 @@ def build(name):
         if "sizes" in cfg:
             col, alpha = _fit_exact(img, m, *cfg["sizes"][i])
             grid = _snap_open(col, alpha, colors)
+            for extra, flat in cfg.get("also", {}).get(label, {}).items():
+                icons.append((extra, _flatten(grid, *flat)))
             if label in cfg.get("flat", {}):
                 grid = _flatten(grid, *cfg["flat"][label])
             if label in cfg.get("segments", ()):
-                frame, strip = _segments(grid)
+                frame, strip = _segments(grid, *cfg["segments"][label])
                 icons += [(label + "_marco", frame), (label + "_relleno", strip)]
+                continue
+            if label in cfg.get("strip_only", {}):
+                _, strip = _segments(grid, *cfg["strip_only"][label])
+                icons.append((label + "_relleno", strip))
                 continue
             icons.append((label, grid))
             continue
@@ -261,7 +317,10 @@ def build(name):
         scale = cfg["fit"] / max(xs.max() + 1 - xs.min(), ys.max() + 1 - ys.min())
         col, alpha, _, _ = _downscale(img, m, scale=scale)
         icons.append((label, _centre(_snap_open(col, alpha, colors), cfg["size"])))
-    return icons
+    grids = dict(icons)
+    for label, (source, recolor) in cfg.get("derive", {}).items():
+        grids[label] = [[recolor.get(c, c) for c in row] for row in grids[source]]
+    return [(label, grids[label]) for label, _ in icons]
 
 
 def main(argv):
