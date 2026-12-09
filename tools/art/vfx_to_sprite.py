@@ -29,7 +29,45 @@ FIRE = ["#6e2727", "#9e4539", "#ae2334", "#e83b3b", "#cd683d", "#e6904e", "#fb6b
         "#f79617", "#f9c22b", "#fbb954", "#fbff86"]
 SOUL = ["#0b5e65", "#0b8a8f", "#0eaf9b", "#30e1b9", "#8ff8e2"]
 
+# M3 barriers: spectral blue (channelling), violet (runic), turquoise (healing crystals).
+CHANNEL = ["#323353", "#484a77", "#4d65b4", "#4d9be6", "#8fd3ff", "#c7dcd0"]
+RUNIC = ["#45293f", "#6b3e75", "#905ea9", "#a884f3", "#eaaded"]
+CRYSTAL = ["#0b5e65", "#0b8a8f", "#0eaf9b", "#30e1b9", "#8ff8e2"]
+BLOOD = ["#2e222f", "#6e2727", "#ae2334", "#e83b3b", "#f68181"]
+
 SHEETS = {
+    "golpe_aplastante": {
+        "file": "vfx_m3/vfx_m3_golpe_aplastante.jpeg",
+        "anims": [("golpe_aplastante", 0, 5, "centre")],
+        "cols": 5, "rows": 1, "size": 64, "fit": 63, "colors": DARKS + STEEL + FIRE,
+    },
+    # A dome on the ground line, as wide as a boss: one row per barrier.
+    "barreras": {
+        "file": "vfx_m3/vfx_m3_barreras.jpeg",
+        "anims": [("barrera_canalizacion", 0, 4, "ground", {"colors": CHANNEL}),
+                  ("barrera_runica", 1, 4, "ground", {"colors": RUNIC}),
+                  ("barrera_cristales", 2, 4, "ground", {"colors": CRYSTAL})],
+        "cols": 4, "rows": 3, "size": 128, "fit": 124, "min_diff": 60,
+    },
+    "rotura": {
+        "file": "vfx_m3/vfx_m3_rotura.jpeg",
+        "anims": [("rotura_canalizacion", 0, 6, "ground", {"colors": CHANNEL}),
+                  ("rotura_runica", 1, 6, "ground", {"colors": RUNIC}),
+                  ("rotura_cristales", 2, 6, "ground", {"colors": CRYSTAL})],
+        "cols": 6, "rows": 3, "size": 128, "fit": 127, "min_diff": 60,
+    },
+    # Frenzy aura, bleed drip, the three rage levels (one image each) and the block spark.
+    "estados": {
+        "file": "vfx_m3/vfx_m3_estados.jpeg",
+        "anims": [("frenesi", 0, 4, "ground", {"size": 80, "fit": 78, "colors": BLOOD}),
+                  ("sangrado", 1, 4, "ground", {"size": 16, "fit": 15, "cover": 0.25,
+                                                "colors": BLOOD[:4]}),
+                  ("ira", 2, 3, "ground", {"cols": 3, "size": 80, "fit": 78, "cover": 0.2,
+                                           "colors": FIRE}),
+                  ("bloqueo", 3, 4, "centre", {"size": 24, "fit": 23, "cover": 0.25,
+                                               "colors": FIRE})],
+        "cols": 4, "rows": 4,
+    },
     "impacto": {
         "file": "vfx_m2/vfx_m2_impacto.jpeg",
         "anims": [("impacto", 0, 4, "centre")],
@@ -91,11 +129,24 @@ def build(name):
     cfg = SHEETS[name]
     img = Image.open(REF / cfg["file"]).convert("RGB")
     img = ImageEnhance.Contrast(img).enhance(cfg.get("contrast", 1.15))
-    m = _mask(np.asarray(img).astype(float))
+    a = np.asarray(img).astype(float)
+    m = _mask(a)
+    if cfg.get("min_diff"):
+        # Drop the faint tinted fill of a translucent shape: keep rim, pattern and highlights.
+        bg = np.median(np.concatenate([a[:20].reshape(-1, 3), a[:, :20].reshape(-1, 3)]), 0)
+        m &= np.abs(a - bg).sum(2) > cfg["min_diff"]
+    if cfg.get("stretch_y"):
+        # A shape drawn too flat (a dome lower than the boss it covers): stretch it upwards.
+        size = (img.width, round(img.height * cfg["stretch_y"]))
+        img = img.resize(size, Image.LANCZOS)
+        m = np.asarray(Image.fromarray(np.uint8(m * 255)).resize(size, Image.LANCZOS)) > 127
     H, W = m.shape
-    cw, rh = W / cfg["cols"], H / cfg["rows"]
+    rh = H / cfg["rows"]
     out = []
-    for anim, row, count, mode in cfg["anims"]:
+    for anim, row, count, mode, *extra in cfg["anims"]:
+        # Optional per-animation overrides: cols, fit, size, colors.
+        opt = {**cfg, **(extra[0] if extra else {})}
+        cw = W / opt["cols"]
         boxes = [(round(c * cw), round(row * rh), round((c + 1) * cw), round((row + 1) * rh))
                  for c in range(count)]
         ys = [np.nonzero(m[b[1]:b[3], b[0]:b[2]])[0] + b[1] for b in boxes]
@@ -116,11 +167,11 @@ def build(name):
             reach_x = max(reach_x, np.abs(xx - ax).max() * 2)
             reach_y = max(reach_y, (ay - yy.min()) if mode == "ground"
                           else np.abs(yy - ay).max() * 2)
-        scale = cfg["fit"] / max(reach_x, reach_y)
+        scale = opt.get("scale") or opt["fit"] / max(reach_x, reach_y)
         for i, (b, a) in enumerate(zip(boxes, anchors), 1):
-            col, alpha = _frame(img, m, b, a, scale, cfg["size"], mode == "ground",
-                                cfg.get("cover", 0.3))
-            out.append((anim, i, _snap_open(col, alpha, cfg["colors"])))
+            col, alpha = _frame(img, m, b, a, scale, opt["size"], mode == "ground",
+                                opt.get("cover", 0.3))
+            out.append((anim, i, _snap_open(col, alpha, opt["colors"])))
     return out
 
 
@@ -161,13 +212,14 @@ def main(argv):
         _to_image(noise()).save(out / "ruido.png")
         return
     frames = build(argv[1])
-    size = SHEETS[argv[1]]["size"]
-    k = 8 if size <= 16 else 4
-    cell = size * k + 8
+    biggest = max(len(grid) for _, _, grid in frames)
+    k = 8 if biggest <= 16 else 4 if biggest <= 64 else 2
+    cell = biggest * k + 8
     sheet = Image.new("RGBA", (cell * len(frames), cell), (255, 255, 255, 255))
     for i, (anim, n, grid) in enumerate(frames):
         im = _to_image(grid)
         im.save(out / f"{anim}_f{n:02d}.png")
+        size = len(grid)
         tile = Image.new("RGBA", (size, size), (46, 34, 47, 255))
         tile.alpha_composite(im)
         sheet.paste(tile.resize((size * k, size * k), Image.NEAREST), (i * cell, 4))

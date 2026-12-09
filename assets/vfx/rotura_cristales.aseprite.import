@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bgi7rhqvnjwsn"
+path="res://.godot/imported/rotura_cristales.aseprite-c0d0d5d498b5fc1d7da082cf3a44f769.res"
+
+[deps]
+
+source_file="res://assets/vfx/rotura_cristales.aseprite"
+dest_files=["res://.godot/imported/rotura_cristales.aseprite-c0d0d5d498b5fc1d7da082cf3a44f769.res"]
+
+[params]
+

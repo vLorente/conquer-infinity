@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bdix5fwpajfee"
+path="res://.godot/imported/bloqueo.aseprite-fdab60a1d4a335496d1a7a9c0bfda505.res"
+
+[deps]
+
+source_file="res://assets/vfx/bloqueo.aseprite"
+dest_files=["res://.godot/imported/bloqueo.aseprite-fdab60a1d4a335496d1a7a9c0bfda505.res"]
+
+[params]
+
