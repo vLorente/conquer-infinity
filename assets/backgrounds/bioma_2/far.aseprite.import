@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dymqsimnvt1tr"
+path="res://.godot/imported/far.aseprite-290ebe30e7eaa685f1bc7a0ae22187ca.res"
+
+[deps]
+
+source_file="res://assets/backgrounds/bioma_2/far.aseprite"
+dest_files=["res://.godot/imported/far.aseprite-290ebe30e7eaa685f1bc7a0ae22187ca.res"]
+
+[params]
+
