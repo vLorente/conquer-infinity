@@ -54,6 +54,10 @@ CENTURION = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "
 # The Pack Matriarch: charred black-brown fur, cracks of live ember, ivory fangs.
 MATRIARCH = ["#2e222f", "#3e3546", "#45293f", "#625565", "#694f62", "#966c6c", "#7f708a",
              "#6e2727", "#9e4539", "#cd683d", "#fb6b1d", "#f9c22b", "#c7dcd0"]
+# The Carrion Abomination: pale dead flesh, dark wounds, rope and staples, bile green.
+CARRION = ["#2e222f", "#3e3546", "#45293f", "#625565", "#694f62", "#7f708a", "#966c6c",
+           "#ab947a", "#9babb2", "#c7dcd0", "#6e2727", "#4c3e24", "#676633", "#a2a947",
+           "#d5e04b"]
 ASSETS = {
     "lobo_ceniciento": {
         "size": 64,
@@ -290,6 +294,57 @@ ASSETS = {
              [140, 150, 160, 180, 220, 800]),
         ],
     },
+    "abominacion_de_carrona": {
+        "size": 96,
+        "ground_row": 90,
+        "colors": CARRION,
+        "despeckle": True,
+        "brightness": 1.3,
+        # Pale flesh is close to the background grey: close the small holes it leaves in the
+        # mask, but keep the gaps between the legs open.
+        "base": {"file": "abominacion_de_carrona_base.jpeg", "scale": 0.042, "x": 12,
+                 "shadow_band": (1690, 1900), "shadow_diff": 200, "fill": True,
+                 "fill_max": 150,
+                 # The sunk skull needs dark sockets with bile-green eyes and a dark jaw to
+                 # read, and the seams bile seeping down in streaks.
+                 "patch": [(22, 42, "#2e222f"), (23, 42, "#d5e04b"), (23, 43, "#2e222f"),
+                           (25, 42, "#2e222f"), (26, 42, "#d5e04b"), (26, 43, "#2e222f"),
+                           (21, 46, "#2e222f"), (22, 46, "#c7dcd0"), (23, 46, "#2e222f"),
+                           (24, 46, "#c7dcd0"), (25, 46, "#2e222f"),
+                           (44, 37, "#d5e04b"), (44, 38, "#a2a947"), (44, 39, "#a2a947"),
+                           (44, 40, "#a2a947"), (44, 41, "#676633"), (36, 51, "#d5e04b"),
+                           (36, 52, "#a2a947"), (36, 53, "#a2a947"), (36, 54, "#a2a947"),
+                           (36, 55, "#676633"), (52, 43, "#d5e04b"), (52, 44, "#a2a947"),
+                           (52, 45, "#a2a947"), (52, 46, "#a2a947"), (52, 47, "#676633"),
+                           (30, 35, "#d5e04b"), (30, 36, "#a2a947"), (30, 37, "#a2a947"),
+                           (30, 38, "#a2a947"), (30, 39, "#676633")]},
+        "sheets": {
+            # Wind-up, fists high, slam, impact, recover x2, then the hit flinch.
+            "a": {"file": "abominacion_de_carrona_poses_attack.jpeg", "scale": 0.165,
+                  "neutral": False, "shadow_band": (860, 960), "shadow_diff": 200,
+                  "fill": True, "fill_max": 60, "anchor": "foot_right",
+                  # The slam and the impact lunge forward: place them by hand so the fists
+                  # land in front of the base pose and stay inside the canvas.
+                  "poses": [(None, None, 0)] * 2 + [(1, None, 0), (7, None, 0)]
+                           + [(None, None, 0)] * 3},
+            # Struck, collapsing, splitting at the seams, three heaps of bodies.
+            "d": {"file": "abominacion_de_carrona_poses_death.jpeg", "scale": 0.165,
+                  "neutral": False, "shadow_band": (860, 960), "shadow_diff": 200,
+                  "fill": True, "fill_max": 60, "count": 6, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 50, ""), ("base", 0, 1, 50, ""),
+                      ("base", 0, 0, 0, "")],
+             [280, 240, 280, 240]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(6)],
+             [220, 260, 90, 200, 140, 160]),
+            # The sheet's flinch and struck poses turn into an upright biped: the hit reuses
+            # the crouched wind-up pushed back, and the death starts from the crouch.
+            ("hit", [("a0", 3, 0, 0, ""), ("base", 0, 0, 0, "")], [140, 180]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in (1, 2, 3, 4, 5, 5)],
+             [160, 160, 180, 220, 300, 800]),
+        ],
+    },
     "guerrero": {
         "size": 80,
         "height": 80,
@@ -375,11 +430,40 @@ def _mask(a, shadow_band=None, neutral=True, shadow_diff=90):
     return np.asarray(img) > 0
 
 
-def _fill_mask_holes(m, q=4):
-    """Close background-grey holes enclosed by the figure (grey steel), on a 1/q grid."""
+def _fill_mask_holes(m, q=4, max_cells=None):
+    """Close background-grey holes enclosed by the figure (grey steel), on a 1/q grid.
+
+    With max_cells, only holes up to that many grid cells close: specks in pale flesh fill,
+    the gaps between legs stay open.
+    """
     small = m[::q, ::q]
     filled = _fill_holes(small) & ~small
+    if max_cells:
+        filled &= ~_large_parts(filled, max_cells)
     return m | np.kron(filled, np.ones((q, q), bool))[:m.shape[0], :m.shape[1]]
+
+
+def _large_parts(m, max_cells):
+    """Cells of m that belong to 4-connected parts bigger than max_cells."""
+    h, w = m.shape
+    seen = np.zeros(m.shape, bool)
+    out = np.zeros(m.shape, bool)
+    for y, x in zip(*np.nonzero(m)):
+        if seen[y, x]:
+            continue
+        seen[y, x] = True
+        todo, cells = deque([(y, x)]), []
+        while todo:
+            cy, cx = todo.popleft()
+            cells.append((cy, cx))
+            for ny, nx in ((cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)):
+                if 0 <= ny < h and 0 <= nx < w and m[ny, nx] and not seen[ny, nx]:
+                    seen[ny, nx] = True
+                    todo.append((ny, nx))
+        if len(cells) > max_cells:
+            for cy, cx in cells:
+                out[cy, cx] = True
+    return out
 
 
 def _components(m, q=4, min_cells=400):
@@ -685,7 +769,7 @@ def build(name):
     band = base_cfg.get("shadow_band")
     m = _mask(a, band, False, base_cfg.get("shadow_diff", 90)) if band else _mask(a)
     if base_cfg.get("fill"):
-        m = _fill_mask_holes(m)
+        m = _fill_mask_holes(m, max_cells=base_cfg.get("fill_max"))
     m[base_cfg.get("y_cut", len(m)):] = False
     base_img = tone(img)
     if cfg.get("eye_base"):
@@ -706,7 +790,11 @@ def build(name):
     for key, sheet in cfg.get("sheets", {}).items():
         img = Image.open(REF / name / sheet["file"]).convert("RGB")
         a = np.asarray(img).astype(int)
-        figures = _components(_mask(a, sheet.get("shadow_band"), sheet.get("neutral", True)))
+        sm = _mask(a, sheet.get("shadow_band"), sheet.get("neutral", True),
+                   sheet.get("shadow_diff", 90))
+        if sheet.get("fill"):
+            sm = _fill_mask_holes(sm, max_cells=sheet.get("fill_max"))
+        figures = _components(sm)
         for cut in sheet.get("split", []):
             figures = _split(figures, *cut)
         while len(figures) > sheet.get("count", len(figures)):
