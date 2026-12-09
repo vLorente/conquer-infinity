@@ -21,7 +21,7 @@
   | Colmillos | `#c7dcd0` |
   | Contorno | `#2e222f` |
 
-* **Variante de la zona $70$ (cambio de paleta):** sigue el criterio del Centurión Hueco. Las brasas pasan a fuego casi blanco (`#cd683d` → `#fb6b1d`, `#fb6b1d` → `#f9c22b`, `#f9c22b` → `#fbff86`) y el pelaje baja un tono (`#625565` → `#3e3546`). No hace falta referencia de Gemini: se hace con el cambio de paleta.
+* **Variante de la zona $70$ (cambio de paleta):** sigue el criterio del Centurión Hueco. Cada paso de brasa sube uno: casi blanco en el núcleo y amarillo en el borde de las grietas (`#6e2727` → `#9e4539`, `#9e4539` → `#cd683d`, `#cd683d` → `#fb6b1d`, `#fb6b1d` → `#f9c22b`, `#f9c22b` → `#fbff86`), y el pelaje baja un tono (`#625565` → `#3e3546`). Se guarda aparte en `matriarca_de_la_manada_variante.aseprite` (mismos 18 frames y tags). No hace falta referencia de Gemini: se hace con el cambio de paleta.
 
 ## Prompt principal (pose base)
 

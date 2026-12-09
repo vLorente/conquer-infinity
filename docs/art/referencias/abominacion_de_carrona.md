@@ -21,7 +21,7 @@
   | Bilis | `#676633` / `#a2a947` / `#d5e04b` |
   | Contorno | `#2e222f` |
 
-* **Variante de la zona $80$ (cambio de paleta):** sigue el criterio del Centurión Hueco. La bilis brilla más (`#676633` → `#a2a947`, `#a2a947` → `#d5e04b`, `#d5e04b` → `#fbff86`) y la carne baja un tono (`#ab947a` → `#966c6c`, `#966c6c` → `#694f62`). No hace falta referencia de Gemini: se hace con el cambio de paleta.
+* **Variante de la zona $80$ (cambio de paleta):** sigue el criterio del Centurión Hueco. La bilis brilla más (`#676633` → `#a2a947`, `#a2a947` → `#d5e04b`, `#d5e04b` → `#fbff86`) y la carne se vuelve verde enfermizo (`#ab947a` → `#b2ba90`, `#966c6c` → `#92a984`). Se guarda aparte en `abominacion_de_carrona_variante.aseprite` (mismos 18 frames y tags). No hace falta referencia de Gemini: se hace con el cambio de paleta.
 
 ## Prompt principal (pose base)
 

@@ -25,7 +25,7 @@
   | Resplandor | `#fb6b1d` / `#f9c22b` |
   | Contorno | `#2e222f` |
 
-* **Variante de la zona $60$ (cambio de paleta):** el resplandor pasa de naranja brasa a fuego vivo, amarillo casi blanco (`#fb6b1d` → `#f9c22b`, `#f9c22b` → `#fbff86`). El acero baja un tono (`#9babb2` → `#7f708a`, `#7f708a` → `#625565`). No hace falta referencia de Gemini: se hace con el cambio de paleta.
+* **Variante de la zona $60$ (cambio de paleta):** el resplandor pasa de naranja brasa a fuego vivo, amarillo casi blanco (`#fb6b1d` → `#f9c22b`, `#f9c22b` → `#fbff86`). El acero baja un tono (`#9babb2` → `#7f708a`, `#7f708a` → `#625565`). El carmesí de la cresta y el escudo pasa a púrpura oscuro (`#ae2334` → `#6b3e75`, `#7a3045` y `#6e2727` → `#45293f`, `#9e4539` → `#fb6b1d`), para que la segunda aparición se distinga a simple vista. Se guarda aparte en `centurion_hueco_variante.aseprite` (mismos 18 frames y tags). No hace falta referencia de Gemini: se hace con el cambio de paleta.
 
 ## Prompt principal (pose base)
 

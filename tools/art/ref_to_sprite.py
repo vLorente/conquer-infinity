@@ -231,6 +231,11 @@ ASSETS = {
                   "shadow_band": (1010, 1060), "count": 6, "anchor": "mid",
                   "eye_size": 0.8, "eye_low": 190},
         },
+        # Second appearance (zone 60): live fire, almost white; the steel one step darker;
+        # the crimson crest and shield paint turn dark purple.
+        "variant": {"#fb6b1d": "#f9c22b", "#f9c22b": "#fbff86", "#9e4539": "#fb6b1d",
+                    "#9babb2": "#7f708a", "#7f708a": "#625565", "#ae2334": "#6b3e75",
+                    "#7a3045": "#45293f", "#6e2727": "#45293f"},
         "frames": [
             ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 52, ""), ("base", 0, 1, 52, ""),
                       ("base", 0, 0, 0, "")],
@@ -286,6 +291,10 @@ ASSETS = {
                   "shadow_band": (300, 960),
                   "count": 6, "anchor": "mid"},
         },
+        # Second appearance (zone 70): every ember step one brighter, almost white at the
+        # core and yellow at the crack edges; the fur one step darker.
+        "variant": {"#6e2727": "#9e4539", "#9e4539": "#cd683d", "#cd683d": "#fb6b1d",
+                    "#fb6b1d": "#f9c22b", "#f9c22b": "#fbff86", "#625565": "#3e3546"},
         "frames": [
             ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 50, ""), ("base", 0, 1, 50, "flicker"),
                       ("base", 0, 0, 0, "")],
@@ -323,6 +332,9 @@ ASSETS = {
                   "neutral": False, "shadow_band": (860, 960), "shadow_diff": 200,
                   "fill": True, "fill_max": 60, "count": 6, "anchor": "mid"},
         },
+        # Second appearance (zone 80): brighter bile, and the flesh turns a sickly green.
+        "variant": {"#676633": "#a2a947", "#a2a947": "#d5e04b", "#d5e04b": "#fbff86",
+                    "#ab947a": "#b2ba90", "#966c6c": "#92a984"},
         "frames": [
             ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 50, ""), ("base", 0, 1, 50, ""),
                       ("base", 0, 0, 0, "")],
@@ -353,6 +365,11 @@ ASSETS = {
             "d": {"file": "portaestandarte_maldito_poses_death.jpeg", "scale": 0.088,
                   "shadow_band": (1080, 1260), "count": 6, "anchor": "mid"},
         },
+        # Second appearance (zone 90): the fire almost white; the robe one step darker;
+        # the crimson banner turns violet-black.
+        "variant": {"#6b3e75": "#905ea9", "#905ea9": "#a884f3", "#a884f3": "#eaaded",
+                    "#625565": "#3e3546", "#45293f": "#2e222f", "#6e2727": "#45293f",
+                    "#7a3045": "#6b3e75"},
         "frames": [
             ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 50, ""), ("base", 0, 1, 50, ""),
                       ("base", 0, 0, 0, "")],
@@ -881,11 +898,21 @@ def _to_image(grid):
     return im
 
 
+def _recolour(grid, mapping):
+    """Swap colours all at once (a palette swap): a swapped colour is never swapped again."""
+    return [[mapping.get(c, c) for c in row] for row in grid]
+
+
 def main(argv):
-    """Write every frame as a 1x PNG and a filmstrip; print the tags."""
+    """Write every frame as a 1x PNG and a filmstrip; print the tags.
+
+    With --variant, write the asset's palette-swap variant (second appearance) instead.
+    """
     out = Path(argv[2])
     out.mkdir(parents=True, exist_ok=True)
     frames, tags = build(argv[1])
+    if "--variant" in argv[3:]:
+        frames = [_recolour(g, ASSETS[argv[1]]["variant"]) for g in frames]
     ims = [_to_image(g) for g in frames]
     for i, im in enumerate(ims, 1):
         im.save(out / f"f{i:02d}.png")

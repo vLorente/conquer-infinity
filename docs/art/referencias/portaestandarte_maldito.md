@@ -23,7 +23,7 @@
   | Fuego maldito | `#6b3e75` / `#905ea9` / `#a884f3` / `#eaaded` |
   | Contorno | `#2e222f` |
 
-* **Variante de la zona $90$ (cambio de paleta):** sigue el criterio del Centurión Hueco. El fuego pasa a casi blanco (`#6b3e75` → `#905ea9`, `#905ea9` → `#a884f3`, `#a884f3` → `#eaaded`) y la túnica baja un tono (`#625565` → `#3e3546`, `#45293f` → `#2e222f`). No hace falta referencia de Gemini: se hace con el cambio de paleta.
+* **Variante de la zona $90$ (cambio de paleta):** sigue el criterio del Centurión Hueco. El fuego pasa a casi blanco (`#6b3e75` → `#905ea9`, `#905ea9` → `#a884f3`, `#a884f3` → `#eaaded`) y la túnica baja un tono (`#625565` → `#3e3546`, `#45293f` → `#2e222f`). El paño carmesí del estandarte pasa a negro violeta (`#6e2727` → `#45293f`, `#7a3045` → `#6b3e75`). Se guarda aparte en `portaestandarte_maldito_variante.aseprite` (mismos 18 frames y tags). No hace falta referencia de Gemini: se hace con el cambio de paleta.
 
 ## Prompt principal (pose base)
 
