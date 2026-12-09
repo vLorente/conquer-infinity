@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cpaecpg8vk2q8"
+path="res://.godot/imported/nodo_fuerza.aseprite-f0a8c64dd1638b9bdf2b96230d2e880b.res"
+
+[deps]
+
+source_file="res://assets/icons/nodos/nodo_fuerza.aseprite"
+dest_files=["res://.godot/imported/nodo_fuerza.aseprite-f0a8c64dd1638b9bdf2b96230d2e880b.res"]
+
+[params]
+

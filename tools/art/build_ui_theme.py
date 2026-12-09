@@ -1,0 +1,120 @@
+"""Write the Godot Theme of the base interface (src/ui/theme/main_theme.tres).
+
+The art lives in assets/ui/*.aseprite, imported by Aseprite Wizard as static textures at 3x
+(see their .import files); the 9-slice margins below are the drawn borders times 3. Fonts are
+pixel fonts at whole multiples of their native size (monogram 16 px, m6x11plus 18 px).
+
+Usage:
+    uv run python tools/art/build_ui_theme.py
+"""
+
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+OUT = REPO / "src" / "ui" / "theme" / "main_theme.tres"
+SCALE = 3
+
+# Texture: (9-slice margin in sprite px, content margin in sprite px)
+TEXTURES = {
+    "panel": (8, 8), "tooltip": (4, 4),
+    "boton_normal": (5, 4), "boton_hover": (6, 4), "boton_pulsado": (6, 4),
+    "boton_deshabilitado": (5, 4),
+    "barra_vacia": (4, 0), "barra_vida_heroe": (4, 0), "barra_vida_enemigo": (4, 0),
+    "barra_xp": (4, 0),
+}
+ICONS = ["interruptor_on", "interruptor_off"]
+FONTS = {"text": "monogram-extended.ttf", "numbers": "m6x11plus.ttf"}
+
+
+def _uid(path):
+    text = (REPO / (str(path) + ".import")).read_text(encoding="utf-8")
+    return re.search(r'uid="([^"]+)"', text).group(1)
+
+
+def _color(hex_):
+    r, g, b = (int(hex_[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return f"Color({r:.4g}, {g:.4g}, {b:.4g}, 1)"
+
+
+def main():
+    ext, sub, props = [], [], []
+    for key, name in FONTS.items():
+        path = Path("assets/fonts") / name
+        ext.append(f'[ext_resource type="FontFile" uid="{_uid(path)}" '
+                   f'path="res://{path.as_posix()}" id="font_{key}"]')
+    for name in list(TEXTURES) + ICONS:
+        path = Path("assets/ui") / f"{name}.aseprite"
+        ext.append(f'[ext_resource type="Texture2D" uid="{_uid(path)}" '
+                   f'path="res://{path.as_posix()}" id="tex_{name}"]')
+    for name, (margin, content) in TEXTURES.items():
+        lines = [f'[sub_resource type="StyleBoxTexture" id="sb_{name}"]',
+                 f'texture = ExtResource("tex_{name}")']
+        if name.startswith("barra"):
+            # Bars stretch sideways only: the end caps are the margin.
+            sides = {"left": margin, "right": margin}
+        else:
+            sides = {s: margin for s in ("left", "top", "right", "bottom")}
+        for side, m in sides.items():
+            lines.append(f"texture_margin_{side} = {float(m * SCALE)}")
+        for side in ("left", "top", "right", "bottom"):
+            pad = content * SCALE
+            if name.startswith("boton") and side in ("left", "right"):
+                pad += 12
+            lines.append(f"content_margin_{side} = {float(pad)}")
+        sub.append("\n".join(lines))
+    sub.append('[sub_resource type="StyleBoxEmpty" id="sb_empty"]')
+
+    def style(owner, slot, name):
+        props.append(f'{owner}/styles/{slot} = SubResource("sb_{name}")')
+
+    props += ['default_font = ExtResource("font_text")', "default_font_size = 32"]
+    # Panels and tooltips.
+    for owner in ("Panel", "PanelContainer"):
+        style(owner, "panel", "panel")
+    style("TooltipPanel", "panel", "tooltip")
+    props.append(f'TooltipLabel/colors/font_color = {_color("#c7dcd0")}')
+    props.append(f'Label/colors/font_color = {_color("#c7dcd0")}')
+    # Buttons: iron plate, ember border on hover.
+    for slot, name in (("normal", "boton_normal"), ("hover", "boton_hover"),
+                       ("pressed", "boton_pulsado"), ("disabled", "boton_deshabilitado"),
+                       ("hover_pressed", "boton_pulsado")):
+        style("Button", slot, name)
+    style("Button", "focus", "empty")
+    for slot, hex_ in (("font_color", "#c7dcd0"), ("font_hover_color", "#f9c22b"),
+                       ("font_pressed_color", "#9babb2"), ("font_hover_pressed_color", "#f9c22b"),
+                       ("font_focus_color", "#c7dcd0"), ("font_disabled_color", "#7f708a")):
+        props.append(f"Button/colors/{slot} = {_color(hex_)}")
+    # Auto-advance switch: an iron lever, no plate behind it.
+    for slot in ("normal", "hover", "pressed", "disabled", "hover_pressed", "focus"):
+        style("CheckButton", slot, "empty")
+    for slot, name in (("checked", "interruptor_on"), ("unchecked", "interruptor_off"),
+                       ("checked_disabled", "interruptor_on"),
+                       ("unchecked_disabled", "interruptor_off")):
+        props.append(f'CheckButton/icons/{slot} = ExtResource("tex_{name}")')
+    # Bars: enemy life is the default ProgressBar; hero life and XP are variations.
+    style("ProgressBar", "background", "barra_vacia")
+    style("ProgressBar", "fill", "barra_vida_enemigo")
+    for variation, fill in (("BarHeroLife", "barra_vida_heroe"), ("BarXP", "barra_xp")):
+        props.append(f'{variation}/base_type = &"ProgressBar"')
+        style(variation, "background", "barra_vacia")
+        style(variation, "fill", fill)
+    # Damage numbers: the numbers font, outlined.
+    for variation, size, hex_ in (("DamageNormal", 36, "#c7dcd0"),
+                                  ("DamageCritical", 54, "#f9c22b"),
+                                  ("DamageClick", 36, "#30e1b9")):
+        props += [f'{variation}/base_type = &"Label"',
+                  f'{variation}/fonts/font = ExtResource("font_numbers")',
+                  f"{variation}/font_sizes/font_size = {size}",
+                  f"{variation}/colors/font_color = {_color(hex_)}",
+                  f'{variation}/colors/font_outline_color = {_color("#2e222f")}',
+                  f"{variation}/constants/outline_size = 6"]
+    text = ('[gd_resource type="Theme" format=3]\n\n' + "\n".join(ext) + "\n\n"
+            + "\n\n".join(sub) + "\n\n[resource]\n" + "\n".join(props) + "\n")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(text, encoding="utf-8", newline="\n")
+    print(OUT.relative_to(REPO))
+
+
+if __name__ == "__main__":
+    main()

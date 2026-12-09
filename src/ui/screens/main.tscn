@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://src/ui/screens/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://src/ui/components/inventory_panel.gd" id="2_inventory"]
 [ext_resource type="PackedScene" path="res://src/ui/combat/combat_view.tscn" id="3_combat_view"]
+[ext_resource type="Theme" path="res://src/ui/theme/main_theme.tres" id="4_theme"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -11,6 +12,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+texture_filter = 1
+theme = ExtResource("4_theme")
 script = ExtResource("1_main")
 
 [node name="CombatView" parent="." instance=ExtResource("3_combat_view")]
@@ -51,7 +54,7 @@ theme_override_constants/separation = 16
 
 [node name="Title" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 48
 text = "UI_GAME_TITLE"
 
 [node name="SaveBlockedLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
@@ -73,7 +76,7 @@ layout_mode = 2
 
 [node name="EnemyLife" type="ProgressBar" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 36)
+custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 max_value = 1.0
 step = 0.0
@@ -88,14 +91,14 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_font_sizes/font_size = 48
 text = "UI_ATTACK"
 
 [node name="BossLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 32
 autowrap_mode = 3
 
 [node name="PlayerLifeLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
@@ -104,9 +107,9 @@ layout_mode = 2
 
 [node name="PlayerLife" type="ProgressBar" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
 unique_name_in_owner = true
-modulate = Color(0.55, 1, 0.55, 1)
-custom_minimum_size = Vector2(0, 20)
+custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
+theme_type_variation = &"BarHeroLife"
 max_value = 1.0
 step = 0.0
 show_percentage = false

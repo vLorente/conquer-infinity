@@ -52,6 +52,36 @@ SHEETS = {
         "size": 40, "fit": 40, "colors": ICONS + EMBERS, "reach": 2,
         "brightness": 1.45,
     },
+    # Interface pieces: each one resized to an exact sprite size (h None keeps the aspect),
+    # on a tight canvas, so the 9-slice margins are the drawn border.
+    "ui_paneles": {
+        "file": "ui_m2/ui_m2_paneles.jpeg",
+        "names": ["panel", "tooltip"],
+        "sizes": [(48, 48), (36, 24)], "colors": ICONS + EMBERS, "reach": 2,
+        "brightness": 1.4, "flat": {"panel": ("box", 8), "tooltip": ("box", 4)},
+    },
+    "ui_botones": {
+        "file": "ui_m2/ui_m2_botones.jpeg",
+        "names": ["boton_normal", "boton_hover", "boton_pulsado", "boton_deshabilitado",
+                  "interruptor_off", "interruptor_on"],
+        "sizes": [(48, 22)] * 4 + [(48, None)] * 2, "colors": ICONS + EMBERS, "reach": 2,
+        "brightness": 1.35,
+        "flat": {"boton_normal": ("box", 5), "boton_hover": ("box", 6),
+                 "boton_pulsado": ("box", 6), "boton_deshabilitado": ("box", 5)},
+        # The hover glow over the grey background must stay ember, not beige.
+        "only": {"boton_hover": ["#2e222f", "#3e3546", "#45293f", "#625565", "#9e4539",
+                                 "#cd683d", "#fb6b1d", "#f79617", "#f9c22b"]},
+    },
+    "ui_barras": {
+        "file": "ui_m2/ui_m2_barras.jpeg",
+        "names": ["barra_vacia", "barra_vida_heroe", "barra_vida_enemigo", "barra_xp",
+                  "barra_zona"],
+        "sizes": [(96, None)] * 5, "colors": ICONS + EMBERS + SOUL, "reach": 2,
+        "brightness": 1.25,
+        "flat": {n: ("rows", 4) for n in ("barra_vacia", "barra_vida_heroe",
+                                          "barra_vida_enemigo", "barra_xp")},
+        "segments": ("barra_zona",),
+    },
 }
 
 
@@ -116,6 +146,71 @@ def _centre(grid, size):
     return out
 
 
+def _flatten(grid, mode, margin):
+    """Make a 9-slice piece stretch cleanly.
+
+    "box": the inner rectangle (margin px in from every side) becomes its most common colour.
+    "rows": between the end caps (margin px from left and right), each row becomes its most
+    common colour, keeping the vertical shading of a bar.
+    """
+    h, w = len(grid), len(grid[0])
+    out = [row[:] for row in grid]
+
+    def common(cells):
+        cells = [c for c in cells if c != "."]
+        return max(set(cells), key=cells.count) if cells else "."
+
+    if mode == "box":
+        c = common([grid[y][x] for y in range(margin, h - margin)
+                    for x in range(margin, w - margin)])
+        for y in range(margin, h - margin):
+            for x in range(margin, w - margin):
+                out[y][x] = c
+    else:
+        for y in range(h):
+            c = common(grid[y][margin:w - margin])
+            for x in range(margin, w - margin):
+                out[y][x] = c
+    return out
+
+
+def _segments(grid, count=10, inset=3, rows=5):
+    """Zone-progress textures from a segmented bar: (frame with empty segments, lit strip).
+
+    The inside (inset px from the edges, rows tall) is redrawn as count equal segments
+    split by 1 px dividers, so the progress strip fills exactly one segment per enemy.
+    """
+    w = len(grid[0])
+    inner = w - 2 * inset
+    step = inner // count
+    empty = ["#45293f"] + ["#2e222f"] * (rows - 1)
+    lit = ["#fbb954"] + ["#f9c22b"] * (rows - 2) + ["#f79617"]
+    frame = [row[:] for row in grid]
+    strip = [["."] * inner for _ in range(rows)]
+    for x in range(inner):
+        divider = x % step == step - 1 and x < inner - 1
+        for y in range(rows):
+            frame[inset + y][inset + x] = "#3e3546" if divider else empty[y]
+            strip[y][x] = "#3e3546" if divider else lit[y]
+    return frame, strip
+
+
+def _fit_exact(img, m, w, h):
+    """Crop to the mask and resize to w x h (h None keeps the aspect); returns (rgb, alpha)."""
+    ys, xs = np.nonzero(m)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    h = h or max(1, round((y1 - y0) * w / (x1 - x0)))
+    rgb = np.asarray(img.crop((x0, y0, x1, y1))).astype(float)
+    mk = m[y0:y1, x0:x1].astype(float)
+    pre = Image.fromarray(np.uint8(np.clip(rgb * mk[..., None], 0, 255)))
+    small = np.asarray(pre.resize((w, h), Image.LANCZOS)).astype(float)
+    mk_img = Image.fromarray(np.uint8(mk * 255))
+    cov = np.asarray(mk_img.resize((w, h), Image.BOX)).astype(float) / 255
+    cov_l = np.asarray(mk_img.resize((w, h), Image.LANCZOS)).astype(float) / 255
+    col = np.floor(np.clip(small / np.maximum(cov_l, 0.2)[..., None], 0, 255))
+    return col, cov > 0.5
+
+
 def build(name):
     """Every icon of a sheet as (name, grid)."""
     cfg = SHEETS[name]
@@ -127,11 +222,23 @@ def build(name):
     if len(objects) != len(cfg["names"]):
         raise SystemExit(f"{name}: found {len(objects)} objects, expected {len(cfg['names'])}")
     icons = []
-    for label, m in zip(cfg["names"], objects):
+    for i, (label, m) in enumerate(zip(cfg["names"], objects)):
+        colors = cfg.get("only", {}).get(label, cfg["colors"])
+        if "sizes" in cfg:
+            col, alpha = _fit_exact(img, m, *cfg["sizes"][i])
+            grid = _snap_open(col, alpha, colors)
+            if label in cfg.get("flat", {}):
+                grid = _flatten(grid, *cfg["flat"][label])
+            if label in cfg.get("segments", ()):
+                frame, strip = _segments(grid)
+                icons += [(label + "_marco", frame), (label + "_relleno", strip)]
+                continue
+            icons.append((label, grid))
+            continue
         ys, xs = np.nonzero(m)
         scale = cfg["fit"] / max(xs.max() + 1 - xs.min(), ys.max() + 1 - ys.min())
         col, alpha, _, _ = _downscale(img, m, scale=scale)
-        icons.append((label, _centre(_snap_open(col, alpha, cfg.get("only", {}).get(label, cfg["colors"])), cfg["size"])))
+        icons.append((label, _centre(_snap_open(col, alpha, colors), cfg["size"])))
     return icons
 
 
@@ -140,16 +247,16 @@ def main(argv):
     out = Path(argv[2])
     out.mkdir(parents=True, exist_ok=True)
     icons = build(argv[1])
-    size = SHEETS[argv[1]]["size"]
-    cell = size * 4 + 8
-    sheet = Image.new("RGBA", (cell * len(icons), cell), (255, 255, 255, 255))
-    for i, (label, grid) in enumerate(icons):
-        im = _to_image(grid)
+    ims = [_to_image(grid) for _, grid in icons]
+    cw = max(im.width for im in ims) * 4 + 8
+    ch = max(im.height for im in ims) * 4 + 8
+    sheet = Image.new("RGBA", (cw * len(ims), ch), (255, 255, 255, 255))
+    for i, ((label, _), im) in enumerate(zip(icons, ims)):
         im.save(out / f"{label}.png")
-        tile = Image.new("RGBA", (size, size), (46, 34, 47, 255))
+        tile = Image.new("RGBA", im.size, (46, 34, 47, 255))
         tile.alpha_composite(im)
-        sheet.paste(tile.resize((size * 4, size * 4), Image.NEAREST), (i * cell, 4))
-        print(label)
+        sheet.paste(tile.resize((im.width * 4, im.height * 4), Image.NEAREST), (i * cw, 4))
+        print(label, im.size)
     sheet.save(out / "sheet.png")
 
 

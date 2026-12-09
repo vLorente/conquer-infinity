@@ -1,0 +1,177 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" uid="uid://bieuy8xq7du83" path="res://assets/fonts/monogram-extended.ttf" id="font_text"]
+[ext_resource type="FontFile" uid="uid://cy2pcg7ajc6ra" path="res://assets/fonts/m6x11plus.ttf" id="font_numbers"]
+[ext_resource type="Texture2D" uid="uid://cmldlswrck2ur" path="res://assets/ui/panel.aseprite" id="tex_panel"]
+[ext_resource type="Texture2D" uid="uid://cu5u3skgno6b4" path="res://assets/ui/tooltip.aseprite" id="tex_tooltip"]
+[ext_resource type="Texture2D" uid="uid://qjs0mrlytryn" path="res://assets/ui/boton_normal.aseprite" id="tex_boton_normal"]
+[ext_resource type="Texture2D" uid="uid://cwlnl7vh4w87s" path="res://assets/ui/boton_hover.aseprite" id="tex_boton_hover"]
+[ext_resource type="Texture2D" uid="uid://dc67be7ns8ww" path="res://assets/ui/boton_pulsado.aseprite" id="tex_boton_pulsado"]
+[ext_resource type="Texture2D" uid="uid://cml8vicox07gq" path="res://assets/ui/boton_deshabilitado.aseprite" id="tex_boton_deshabilitado"]
+[ext_resource type="Texture2D" uid="uid://b5dkjrgbvuwep" path="res://assets/ui/barra_vacia.aseprite" id="tex_barra_vacia"]
+[ext_resource type="Texture2D" uid="uid://cfdjv54p3gtny" path="res://assets/ui/barra_vida_heroe.aseprite" id="tex_barra_vida_heroe"]
+[ext_resource type="Texture2D" uid="uid://b3ot6octbyymn" path="res://assets/ui/barra_vida_enemigo.aseprite" id="tex_barra_vida_enemigo"]
+[ext_resource type="Texture2D" uid="uid://b5u07gaxrw7he" path="res://assets/ui/barra_xp.aseprite" id="tex_barra_xp"]
+[ext_resource type="Texture2D" uid="uid://mlguqc23fu62" path="res://assets/ui/interruptor_on.aseprite" id="tex_interruptor_on"]
+[ext_resource type="Texture2D" uid="uid://67i6yio28mrq" path="res://assets/ui/interruptor_off.aseprite" id="tex_interruptor_off"]
+
+[sub_resource type="StyleBoxTexture" id="sb_panel"]
+texture = ExtResource("tex_panel")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+content_margin_left = 24.0
+content_margin_top = 24.0
+content_margin_right = 24.0
+content_margin_bottom = 24.0
+
+[sub_resource type="StyleBoxTexture" id="sb_tooltip"]
+texture = ExtResource("tex_tooltip")
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="sb_boton_normal"]
+texture = ExtResource("tex_boton_normal")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="sb_boton_hover"]
+texture = ExtResource("tex_boton_hover")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="sb_boton_pulsado"]
+texture = ExtResource("tex_boton_pulsado")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="sb_boton_deshabilitado"]
+texture = ExtResource("tex_boton_deshabilitado")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="sb_barra_vacia"]
+texture = ExtResource("tex_barra_vacia")
+texture_margin_left = 12.0
+texture_margin_right = 12.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="sb_barra_vida_heroe"]
+texture = ExtResource("tex_barra_vida_heroe")
+texture_margin_left = 12.0
+texture_margin_right = 12.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="sb_barra_vida_enemigo"]
+texture = ExtResource("tex_barra_vida_enemigo")
+texture_margin_left = 12.0
+texture_margin_right = 12.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="sb_barra_xp"]
+texture = ExtResource("tex_barra_xp")
+texture_margin_left = 12.0
+texture_margin_right = 12.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxEmpty" id="sb_empty"]
+
+[resource]
+default_font = ExtResource("font_text")
+default_font_size = 32
+Panel/styles/panel = SubResource("sb_panel")
+PanelContainer/styles/panel = SubResource("sb_panel")
+TooltipPanel/styles/panel = SubResource("sb_tooltip")
+TooltipLabel/colors/font_color = Color(0.7804, 0.8627, 0.8157, 1)
+Label/colors/font_color = Color(0.7804, 0.8627, 0.8157, 1)
+Button/styles/normal = SubResource("sb_boton_normal")
+Button/styles/hover = SubResource("sb_boton_hover")
+Button/styles/pressed = SubResource("sb_boton_pulsado")
+Button/styles/disabled = SubResource("sb_boton_deshabilitado")
+Button/styles/hover_pressed = SubResource("sb_boton_pulsado")
+Button/styles/focus = SubResource("sb_empty")
+Button/colors/font_color = Color(0.7804, 0.8627, 0.8157, 1)
+Button/colors/font_hover_color = Color(0.9765, 0.7608, 0.1686, 1)
+Button/colors/font_pressed_color = Color(0.6078, 0.6706, 0.698, 1)
+Button/colors/font_hover_pressed_color = Color(0.9765, 0.7608, 0.1686, 1)
+Button/colors/font_focus_color = Color(0.7804, 0.8627, 0.8157, 1)
+Button/colors/font_disabled_color = Color(0.498, 0.4392, 0.5412, 1)
+CheckButton/styles/normal = SubResource("sb_empty")
+CheckButton/styles/hover = SubResource("sb_empty")
+CheckButton/styles/pressed = SubResource("sb_empty")
+CheckButton/styles/disabled = SubResource("sb_empty")
+CheckButton/styles/hover_pressed = SubResource("sb_empty")
+CheckButton/styles/focus = SubResource("sb_empty")
+CheckButton/icons/checked = ExtResource("tex_interruptor_on")
+CheckButton/icons/unchecked = ExtResource("tex_interruptor_off")
+CheckButton/icons/checked_disabled = ExtResource("tex_interruptor_on")
+CheckButton/icons/unchecked_disabled = ExtResource("tex_interruptor_off")
+ProgressBar/styles/background = SubResource("sb_barra_vacia")
+ProgressBar/styles/fill = SubResource("sb_barra_vida_enemigo")
+BarHeroLife/base_type = &"ProgressBar"
+BarHeroLife/styles/background = SubResource("sb_barra_vacia")
+BarHeroLife/styles/fill = SubResource("sb_barra_vida_heroe")
+BarXP/base_type = &"ProgressBar"
+BarXP/styles/background = SubResource("sb_barra_vacia")
+BarXP/styles/fill = SubResource("sb_barra_xp")
+DamageNormal/base_type = &"Label"
+DamageNormal/fonts/font = ExtResource("font_numbers")
+DamageNormal/font_sizes/font_size = 36
+DamageNormal/colors/font_color = Color(0.7804, 0.8627, 0.8157, 1)
+DamageNormal/colors/font_outline_color = Color(0.1804, 0.1333, 0.1843, 1)
+DamageNormal/constants/outline_size = 6
+DamageCritical/base_type = &"Label"
+DamageCritical/fonts/font = ExtResource("font_numbers")
+DamageCritical/font_sizes/font_size = 54
+DamageCritical/colors/font_color = Color(0.9765, 0.7608, 0.1686, 1)
+DamageCritical/colors/font_outline_color = Color(0.1804, 0.1333, 0.1843, 1)
+DamageCritical/constants/outline_size = 6
+DamageClick/base_type = &"Label"
+DamageClick/fonts/font = ExtResource("font_numbers")
+DamageClick/font_sizes/font_size = 36
+DamageClick/colors/font_color = Color(0.1882, 0.8824, 0.7255, 1)
+DamageClick/colors/font_outline_color = Color(0.1804, 0.1333, 0.1843, 1)
+DamageClick/constants/outline_size = 6

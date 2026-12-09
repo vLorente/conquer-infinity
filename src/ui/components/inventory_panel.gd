@@ -148,7 +148,7 @@ func describe(session: GameSession, item: Item) -> String:
 func _add_title(key: String) -> Label:
 	var label: Label = Label.new()
 	label.text = key
-	label.add_theme_font_size_override("font_size", 26)
+	label.add_theme_font_size_override("font_size", 32)
 	add_child(label)
 	return label
 
