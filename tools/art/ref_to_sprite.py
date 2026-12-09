@@ -51,6 +51,9 @@ CROW = ["#2e222f", "#323353", "#3e3546", "#484a77", "#625565", "#7f708a", "#694f
 CENTURION = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
              "#694f62", "#966c6c", "#6e2727", "#7a3045", "#ae2334", "#9e4539",
              "#fb6b1d", "#f9c22b"]
+# The Pack Matriarch: charred black-brown fur, cracks of live ember, ivory fangs.
+MATRIARCH = ["#2e222f", "#3e3546", "#45293f", "#625565", "#694f62", "#966c6c", "#7f708a",
+             "#6e2727", "#9e4539", "#cd683d", "#fb6b1d", "#f9c22b", "#c7dcd0"]
 ASSETS = {
     "lobo_ceniciento": {
         "size": 64,
@@ -230,6 +233,61 @@ ASSETS = {
             ("death", [("d0", 0, 0, 0, ""), ("d1", 0, 0, 0, ""), ("d2", 0, 0, 0, ""),
                        ("d3", 0, 0, 0, ""), ("d4", 0, 0, 0, "dim"), ("d5", 0, 0, 0, "dim")],
              [140, 160, 150, 150, 220, 800]),
+        ],
+    },
+    "matriarca_de_la_manada": {
+        "size": 96,
+        "ground_row": 90,
+        "colors": MATRIARCH,
+        "embers": True,
+        # Brown rim light on the fur must not turn into ember orange.
+        "strict_embers": True,
+        # The ember cracks are thin: grow them on every pose, the base included.
+        "eye_base": True,
+        "eye_size": 0.8,
+        "eye_low": 200,
+        "eye_core": 0.5,
+        "glow_halo": True,
+        "brightness": 1.5,
+        "eye": True,
+        "despeckle": True,
+        "base": {"file": "matriarca_de_la_manada_base.jpeg", "scale": 0.047, "x": 6,
+                 "shadow_band": (450, 1720), "shadow_diff": 120,
+                 # Fewer cracks on the face so the head reads; the eye keeps its glow.
+                 "calm": ((6, 34, 27, 62), [(16, 44), (17, 44), (18, 44), (16, 45), (17, 45),
+                                            (18, 45)]),
+                 # A 2x2 eye with a hot core on a dark socket, and ivory fangs in the open
+                 # jaw, so the face reads at native scale.
+                 "patch": [(16, 43, "#2e222f"), (17, 43, "#2e222f"), (15, 44, "#2e222f"),
+                           (15, 45, "#2e222f"), (16, 46, "#2e222f"), (17, 46, "#2e222f"),
+                           (16, 44, "#f9c22b"), (17, 44, "#f9c22b"), (16, 45, "#f9c22b"),
+                           (17, 45, "#f9c22b"), (18, 44, "#fb6b1d"), (18, 45, "#fb6b1d"),
+                           (8, 54, "#c7dcd0"), (8, 55, "#c7dcd0"), (12, 54, "#c7dcd0"),
+                           (12, 55, "#c7dcd0"), (10, 56, "#c7dcd0")]},
+        "sheets": {
+            # Howl, howl peak, crouch, leap, bite, recover, then a rear-up flinch (hit).
+            "a": {"file": "matriarca_de_la_manada_poses_attack.jpeg", "scale": 0.2,
+                  "shadow_band": (300, 900),
+                  "anchor": "foot_right",
+                  # Leap, bite and recover reach past the canvas when anchored by the hind
+                  # foot: place them by hand.
+                  "poses": [(None, None, 0)] * 3 + [(3, 855, 0), (4, None, 0), (8, None, 0),
+                                                    (None, None, 0)]},
+            # Rearing in pain, stagger, collapse, crumbling, two ash heaps.
+            "d": {"file": "matriarca_de_la_manada_poses_death.jpeg", "scale": 0.155,
+                  "shadow_band": (300, 960),
+                  "count": 6, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 50, ""), ("base", 0, 1, 50, "flicker"),
+                      ("base", 0, 0, 0, "")],
+             [240, 200, 240, 200]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(6)],
+             [200, 260, 140, 90, 130, 160]),
+            ("hit", [("a6", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [140, 180]),
+            ("death", [("d0", 0, 0, 0, ""), ("d1", 0, 0, 0, ""), ("d2", 0, 0, 0, ""),
+                       ("d3", 0, 0, 0, "dim"), ("d4", 0, 0, 0, "dim"), ("d5", 0, 0, 0, "dim")],
+             [140, 150, 160, 180, 220, 800]),
         ],
     },
     "guerrero": {
@@ -545,6 +603,22 @@ def _mid(grid):
     return sum(cols) / len(cols)
 
 
+def _calm(grid, box, keep=()):
+    """Dim the embers inside box (x0, y0, x1, y1, inclusive) one step, except the keep pixels.
+
+    Hot cracks turn dim ember, ember turns dried blood, dim ember turns fur: the area keeps a
+    few warm cracks without reading as fire.
+    """
+    step = {EMBER_HOT: EMBER_DIM, EMBER: "#6e2727", "#cd683d": "#694f62", EMBER_DIM: "#45293f"}
+    x0, y0, x1, y1 = box
+    out = [row[:] for row in grid]
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if (x, y) not in keep and out[y][x] in step:
+                out[y][x] = step[out[y][x]]
+    return out
+
+
 def _halo(grid, colour=EMBER_DIM):
     """Ring every ember pixel with a dim ember on its dark 4-neighbours: light spilling out."""
     dark = {"#2e222f", "#3e3546", "#45293f"}
@@ -667,6 +741,9 @@ def build(name):
             poses[f"{key}{i}"] = _place(grid, size, x, top + len(alpha) - 1)
     if cfg.get("glow_halo"):
         poses = {k: _halo(v) for k, v in poses.items()}
+    if base_cfg.get("calm"):
+        box, keep = base_cfg["calm"]
+        poses["base"] = _calm(poses["base"], box, set(keep))
     frames, tags, n = [], [], 1
     for tag, specs, durations in cfg["frames"]:
         tags.append((tag, n, n + len(specs) - 1, durations))
