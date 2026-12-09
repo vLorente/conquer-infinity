@@ -6,8 +6,8 @@
 
 ```text
 You are my concept artist for a video game. In this session I will ask you for reference
-images, one creature or character at a time. Read this brief first, keep it for the whole
-session, and reply only "Ready" until I send the first request.
+images, one creature, character or background layer at a time. Read this brief first, keep
+it for the whole session, and reply only "Ready" until I send the first request.
 
 THE GAME
 "Conquer Infinity" is a dark-fantasy incremental action RPG. A lone hero marches across
