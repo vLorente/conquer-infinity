@@ -13,21 +13,23 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_main")
 
+[node name="CombatView" parent="." instance=ExtResource("3_combat_view")]
+layout_mode = 1
+
 [node name="Layout" type="HBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = -1
 anchor_right = 1.0
-anchor_bottom = 1.0
+anchor_bottom = 0.45
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_constants/separation = 0
 
 [node name="Left" type="VBoxContainer" parent="Layout"]
+custom_minimum_size = Vector2(640, 0)
 layout_mode = 2
 theme_override_constants/separation = 0
-
-[node name="CombatView" parent="Layout/Left" instance=ExtResource("3_combat_view")]
-layout_mode = 2
 
 [node name="CombatScroll" type="ScrollContainer" parent="Layout/Left"]
 layout_mode = 2

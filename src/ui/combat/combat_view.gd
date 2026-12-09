@@ -1,6 +1,6 @@
 class_name CombatView
 extends Control
-## Combat stage: a 320x180 pixel-art SubViewport shown at an integer scale.
+## Combat stage: a 480x270 pixel-art SubViewport shown at an integer scale.
 ##
 ## The project stretches the whole UI from a 1920x1080 base (canvas_items), so the screen scale
 ## is fractional at most window sizes. This view picks the largest whole number of screen pixels
@@ -9,7 +9,7 @@ extends Control
 ## touches game state.
 
 ## Native resolution of the combat stage, in art pixels (docs/art/m2 §1).
-const NATIVE_SIZE: Vector2 = Vector2(320, 180)
+const NATIVE_SIZE: Vector2 = Vector2(480, 270)
 ## Art scale at the 1920x1080 reference resolution.
 const REFERENCE_SCALE: float = 4.0
 ## Tolerance so a screen scale like 0.99999 still counts as x4 instead of x3.
