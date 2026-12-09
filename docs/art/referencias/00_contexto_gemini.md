@@ -80,6 +80,27 @@ OUTPUT RULES FOR EVERY IMAGE (unless I say otherwise)
   in later images of that subject.
 ```
 
+## Región del Bioma II
+
+Para las referencias del Bioma II (`docs/art/m3_jefes_y_defensa.md` §1: fondos, enemigos y minijefes de las zonas $101$–$200$), se pega el mismo prompt de arriba, pero cambiando el bloque `CURRENT REGION` por este:
+
+```text
+CURRENT REGION: BIOME II, "THE DROWNED FOREST" (zones 101-200)
+A forest flooded long ago by a great tide, now at night: rotten crooked trunks standing in
+still black water, tangled roots, low mist, mud and shallow pools, and small clusters of
+bioluminescent turquoise mushrooms and fireflies. Its creatures are the drowned and the
+things that grew in the water: a bloated drowned villager dripping black water, a long
+low amphibious lurker with crocodile jaws, the tall corpse of a pilgrim overgrown by a
+giant glowing mushroom, and a giant swamp horsefly. The scenery is cold, dark blue-green
+and desaturated; turquoise glow (#0eaf9b, #30e1b9, #8ff8e2) is the accent colour of the
+whole region, used only on eyes, gills, fungi and other glowing details. In this region
+the key light is cold and pale (blue-grey), still from the upper left.
+Extra palette families for this region:
+- cold blue-greens (water, moss, swamp skin): #313638, #374e4a, #547e64, #92a984, #b2ba90
+- night blues (sky, deep water): #323353, #484a77
+- turquoise glow: #0eaf9b, #30e1b9, #8ff8e2
+```
+
 ## Cómo añadir las imágenes al proyecto
 
 Cada `<asset>.md` explica al final sus nombres de archivo. La regla general es esta:
