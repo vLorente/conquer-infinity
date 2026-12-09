@@ -120,3 +120,47 @@ func test_requirement_from_other_class_fails() -> void:
 func test_empty_branch_fails() -> void:
 	var importer: PassiveNodesImporter = _import(["a,warrior,,minor,10,damage_pct,0.04,"])
 	assert_str(" ".join(importer.errors)).contains("empty branch")
+
+
+func _import_with_points(rows: PackedStringArray) -> PassiveNodesImporter:
+	var path: String = TEST_DIR.path_join("points.csv")
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(HEADER + ",branch_points\n" + "\n".join(rows) + "\n")
+	file.close()
+	var importer: PassiveNodesImporter = PassiveNodesImporter.new()
+	importer.import_table(CsvTable.load_file(path))
+	return importer
+
+
+func test_branch_points_import_and_default_to_zero() -> void:
+	var importer: PassiveNodesImporter = _import_with_points(
+		[
+			"a,warrior,might,minor,10,damage_pct,0.04,,",
+			"n,warrior,might,notable,1,seismic_impact,0.25,,5",
+			"m,warrior,might,mastery,-1,damage_pct,0.04,a,",
+		]
+	)
+	assert_array(importer.errors).is_empty()
+	var path: String = TEST_DIR.path_join("points.csv")
+	var table: PassiveNodeTable = PassiveNodesImporter.new().import_table(CsvTable.load_file(path))
+	var nodes: Dictionary[StringName, PassiveNodeDef] = table.build_nodes()
+	assert_int(nodes[&"n"].branch_points).is_equal(5)
+	assert_int(nodes[&"a"].branch_points).is_equal(0)
+
+
+func test_negative_branch_points_fail() -> void:
+	var importer: PassiveNodesImporter = _import_with_points(
+		["n,warrior,might,notable,1,seismic_impact,0.25,,-1"]
+	)
+	assert_str(" ".join(importer.errors)).contains("branch_points")
+
+
+func test_mastery_ignores_notables_and_keystones_of_its_branch() -> void:
+	var importer: PassiveNodesImporter = _import_with_points(
+		[
+			"a,warrior,might,minor,10,damage_pct,0.04,,",
+			"k,warrior,might,keystone,1,resolute_technique,0.6,,5",
+			"m,warrior,might,mastery,-1,damage_pct,0.04,a,",
+		]
+	)
+	assert_array(importer.errors).is_empty()

@@ -19,7 +19,20 @@ warrior,weapon_damage_base,5,Weapon damage at iLvl 1
 warrior,weapon_growth_t1,1.15,Weapon damage growth per iLvl in the initial tier
 warrior,weapon_growth_t2,1.072,Weapon damage growth per iLvl in the middle tier
 warrior,tree_damage_per_rank,0.04,Additive damage per passive tree rank
-warrior,rage_frenzy_mult,1.25,Average Rage/Frenzy damage multiplier
+warrior,attacks_per_sec_base,1,Automatic attacks per second before attack speed
+warrior,rage_max_base,100,Maximum Rage before affixes
+warrior,rage_per_hit_dealt,4,Rage per automatic hit dealt
+warrior,rage_per_hit_received,4,Rage per enemy hit received
+warrior,frenzy_sec_per_100_rage,4,Frenzy duration per 100 maximum Rage (seconds)
+warrior,frenzy_attack_speed_mult,2,Attack speed multiplier during Frenzy
+warrior,frenzy_damage_per_100_extra_rage,0.1,Damage during Frenzy per 100 maximum Rage above 100
+warrior,crit_chance_base,0.05,Base critical strike chance
+warrior,crit_multiplier_base,1.5,Base critical damage multiplier
+warrior,bleed_fraction_per_sec,0.2,Bleed damage per second per stack as a fraction of the critical hit
+warrior,bleed_duration_sec,4,Bleed stack duration (seconds)
+warrior,bleed_max_stacks,3,Maximum Bleed stacks per enemy
+warrior,crushing_blow_armor_fraction,0.1,Crushing Blow: share of total Armour added to each click on a boss
+warrior,seismic_impact_rage,5,Seismic Impact: Rage gained when its Bleed procs on a boss click
 warrior,xp_cost_base,5,XP cost of the first rank (C0)
 warrior,xp_cost_growth,1.12,XP cost growth per assigned rank (r)
 warrior,damage_per_class_point,0.04,Ascendancy damage per Class Point
