@@ -1,6 +1,6 @@
 # Referencias — Prompt de contexto para Gemini
 
-> **Uso:** se pega **al empezar cada sesión** de Gemini, antes de pedir cualquier imagen. Explica el juego, el estilo y las reglas que tiene que cumplir toda referencia. Después se pega el prompt de cada asset (`docs/art/referencias/<categoría>/<asset>.md`, con las mismas carpetas que `assets/`: `characters/`, `backgrounds/bioma_N/`, `enemies/bioma_N/`, `icons/`, `vfx/` y `ui/`). Va en inglés porque los modelos de imagen lo siguen mejor.
+> **Uso:** se pega **al empezar cada sesión** de Gemini, antes de pedir cualquier imagen. Explica el juego, el estilo y las reglas que tiene que cumplir toda referencia. Después se pega el prompt de cada asset (`docs/art/referencias/<categoría>/<asset>.md`, con las mismas carpetas que `assets/`: `characters/`, `backgrounds/bioma_N/`, `enemies/bioma_N/`, `bosses/`, `icons/`, `vfx/` y `ui/`). Va en inglés porque los modelos de imagen lo siguen mejor.
 >
 > **Fuentes:** `docs/art/00_direccion_de_arte.md` (tono, luz, paleta, ficha del Guerrero), `docs/art/README.md` (animaciones por tipo) y `docs/art/m2_combate_de_oleadas.md` (Bioma I y enemigos). Si cambian esos documentos, este prompt se actualiza.
 
@@ -82,7 +82,7 @@ OUTPUT RULES FOR EVERY IMAGE (unless I say otherwise)
 
 ## Región del Bioma II
 
-Para las referencias del Bioma II (`docs/art/m3_jefes_y_defensa.md` §1: fondos, enemigos y minijefes de las zonas $101$–$200$), se pega el mismo prompt de arriba, pero cambiando el bloque `CURRENT REGION` por este:
+Para las referencias del Bioma II (`docs/art/m3_jefes_y_defensa.md` §1 y §2: fondos, enemigos, minijefes y los Jefes de Área de las zonas $150$ y $200$), se pega el mismo prompt de arriba, pero cambiando el bloque `CURRENT REGION` por este:
 
 ```text
 CURRENT REGION: BIOME II, "THE DROWNED FOREST" (zones 101-200)
