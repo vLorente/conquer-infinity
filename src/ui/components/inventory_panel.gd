@@ -138,6 +138,8 @@ func describe(session: GameSession, item: Item) -> String:
 		if StringName(affix["stat"]) == &"added_damage":
 			var damage: BigNumber = session.curve.weapon_damage(item.ilvl)
 			value = _fmt(damage.mul_scalar_in_place(float(affix["value"])))
+		elif String(affix["stat"]) in AffixDef.FLAT_STATS:
+			value = String.num(float(affix["value"]), 1)
 		else:
 			value = String.num(float(affix["value"]) * 100.0, 1)
 		var key: String = "AFFIX_%s" % String(affix["id"]).to_upper()
