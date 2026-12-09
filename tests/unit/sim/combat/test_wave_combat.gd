@@ -198,12 +198,12 @@ func test_aggregate_in_miniboss_zone_pays_miniboss_rewards() -> void:
 
 func test_aggregate_starting_mid_enemy_keeps_partial_progress() -> void:
 	_setup()
-	var dps: float = _session.stats.passive_dps(_run).to_float()
+	var dps: float = _session.stats.expected_direct_dps(_run).to_float()
 	var life: float = _run.enemy_max_life.to_float()
 	_combat.advance_aggregate(0.5)
 	assert_float(_run.enemy_life.to_float()).is_equal_approx(life - dps * 0.5, 1e-6)
 	assert_float(_run.enemy_alive_sec).is_equal_approx(0.5, 1e-9)
-	_combat.advance_aggregate(life / dps - 0.5 + 0.01)
+	_combat.advance_aggregate(_session.stats.expected_kill_time(_run, _run.enemy_max_life) + 0.01)
 	assert_int(_run.kills_in_zone).is_equal(1)
 
 

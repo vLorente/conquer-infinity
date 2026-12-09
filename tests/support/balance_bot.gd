@@ -4,8 +4,10 @@ extends RefCounted
 ##
 ## Behaviour: clicks while the automatic attack is locked and while a boss barrier
 ## is up; assigns ranks with the default template; turns auto-equip on and spends
-## gold in the Gambling Shop on the item type with the lowest equipped item level
-## (empty slots first); after a defeat farms the previous zone for RETRY_SEC and then
+## gold in the Gambling Shop on the item type with the lowest item level, counting for
+## each type the higher of its equipped item level and the level it was last bought
+## at (empty slots first), so a type whose purchases were not equipped waits for the
+## next zones; after a defeat farms the previous zone for RETRY_SEC and then
 ## challenges the boss again.
 
 const FRAME_SEC: float = 0.25
@@ -21,6 +23,8 @@ var session: GameSession
 var boss_zone_reached_at: Dictionary[int, float] = {}
 var gambles: int = 0
 var _retry_at: float = -1.0
+## Item level of the last purchase per item type.
+var _bought_at: Dictionary[StringName, int] = {}
 var _click_budget: float = 0.0
 
 
@@ -70,8 +74,11 @@ func gear_lag() -> float:
 
 func _spend_gold() -> void:
 	while session.run.gold.gte(session.loot.gamble_cost()):
-		if session.loot.gamble(_weakest_type()) == null:
+		var item_type: StringName = _weakest_type()
+		var item: Item = session.loot.gamble(item_type)
+		if item == null:
 			return
+		_bought_at[item_type] = item.ilvl
 		gambles += 1
 
 
@@ -82,7 +89,7 @@ func _weakest_type() -> StringName:
 	for item_type: StringName in GAMBLE_TYPES:
 		for slot: StringName in InventoryState.slots_for_type(item_type):
 			var item: Item = inventory.equipped_item(slot)
-			var ilvl: int = 0 if item == null else item.ilvl
+			var ilvl: int = 0 if item == null else maxi(item.ilvl, _bought_at.get(item_type, 0))
 			if ilvl < lowest:
 				lowest = ilvl
 				best = item_type

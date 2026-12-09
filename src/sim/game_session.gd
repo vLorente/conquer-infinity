@@ -72,12 +72,15 @@ func advance(elapsed_sec: float, is_jump: bool) -> void:
 		combat.tick(elapsed_sec)
 
 
-## Ordered node ids of the default build for [param class_id]: minor nodes first,
-## then the Mastery node (used by automation and the balance tests).
+## Ordered node ids of the default build for [param class_id]: limited nodes in data
+## order, then the Mastery nodes. Keystones are left out: their penalty is the
+## player's choice (GDD Passive Tree §3.5). Used by automation and balance tests.
 func default_template(class_id: StringName = DEFAULT_CLASS) -> Array[StringName]:
 	var minors: Array[StringName] = []
 	var rest: Array[StringName] = []
 	for node: PassiveNodeDef in tree.nodes_of_class(class_id):
+		if node.is_keystone():
+			continue
 		if node.is_unlimited():
 			rest.append(node.id)
 		else:

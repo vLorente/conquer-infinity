@@ -6,6 +6,11 @@ extends RefCounted
 ## least min_time_per_enemy_sec (the speed ceiling of the balance model) and the
 ## waves wear the character down with the aggregate damage model.
 ##
+## The automatic attack lands discrete hits (GDD Classes §2): each hit builds Rage
+## towards Frenzy, may crit and crits apply Bleed. The damage left over by the hit
+## that kills a wave enemy carries to the next one, so on average discrete hits
+## match the continuous model of the aggregate jumps.
+##
 ## The last enemy of every Area Boss zone is the boss: 30 s DPS check, hit-by-hit
 ## attacks, evasion reduced by Exposure (clicks never miss) and, until the account
 ## first defeats that boss, a barrier to click down.
@@ -33,13 +38,21 @@ signal boss_defeated(zone: int)
 signal defeated(zone: int, reason: DefeatReason)
 ## Enemies killed by an aggregate jump in [param zone] (no per-kill signal there).
 signal enemies_farmed(zone: int, standard_kills: int, miniboss_kills: int)
+## An automatic hit or a click ([param from_click]) dealt [param damage].
+signal damage_dealt(damage: BigNumber, critical: bool, from_click: bool)
+## Frenzy started for [param duration_sec] seconds.
+signal frenzy_started(duration_sec: float)
+## Frenzy ended.
+signal frenzy_ended
+## A Bleed stack was applied; the current enemy now has [param stacks] stacks.
+signal bleed_applied(stacks: int)
 
 enum DefeatReason { DEATH, TIMER, BARRIER }
 
 ## Tolerance for float accumulation when comparing times.
 const TIME_EPSILON: float = 1e-6
-## Safety bound on kills resolved inside one fixed step.
-const MAX_KILLS_PER_STEP: int = 1000
+## Safety bound on events (hits, kills, expiries) resolved inside one fixed step.
+const MAX_EVENTS_PER_STEP: int = 1000
 ## Safety bound on deaths resolved inside one aggregate jump.
 const MAX_AGGREGATE_DEATHS: int = 100
 
@@ -55,6 +68,9 @@ var _rng: RngStreams
 var _state: RunState
 var _account: AccountState
 var _boss: BossFight
+var _attack: AttackState = AttackState.new()
+## Damage left over by the hit that emptied the current wave enemy, for the next one.
+var _overkill: BigNumber = BigNumber.zero()
 var _step_accumulator: float = 0.0
 ## Kills counted by the aggregate farming that is in progress.
 var _farmed_standard: int = 0
@@ -84,6 +100,7 @@ func set_state(state: RunState, account: AccountState) -> void:
 	_account = account
 	_step_accumulator = 0.0
 	_boss = null
+	_attack.reset()
 	if _state.kills_in_zone < 0 or _state.kills_in_zone >= enemies_to_clear():
 		_state.kills_in_zone = 0
 		_state.enemy_max_life = BigNumber.zero()
@@ -107,6 +124,11 @@ func is_miniboss() -> bool:
 		_curve.zone_encounter(_state.zone) == ZoneCurve.EncounterType.MINIBOSS
 		and _state.kills_in_zone == _enemies() - 1
 	)
+
+
+## Automatic attack state (Rage, Frenzy, Bleed). Read only: for the UI and tests.
+func attack_state() -> AttackState:
+	return _attack
 
 
 ## Current Area Boss fight, or null.
@@ -133,11 +155,12 @@ func tick(delta_sec: float) -> void:
 		_step(step)
 
 
-## Manual click. Never misses. On a boss it adds Exposure and, while the barrier is
-## up, counts towards breaking it instead of dealing damage.
+## Manual click. Never misses and may crit. On a boss it adds Exposure, adds Crushing
+## Blow damage and, while the barrier is up, counts towards breaking it instead of
+## dealing damage.
 func click() -> void:
 	if _boss == null:
-		_state.enemy_life.sub_in_place(_stats.click_damage(_state))
+		_state.enemy_life.sub_in_place(_click_hit(false))
 		_try_kill()
 		return
 	_boss.add_exposure(
@@ -149,7 +172,7 @@ func click() -> void:
 			_boss.phase = BossFight.Phase.BROKEN
 			boss_barrier_broken.emit(_state.zone)
 		return
-	_damage_boss(_stats.click_damage(_state))
+	_damage_boss(_click_hit(true))
 
 
 ## Enables or disables automatic advance to the next zone after a clear.
@@ -213,6 +236,7 @@ func advance_aggregate(elapsed_sec: float) -> void:
 	if _boss != null:
 		_step_accumulator = remaining
 		return
+	_attack.clear_bleeds()
 	for _i: int in MAX_AGGREGATE_DEATHS:
 		if remaining <= 0.0:
 			break
@@ -222,7 +246,7 @@ func advance_aggregate(elapsed_sec: float) -> void:
 	# Zone 1 cannot be survived (or the death bound was hit): the character keeps
 	# respawning and fighting, so the rest of the time farms without further deaths.
 	if remaining > 0.0:
-		_farm_rewards(remaining, _stats.passive_dps(_state))
+		_farm_rewards(remaining)
 	_auto_assign()
 
 
@@ -231,7 +255,7 @@ func _aggregate_farm(available_sec: float) -> float:
 	var loss: float = _defense.wave_net_loss_fraction(_state)
 	var survive_sec: float = INF if loss <= 0.0 else _state.life_fraction / loss
 	var farm_sec: float = minf(available_sec, survive_sec)
-	_farm_rewards(farm_sec, _stats.passive_dps(_state))
+	_farm_rewards(farm_sec)
 	_state.life_fraction = clampf(_state.life_fraction - loss * farm_sec, 0.0, 1.0)
 	if farm_sec >= available_sec:
 		return 0.0
@@ -240,18 +264,19 @@ func _aggregate_farm(available_sec: float) -> float:
 
 
 ## Aggregated kills of the current zone: partial cycle, whole cycles, remainder.
-func _farm_rewards(seconds: float, dps: BigNumber) -> void:
-	if dps.is_zero() or seconds <= 0.0:
+## Kill times use the expected value of Frenzy, crits and Bleed.
+func _farm_rewards(seconds: float) -> void:
+	if seconds <= 0.0 or _stats.passive_dps(_state).is_zero():
 		return
 	_farmed_standard = 0
 	_farmed_miniboss = 0
 	var zone: int = _state.zone
 	var cycle_size: int = _farm_cycle_size()
-	var remaining: float = _resolve_enemies(seconds, dps, cycle_size - _state.kills_in_zone)
+	var remaining: float = _resolve_enemies(seconds, cycle_size - _state.kills_in_zone)
 	var cycle_sec: float = 0.0
 	var reward_mult: float = 0.0
 	for index: int in cycle_size:
-		cycle_sec += _kill_time(_curve.enemy_life_at(_state.zone, index, _enemies()), dps)
+		cycle_sec += _kill_time(_curve.enemy_life_at(_state.zone, index, _enemies()))
 		reward_mult += _curve.reward_multiplier(_state.zone, index, _enemies())
 	var cycles: float = floorf(remaining / cycle_sec)
 	if cycles > 0.0:
@@ -261,11 +286,13 @@ func _farm_rewards(seconds: float, dps: BigNumber) -> void:
 		remaining -= cycles * cycle_sec
 		for index: int in cycle_size:
 			_count_farmed_kill(index, int(cycles))
-	remaining = _resolve_enemies(remaining, dps, cycle_size)
+	remaining = _resolve_enemies(remaining, cycle_size)
 	if _farmed_standard + _farmed_miniboss > 0:
 		enemies_farmed.emit(zone, _farmed_standard, _farmed_miniboss)
 	_state.enemy_alive_sec += remaining
-	_state.enemy_life.sub_in_place(dps.mul_scalar(remaining))
+	_state.enemy_life.sub_in_place(
+		_stats.expected_direct_dps(_state).mul_scalar_in_place(remaining)
+	)
 	if _state.enemy_life.is_negative():
 		_state.enemy_life = BigNumber.zero()
 
@@ -285,24 +312,75 @@ func _step(step: float) -> void:
 		return
 	if not _apply_wave_damage(step):
 		return
+	var received: float = step / _params.get_value(&"wave_hit_interval_sec")
+	_gain_rage(_stats.rage_per_hit_received(_state) * received)
 	var remaining: float = step
-	for _i: int in MAX_KILLS_PER_STEP:
-		var dps: BigNumber = _stats.passive_dps(_state)
-		var needed: float = _time_to_kill(dps)
-		if needed > remaining + TIME_EPSILON:
-			_state.enemy_alive_sec += remaining
-			_state.enemy_life.sub_in_place(dps.mul_scalar(remaining))
-			if _state.enemy_life.is_negative():
-				_state.enemy_life = BigNumber.zero()
+	for _i: int in MAX_EVENTS_PER_STEP:
+		if remaining <= TIME_EPSILON:
 			return
-		remaining = maxf(remaining - needed, 0.0)
-		_state.enemy_alive_sec += needed
-		_state.enemy_life = BigNumber.zero()
-		_on_enemy_killed()
+		remaining = maxf(remaining - _wave_event(remaining), 0.0)
 		if _boss != null:
 			_boss_step(remaining)
 			return
 	_step_accumulator += remaining
+
+
+## Advances the wave fight to its next event (hit, end of Frenzy, Bleed expiry or
+## kill) within [param available] seconds. Returns the seconds used.
+func _wave_event(available: float) -> float:
+	var auto: bool = _stats.has_auto_attack(_state)
+	var dt: float = _time_to_next_event(available, auto)
+	var bleed: BigNumber = _attack.bleed_total()
+	var alive: bool = _is_alive()
+	var bleed_kills: bool = false
+	if not alive:
+		var wait: float = _params.get_value(&"min_time_per_enemy_sec") - _state.enemy_alive_sec
+		dt = minf(dt, maxf(wait, 0.0))
+	elif not bleed.is_zero():
+		var bleed_sec: float = _state.enemy_life.div(bleed).to_float()
+		if bleed_sec <= dt:
+			dt = maxf(bleed_sec, 0.0)
+			bleed_kills = true
+	_state.enemy_alive_sec += dt
+	if bleed_kills:
+		_state.enemy_life = BigNumber.zero()
+	elif alive and not bleed.is_zero():
+		_state.enemy_life.sub_in_place(bleed.mul_scalar(dt))
+	_advance_attack(dt)
+	if auto and _attack.attack_timer <= TIME_EPSILON:
+		_attack.attack_timer += _attack_interval()
+		_wave_hit()
+	_finish_wave_enemy()
+	return dt
+
+
+## One automatic hit on a wave enemy. Hits that land while an emptied enemy waits for
+## the minimum time are lost, like the continuous model's damage in that wait.
+func _wave_hit() -> void:
+	if _is_alive():
+		_state.enemy_life.sub_in_place(_roll_hit(false))
+		if _state.enemy_life.is_negative():
+			_overkill = _state.enemy_life.negated()
+			_state.enemy_life = BigNumber.zero()
+	_gain_rage(_stats.rage_per_hit_dealt(_state))
+
+
+## Kills the wave enemy once its life is gone and it lived the minimum time. The
+## overkill of the hit that emptied it damages the next enemy (up to its life).
+func _finish_wave_enemy() -> void:
+	if _is_alive():
+		return
+	_state.enemy_life = BigNumber.zero()
+	var min_time: float = _params.get_value(&"min_time_per_enemy_sec")
+	if _state.enemy_alive_sec + TIME_EPSILON < min_time:
+		return
+	var overkill: BigNumber = _overkill
+	_overkill = BigNumber.zero()
+	_on_enemy_killed()
+	if _boss == null and not overkill.is_zero():
+		_state.enemy_life.sub_in_place(overkill)
+		if _state.enemy_life.is_negative():
+			_state.enemy_life = BigNumber.zero()
 
 
 ## Waves wear the character down (aggregate model). Returns false on death.
@@ -325,27 +403,154 @@ func _boss_step(seconds: float) -> void:
 		if _state.life_fraction <= 0.0:
 			_defeat(DefeatReason.DEATH)
 			return
+		_gain_rage(_stats.rage_per_hit_received(_state))
 	_state.life_fraction = minf(
 		_state.life_fraction + _stats.life_regen_fraction(_state) * seconds, 1.0
 	)
 	if _boss.is_barrier_up():
+		_advance_attack(seconds)
 		_boss.phase_time_left -= seconds
 		if _boss.phase_time_left <= TIME_EPSILON:
 			_defeat(DefeatReason.BARRIER)
 		return
-	# Passive attacks use the expected value of the hit chance (deterministic).
-	var dps: BigNumber = _stats.passive_dps(_state).mul_scalar_in_place(boss_hit_chance())
-	var kill_sec: float = INF if dps.is_zero() else _state.enemy_life.div(dps).to_float()
-	var fight_sec: float = minf(seconds, kill_sec)
-	_boss.time_left -= fight_sec
-	var damage: BigNumber = dps.mul_scalar(fight_sec)
-	if kill_sec <= seconds:
-		damage = _state.enemy_life.copy()  # exact kill, no float residue
-	_damage_boss(damage)
-	if _boss == null:
-		_step_accumulator += seconds - fight_sec
-	elif _boss.time_left <= TIME_EPSILON:
-		_defeat(DefeatReason.TIMER)
+	var remaining: float = seconds
+	for _i: int in MAX_EVENTS_PER_STEP:
+		if remaining <= TIME_EPSILON:
+			break
+		remaining = maxf(remaining - _boss_event(remaining), 0.0)
+		if _boss == null:
+			_step_accumulator += remaining
+			return
+		if _boss.is_barrier_up():
+			return
+		if _boss.time_left <= TIME_EPSILON:
+			_defeat(DefeatReason.TIMER)
+			return
+
+
+## Advances the boss fight to its next event within [param available] seconds and
+## returns the seconds used. Passive hits use the expected value of the hit chance
+## (deterministic); Bleed stops exactly at the barrier threshold or the kill.
+func _boss_event(available: float) -> float:
+	var auto: bool = _stats.has_auto_attack(_state)
+	var dt: float = minf(_time_to_next_event(available, auto), maxf(_boss.time_left, 0.0))
+	var bleed: BigNumber = _attack.bleed_total()
+	var to_breakpoint: BigNumber = _state.enemy_life.sub(_boss_breakpoint())
+	var bleed_breaks: bool = false
+	if not bleed.is_zero():
+		var bleed_sec: float = to_breakpoint.div(bleed).to_float()
+		if bleed_sec <= dt:
+			dt = maxf(bleed_sec, 0.0)
+			bleed_breaks = true
+	_boss.time_left -= dt
+	_advance_attack(dt)
+	if not bleed.is_zero():
+		_damage_boss(to_breakpoint if bleed_breaks else bleed.mul_scalar(dt))
+		if _boss == null or _boss.is_barrier_up():
+			return dt
+	if auto and _attack.attack_timer <= TIME_EPSILON:
+		_attack.attack_timer += _attack_interval()
+		var damage: BigNumber = _roll_hit(true)
+		_gain_rage(_stats.rage_per_hit_dealt(_state))
+		_damage_boss(damage)
+	return dt
+
+
+## Life at which the boss stops taking damage next: the barrier threshold before the
+## account's first victory, otherwise zero.
+func _boss_breakpoint() -> BigNumber:
+	if _boss.phase != BossFight.Phase.PENDING:
+		return BigNumber.zero()
+	return _state.enemy_max_life.mul_scalar(_params.get_value(&"boss_phase_life_fraction"))
+
+
+## Seconds to the next attack event within [param available]: the next hit, the end
+## of Frenzy or the next Bleed expiry.
+func _time_to_next_event(available: float, auto: bool) -> float:
+	var dt: float = available
+	if auto:
+		dt = minf(dt, maxf(_attack.attack_timer, 0.0))
+	if _attack.is_frenzied():
+		dt = minf(dt, _attack.frenzy_left)
+	return minf(dt, _attack.next_bleed_expiry())
+
+
+## Ages the attack timer, Frenzy and Bleed by [param seconds]. When Frenzy ends, the
+## swing in progress slows back down to the normal attack speed.
+func _advance_attack(seconds: float) -> void:
+	_attack.attack_timer = maxf(_attack.attack_timer - seconds, 0.0)
+	if _attack.advance_frenzy(seconds):
+		_attack.attack_timer *= _stats.frenzy_speed_mult()
+		frenzy_ended.emit()
+	_attack.advance_bleeds(seconds)
+
+
+## Seconds between automatic hits (Frenzy multiplies the attack speed).
+func _attack_interval() -> float:
+	var rate: float = _stats.attack_rate(_state)
+	if _attack.is_frenzied():
+		rate *= _stats.frenzy_speed_mult()
+	return INF if rate <= 0.0 else 1.0 / rate
+
+
+## Damage of one automatic hit: Frenzy bonus, expected boss hit chance and a crit
+## roll; crits apply Bleed.
+func _roll_hit(on_boss: bool) -> BigNumber:
+	var damage: BigNumber = _stats.hit_damage(_state)
+	if _attack.is_frenzied():
+		damage.mul_scalar_in_place(_stats.frenzy_damage_mult(_state))
+	if on_boss:
+		damage.mul_scalar_in_place(boss_hit_chance())
+	var critical: bool = _roll_crit()
+	if critical:
+		damage.mul_scalar_in_place(_stats.crit_multiplier(_state))
+		_apply_bleed(damage)
+	damage_dealt.emit(damage, critical, false)
+	return damage
+
+
+## Damage of one click: Crushing Blow on bosses, a crit roll (crits apply Bleed) and
+## Seismic Impact (Bleed and Rage on boss clicks).
+func _click_hit(on_boss: bool) -> BigNumber:
+	var damage: BigNumber = _stats.click_damage(_state)
+	if on_boss:
+		damage.add_in_place(_stats.crushing_blow_damage(_state))
+	var critical: bool = _roll_crit()
+	if critical:
+		damage.mul_scalar_in_place(_stats.crit_multiplier(_state))
+		_apply_bleed(damage)
+	var seismic: float = _stats.seismic_impact_chance(_state)
+	if on_boss and seismic > 0.0 and _rng.stream(RngStreams.COMBAT).randf() < seismic:
+		_apply_bleed(damage)
+		_gain_rage(_stats.seismic_impact_rage())
+	damage_dealt.emit(damage, critical, true)
+	return damage
+
+
+func _roll_crit() -> bool:
+	var chance: float = _stats.crit_chance(_state)
+	return chance > 0.0 and _rng.stream(RngStreams.COMBAT).randf() < chance
+
+
+## Adds a Bleed stack worth bleed_fraction of [param hit] per second.
+func _apply_bleed(hit: BigNumber) -> void:
+	_attack.add_bleed(
+		hit.mul_scalar(_stats.bleed_fraction(_state)),
+		_stats.bleed_duration(),
+		_stats.bleed_max_stacks()
+	)
+	bleed_applied.emit(_attack.bleed_stacks())
+
+
+## Adds Rage. When Frenzy starts, the swing in progress speeds up with it.
+func _gain_rage(amount: float) -> void:
+	if _attack.gain_rage(amount, _stats.max_rage(_state), _stats.frenzy_duration(_state)):
+		_attack.attack_timer /= _stats.frenzy_speed_mult()
+		frenzy_started.emit(_attack.frenzy_duration)
+
+
+func _is_alive() -> bool:
+	return not (_state.enemy_life.is_zero() or _state.enemy_life.is_negative())
 
 
 ## Applies [param damage] to the boss: raises the barrier at its threshold on the
@@ -368,13 +573,10 @@ func _damage_boss(damage: BigNumber) -> void:
 		_on_enemy_killed()
 
 
-## Seconds until the current enemy dies at [param dps], honouring the minimum time.
-func _time_to_kill(dps: BigNumber) -> float:
+## Expected seconds until the current enemy dies, honouring the minimum time.
+func _expected_time_to_kill() -> float:
 	var min_time: float = _params.get_value(&"min_time_per_enemy_sec") - _state.enemy_alive_sec
-	var damage_time: float = 0.0
-	if not _state.enemy_life.is_zero():
-		damage_time = INF if dps.is_zero() else _state.enemy_life.div(dps).to_float()
-	return maxf(maxf(min_time, damage_time), 0.0)
+	return maxf(_stats.expected_kill_time(_state, _state.enemy_life, min_time), 0.0)
 
 
 func _try_kill() -> void:
@@ -389,10 +591,10 @@ func _try_kill() -> void:
 
 ## Kills up to [param max_kills] enemies in order while time allows; returns time left.
 ## Enemies killed here farm the current zone (no zone advance, no boss).
-func _resolve_enemies(available_sec: float, dps: BigNumber, max_kills: int) -> float:
+func _resolve_enemies(available_sec: float, max_kills: int) -> float:
 	var remaining: float = available_sec
 	for _i: int in max_kills:
-		var needed: float = _time_to_kill(dps)
+		var needed: float = _expected_time_to_kill()
 		if needed > remaining + TIME_EPSILON:
 			break
 		remaining = maxf(remaining - needed, 0.0)
@@ -416,8 +618,8 @@ func _count_farmed_kill(index: int, count: int) -> void:
 		_farmed_standard += count
 
 
-func _kill_time(life: BigNumber, dps: BigNumber) -> float:
-	return maxf(_params.get_value(&"min_time_per_enemy_sec"), life.div(dps).to_float())
+func _kill_time(life: BigNumber) -> float:
+	return _stats.expected_kill_time(_state, life, _params.get_value(&"min_time_per_enemy_sec"))
 
 
 func _on_enemy_killed() -> void:
@@ -491,6 +693,8 @@ func _spawn_enemy() -> void:
 	_state.enemy_life = _state.enemy_max_life.copy()
 	_state.enemy_alive_sec = 0.0
 	_boss = null
+	_overkill = BigNumber.zero()
+	_attack.clear_bleeds()
 	if _is_boss_slot():
 		_boss = BossFight.start(
 			_params.get_value(&"area_boss_timer_sec"),

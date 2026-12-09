@@ -2,11 +2,14 @@ extends GdUnitTestSuite
 ## Tests for GameSession (src/sim/game_session.gd).
 
 
-func test_default_template_puts_mastery_last() -> void:
+func test_default_template_puts_masteries_last_and_skips_keystones() -> void:
 	var session: GameSession = SimFixtures.session()
 	var template: Array[StringName] = session.default_template()
-	assert_int(template.size()).is_equal(4)
-	assert_str(String(template[3])).is_equal("warrior_might_mastery")
+	assert_int(template.size()).is_equal(10)
+	assert_str(String(template[8])).is_equal("warrior_might_mastery")
+	assert_str(String(template[9])).is_equal("warrior_carnage_mastery")
+	assert_bool(&"warrior_seismic_impact" in template).is_true()
+	assert_bool(&"warrior_resolute_technique" in template).is_false()
 
 
 func test_snapshot_roundtrip_restores_progress() -> void:
