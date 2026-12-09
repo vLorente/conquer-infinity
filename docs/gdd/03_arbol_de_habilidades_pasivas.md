@@ -76,6 +76,28 @@ Ubicadas en los extremos exteriores del tablero. Ofrecen una **ventaja transform
 * **Efecto:** Rangos ilimitados de bonificación pequeña y temática de la rama (ej. `+1 % Daño Físico`, `+1 % Escudo de Energía`, `+0,5 % DPS al Clic`).
 * **Coste y persistencia:** Siguen la misma curva de coste exponencial del árbol y se reinician con el Prestigio (incluidos en las plantillas de auto-asignación).
 
+### 3.5. Árbol del Guerrero en la *Vertical Slice* (M4b)
+Árbol reducido de la *slice*, con $2$ ramas. Los valores viven en `data/source/passive_nodes.csv`.
+
+| Rama | Nodo | Tipo | Rangos | Efecto por rango | Requisito |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| *might* | Fuerza Bruta | Menor | $10$ | $+4\%$ de daño | — |
+| *might* | Ritmo de Batalla | Menor | $10$ | $+4\%$ de velocidad de ataque | — |
+| *might* | Manos Pesadas | Menor | $10$ | $+10\%$ de daño de clic | — |
+| *might* | **Técnica Resuelta** | *Keystone* | $1$ | Nunca falla contra jefes y $+60\%$ de daño multiplicativo; probabilidad crítica $0\%$ | $5$ puntos en *might* |
+| *might* | Maestría del Poderío | Maestría | ∞ | $+4\%$ de daño | Rama *might* completa |
+| *carnage* | Ojo del Carnicero | Menor | $10$ | $+0,5$ puntos de probabilidad crítica | — |
+| *carnage* | Golpe Brutal | Menor | $10$ | $+5\%$ al multiplicador crítico | — |
+| *carnage* | Heridas Abiertas | Menor | $10$ | $+8\%$ de daño de Sangrado | — |
+| *carnage* | Sed de Batalla | Menor | $10$ | $+5\%$ de Ira por golpe | — |
+| *carnage* | **Impacto Sísmico** | Notable | $1$ | Los clics en jefes tienen un $25\%$ de probabilidad de aplicar $1$ carga de Sangrado y generan $+5$ de Ira | $5$ puntos en *carnage* |
+| *carnage* | Maestría de la Carnicería | Maestría | ∞ | $+2\%$ al multiplicador crítico | Rama *carnage* completa |
+
+* Los requisitos de Notables y *Keystones* cuentan los rangos asignados en los Nodos Menores de su rama.
+* La Maestría exige todos los Nodos Menores de su rama al máximo; las Notables y las *Keystones* no cuentan.
+* La plantilla de auto-asignación por defecto incluye los Nodos Menores, *Impacto Sísmico* y las Maestrías, pero **no** las *Keystones*: renunciar a los críticos es decisión del jugador.
+* *Piel de Hierro* (Notable defensiva) llega con los Jefes Maestros y el Golpe Devastador, fuera de la *slice*.
+
 ## 4. Anillo Interior: Especializaciones y Ascendencias (Coste: Puntos de Clase)
 
 Situado en el núcleo central del tablero y **persistente entre prestigios** (guardado de forma independiente para cada arquetipo):

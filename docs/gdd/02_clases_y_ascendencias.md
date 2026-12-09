@@ -45,6 +45,18 @@ Arquetipo enfocado en la **resistencia, el escalado defensivo convertido en ataq
 ### Interacción con el Clic (Fases de Jefe)
 * **Golpe Aplastante:** Cada clic durante una fase de jefe escala con un porcentaje de la **Fuerza + Armadura Total** del Guerrero. Además, cada clic tiene probabilidad de aturdir brevemente la barra de canalización del jefe e infligir daño adicional proporcional a la vida máxima del enemigo.
 
+### Valores de la *Vertical Slice* (M4b)
+Concreción de la mecánica insignia para la *slice*. Los números viven en `data/source/balance_params.csv` y en la hoja de balance.
+
+* **Ataque automático:** golpes discretos a $1$ ataque por segundo de base, multiplicado por `(1 + % Velocidad de ataque)`. Cada golpe hace `Daño del arma · (1 + % Daño)`.
+* **Ira:** **$+4$** por golpe automático infligido y **$+4$** por golpe recibido (las oleadas golpean una vez por segundo y los Jefes de Área una vez cada $3\text{ s}$). El `% Ira por golpe` multiplica las dos fuentes. Los clics no generan Ira, salvo con *Impacto Sísmico*. Ira máxima base: **$100$**.
+* **Frenesí:** al llenarse la barra, el Guerrero entra en Frenesí: **velocidad de ataque $\times 2$** durante **$4\text{ s}$ por cada $100$ de Ira máxima**. La barra se vacía durante el Frenesí y no se gana Ira mientras dura. Cada $100$ de Ira máxima por encima de $100$ da **$+10\%$ de daño** durante el Frenesí. Con estadísticas base la barra se llena en $12,5\text{ s}$ y el multiplicador medio es **$\times 1,24$**, cerca del $\times 1,25$ fijo que usaba la hoja.
+* **Críticos:** probabilidad base **$5\%$** y multiplicador base **$\times 1,5$**. Los afijos y nodos suman puntos de probabilidad y `%` al multiplicador (`×1,5 + suma`). Los golpes automáticos y los clics pueden ser críticos.
+* **Sangrado:** cada crítico aplica $1$ carga que inflige el **$20\%$ del daño del golpe crítico por segundo durante $4\text{ s}$**, multiplicado por `(1 + % Daño de Sangrado)`. Tope base: **$3$ cargas** por enemigo; con el tope lleno, la carga nueva sustituye a la más antigua. Las cargas desaparecen al morir el enemigo.
+* **Daño sobrante:** el daño de más del golpe que mata a un enemigo de oleada pasa al siguiente, salvo mientras se espera el tiempo mínimo por enemigo. Así, en media, los golpes discretos rinden lo mismo que el modelo continuo.
+* ***Golpe Aplastante* (parcial):** cada clic contra un Jefe de Área suma el **$10\%$ de la Armadura total** a su daño. La Fuerza, el aturdimiento de la canalización y el daño proporcional a la vida máxima llegan en un bloque posterior.
+* **Modelo híbrido:** en combate activo y contra jefes, la Ira, el Frenesí, los críticos y el Sangrado se simulan golpe a golpe. El modelo agregado de oleadas (saltos de tiempo y offline) usa el valor esperado con las mismas fórmulas: fracción de tiempo en Frenesí, factor medio de crítico y Sangrado realizado según la vida de cada enemigo.
+
 ### Progresión de Prestigio y Ascendencia
 * **Ascendencia Base (Zonas 1–499 — *Coloso* / *Berserker*):**
   * Aumenta el tope máximo de Ira (200, 400, 600 puntos) y prolonga la duración del Frenesí.

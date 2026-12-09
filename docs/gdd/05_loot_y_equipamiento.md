@@ -190,14 +190,18 @@ Concreción del núcleo de loot para el Guerrero (zonas $1$–$200$). Los númer
 | **Tienda de Apuestas** | $50\%$ | $35\%$ | $15\%$ |
 
 ### 8.3. Afijos de la *Slice* (Tiers T10–T8, iLvl $1$–$249$)
-Solo afijos que ya tienen efecto en el juego; críticos, Ira/Frenesí y Sangrado llegan con las mecánicas del Guerrero, antes de los Únicos (M4b).
+Solo afijos que ya tienen efecto en el juego. Los de crítico, Ira y Sangrado llegan con las mecánicas del Guerrero (M4b).
 
 | Afijo | Tipo | T10 | T9 | T8 |
 | :--- | :--- | :--- | :--- | :--- |
 | **Daño físico añadido** (fracción del daño de arma de su iLvl) | Prefijo | $4$–$8\%$ | $8$–$12\%$ | $12$–$16\%$ |
 | **`%` Daño físico aumentado** | Prefijo | $4$–$8\%$ | $8$–$12\%$ | $12$–$16\%$ |
+| **`+` Ira máxima** (M4b) | Prefijo | $5$–$10$ | $10$–$15$ | $15$–$20$ |
+| **`%` Daño de Sangrado** (M4b) | Prefijo | $8$–$16\%$ | $16$–$24\%$ | $24$–$32\%$ |
 | **`%` Velocidad de ataque** | Sufijo | $2$–$4\%$ | $4$–$6\%$ | $6$–$8\%$ |
 | **`%` del DPS añadido al clic** | Sufijo | $2$–$4\%$ | $4$–$6\%$ | $6$–$8\%$ |
+| **Probabilidad de crítico** (puntos, M4b) | Sufijo | $1$–$2$ | $2$–$3$ | $3$–$4$ |
+| **`%` Multiplicador crítico** (M4b) | Sufijo | $5$–$10\%$ | $10$–$15\%$ | $15$–$20\%$ |
 
 * El Tier se elige al azar entre los que permite el iLvl y el valor al azar dentro del Tier.
 * **Multiplicador global de afijos:** los valores tirados se multiplican por `affix_value_mult` ($0,5$ en la calibración actual), palanca de balance de la hoja.
