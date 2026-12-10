@@ -29,6 +29,36 @@ func min_rarity_of(item_type: StringName) -> int:
 	return min_rarity.get(item_type, Item.Rarity.COMMON)
 
 
+## Keeps only items of [param item_type] of [param rarity] or better. Invalid
+## rarities are ignored.
+func set_min_rarity(item_type: StringName, rarity: int) -> void:
+	if rarity >= Item.Rarity.COMMON and rarity <= Item.Rarity.UNIQUE:
+		min_rarity[item_type] = rarity
+		touch()
+
+
+## Turns the item level rule on or off with its zone [param margin] (at least 0).
+func set_ilvl_rule(enabled: bool, margin: int) -> void:
+	ilvl_rule_enabled = enabled
+	ilvl_margin = maxi(margin, 0)
+	touch()
+
+
+## Adds or removes [param affix_id] from the wanted affixes.
+func set_affix_wanted(affix_id: StringName, wanted: bool) -> void:
+	if wanted and not affix_id in wanted_affixes:
+		wanted_affixes.append(affix_id)
+	elif not wanted:
+		wanted_affixes.erase(affix_id)
+	touch()
+
+
+## Sets the worst Tier (1–10) a wanted affix may have.
+func set_min_tier(tier: int) -> void:
+	min_tier = clampi(tier, 1, WORST_TIER)
+	touch()
+
+
 ## Records a change for views.
 func touch() -> void:
 	revision += 1

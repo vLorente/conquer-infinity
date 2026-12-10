@@ -68,36 +68,26 @@ func set_auto_equip(enabled: bool) -> void:
 
 ## Loot Filter: keeps only items of [param item_type] of [param rarity] or better.
 func set_filter_min_rarity(item_type: StringName, rarity: int) -> void:
-	if _running and rarity >= Item.Rarity.COMMON and rarity <= Item.Rarity.UNIQUE:
-		session.account.loot_filter.min_rarity[item_type] = rarity
-		session.account.loot_filter.touch()
+	if _running:
+		session.account.loot_filter.set_min_rarity(item_type, rarity)
 
 
 ## Loot Filter: turns the item level rule on or off, with its zone [param margin].
 func set_filter_ilvl_rule(enabled: bool, margin: int) -> void:
 	if _running:
-		session.account.loot_filter.ilvl_rule_enabled = enabled
-		session.account.loot_filter.ilvl_margin = maxi(margin, 0)
-		session.account.loot_filter.touch()
+		session.account.loot_filter.set_ilvl_rule(enabled, margin)
 
 
 ## Loot Filter: adds or removes [param affix_id] from the wanted affixes.
 func set_filter_affix_wanted(affix_id: StringName, wanted: bool) -> void:
-	if not _running:
-		return
-	var affixes: Array[StringName] = session.account.loot_filter.wanted_affixes
-	if wanted and not affix_id in affixes:
-		affixes.append(affix_id)
-	elif not wanted:
-		affixes.erase(affix_id)
-	session.account.loot_filter.touch()
+	if _running:
+		session.account.loot_filter.set_affix_wanted(affix_id, wanted)
 
 
 ## Loot Filter: worst Tier (1–10) a wanted affix may have.
 func set_filter_min_tier(tier: int) -> void:
 	if _running:
-		session.account.loot_filter.min_tier = clampi(tier, 1, LootFilterState.WORST_TIER)
-		session.account.loot_filter.touch()
+		session.account.loot_filter.set_min_tier(tier)
 
 
 ## Manual attack on the current enemy.
