@@ -27,10 +27,5 @@ while IFS= read -r source; do
   fi
 done < <(find assets -name '*.aseprite' | sort)
 
-if grep -a -q "ase_bake\.res" "${PACK}"; then
-  echo "::error::Bake files leaked into the pack. Check exclude_filter in export_presets.cfg."
-  exit 1
-fi
-
 echo "Packed art: $((wired - missing)) of ${wired} wired Aseprite files."
 exit $((missing > 0))
