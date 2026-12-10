@@ -298,3 +298,12 @@ Resultado con $8$ semillas:
 * **Muro:** $7$ partidas en el Jefe $150$ a los $68$–$72$ min y $1$ que llega a la zona $173$ a los $90$ min (mediana: zona $150$ a los ~$69$ min).
 
 Los Únicos apenas mueven la mediana: caen pocos ($1\%$ de los drops y $2\%$ de las apuestas) y la mayoría de sus efectos son situacionales.
+
+### 8.9. Calibración (M4b, Filtro de Botín)
+Sin cambios de parámetros. El bot de balance deja el filtro en sus valores por defecto (conserva todo): compra en la Tienda y equipa mejoras, así que el filtro no le aporta nada. El único efecto es que **desmantelar ya no da oro** (§7.2); solo afecta a los objetos que se desmantelan con el Alijo lleno.
+
+Resultado con $8$ semillas:
+* **Zona $50$:** sin cambios, entre $13,4$ y $17,4$ min (mediana ~$15,4$).
+* **Muro:** $6$ partidas en el Jefe $150$ a los $67$–$73$ min y $2$ que llegan a la zona $171$ a los $89$ min (mediana: zona $150$ a los ~$73$ min).
+
+El oro de desmantelar era marginal. Las diferencias en el muro vienen de que el oro disponible cambia el momento de las compras y, con él, la secuencia de objetos de cada semilla.
