@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://df7gpky2p8lrf"
+path="res://.godot/imported/frenesi.aseprite-88013f6a54e296943c9ba47eabbe073b.res"
+
+[deps]
+
+source_file="res://assets/vfx/frenesi.aseprite"
+dest_files=["res://.godot/imported/frenesi.aseprite-88013f6a54e296943c9ba47eabbe073b.res"]
+
+[params]
+

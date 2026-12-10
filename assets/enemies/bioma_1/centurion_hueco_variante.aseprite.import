@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cfrc8ako4aatg"
+path="res://.godot/imported/centurion_hueco_variante.aseprite-89e83ac9af059ce089a36dd4b478a376.res"
+
+[deps]
+
+source_file="res://assets/enemies/bioma_1/centurion_hueco_variante.aseprite"
+dest_files=["res://.godot/imported/centurion_hueco_variante.aseprite-89e83ac9af059ce089a36dd4b478a376.res"]
+
+[params]
+

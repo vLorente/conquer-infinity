@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://yxidxlluk01u"
+path="res://.godot/imported/estado_frenesi.aseprite-2144a1b016e55fbd2af8bba848314160.res"
+
+[deps]
+
+source_file="res://assets/icons/estados/estado_frenesi.aseprite"
+dest_files=["res://.godot/imported/estado_frenesi.aseprite-2144a1b016e55fbd2af8bba848314160.res"]
+
+[params]
+

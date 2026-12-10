@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://byeaktygt0xtr"
+path="res://.godot/imported/reina_de_la_colmena.aseprite-ca6f873197281a621f276f25240d8eae.res"
+
+[deps]
+
+source_file="res://assets/enemies/bioma_2/reina_de_la_colmena.aseprite"
+dest_files=["res://.godot/imported/reina_de_la_colmena.aseprite-ca6f873197281a621f276f25240d8eae.res"]
+
+[params]
+

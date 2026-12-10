@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cor3pp4bcckut"
+path="res://.godot/imported/abominacion_de_carrona.aseprite-75a6c417cad530a4e5262cae72e73dcc.res"
+
+[deps]
+
+source_file="res://assets/enemies/bioma_1/abominacion_de_carrona.aseprite"
+dest_files=["res://.godot/imported/abominacion_de_carrona.aseprite-75a6c417cad530a4e5262cae72e73dcc.res"]
+
+[params]
+

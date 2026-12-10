@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bmtmfih6kfgur"
+path="res://.godot/imported/coloso_del_cieno.aseprite-4c021c9c663dc3c94c07b300d6f6f98c.res"
+
+[deps]
+
+source_file="res://assets/enemies/bioma_2/coloso_del_cieno.aseprite"
+dest_files=["res://.godot/imported/coloso_del_cieno.aseprite-4c021c9c663dc3c94c07b300d6f6f98c.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://ddjids8gmqic8"
+path="res://.godot/imported/barquero_ahogado_variante.aseprite-85974cf28cd527aba5d7ead2d65335d7.res"
+
+[deps]
+
+source_file="res://assets/enemies/bioma_2/barquero_ahogado_variante.aseprite"
+dest_files=["res://.godot/imported/barquero_ahogado_variante.aseprite-85974cf28cd527aba5d7ead2d65335d7.res"]
+
+[params]
+

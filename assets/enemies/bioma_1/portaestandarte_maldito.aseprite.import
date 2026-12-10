@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bnmsbseudmde"
+path="res://.godot/imported/portaestandarte_maldito.aseprite-704441dc5905e4939ac7a305a5a45b55.res"
+
+[deps]
+
+source_file="res://assets/enemies/bioma_1/portaestandarte_maldito.aseprite"
+dest_files=["res://.godot/imported/portaestandarte_maldito.aseprite-704441dc5905e4939ac7a305a5a45b55.res"]
+
+[params]
+

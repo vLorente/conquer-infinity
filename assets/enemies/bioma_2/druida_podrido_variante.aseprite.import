@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://ck7c3mp73r4f1"
+path="res://.godot/imported/druida_podrido_variante.aseprite-4c6cf15006ecff887ce8f2a4d185135e.res"
+
+[deps]
+
+source_file="res://assets/enemies/bioma_2/druida_podrido_variante.aseprite"
+dest_files=["res://.godot/imported/druida_podrido_variante.aseprite-4c6cf15006ecff887ce8f2a4d185135e.res"]
+
+[params]
+
