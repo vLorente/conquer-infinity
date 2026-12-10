@@ -9,7 +9,8 @@ and each one is fitted and centred in a square canvas. Enclosed background stays
 Usage:
     uv run --with pillow --with numpy python tools/art/icons_to_sprite.py SHEET OUT_DIR
 
-SHEET is a key of SHEETS below, or "ranuras" (empty equipment slots from the tier-1 icons).
+SHEET is a key of SHEETS below, "ranuras" (empty equipment slots from the tier-1 icons) or
+"tooltip" (item tooltip frames and separator, docs/art/referencias/ui/ui_m4.md).
 OUT_DIR gets <icon>.png (1x) and sheet.png (4x preview).
 """
 
@@ -669,6 +670,113 @@ def build(name):
     return [(label, grids[label]) for label, _ in icons if label not in skip]
 
 
+TOOLTIP = {
+    "file": "ui_m4/ui_m4_tooltip.jpeg",
+    # Four frames (common, magic, rare, unique) and one separator, read at a common size.
+    "frame": (100, 82), "separator": (200, None), "brightness": 1.25,
+    "iron": ["#2e222f", "#3e3546", "#45293f", "#625565", "#694f62", "#7f708a", "#9babb2"],
+    # Riveted corner cap and separator end cap (px, outline included).
+    "cap": 12, "separator_cap": 8,
+}
+
+
+def _mode(cells):
+    """Most common value, transparent pixels included."""
+    return max(set(cells), key=cells.count)
+
+
+def _frame_majority(grids):
+    """Per-pixel majority of the same frame read several times: denoises the downscale
+    without redrawing it."""
+    h, w = len(grids[0]), len(grids[0][0])
+    return [[_mode([g[y][x] for g in grids]) for x in range(w)] for y in range(h)]
+
+
+# One bar construction for every side of the tooltip frame and the separator, outside in:
+# outline, rim, lit ridge, rim, shade (the reference's top bar, read as ring majorities).
+BAR = ["#2e222f", "#625565", "#7f708a", "#625565", "#3e3546"]
+
+
+def _square_cap(grid, size, outline="#2e222f", tame=("#9babb2", "#7f708a")):
+    """The read top-left corner cap as a clean square: outline ring, holes filled from their
+    neighbours, the brightest highlight toned down so the rarity line stays the lightest
+    value of the frame."""
+    cap = [[tame[1] if c == tame[0] else c for c in row[:size]] for row in grid[:size]]
+    for y in range(size):
+        for x in range(size):
+            if y in (0, size - 1) or x in (0, size - 1):
+                cap[y][x] = outline
+            elif cap[y][x] in (".", "E"):
+                near = [cap[j][i] for j, i in ((y - 1, x), (y, x - 1), (y + 1, x), (y, x + 1))]
+                cap[y][x] = _mode([c for c in near if c not in (".", "E")] or [outline])
+    return cap
+
+
+def _corners(out, cap):
+    """Stamp cap in the top-left corner and its mirrors in the other three."""
+    h, w, n = len(out), len(out[0]), len(cap)
+    for y in range(n):
+        for x in range(n):
+            c = cap[y][x]
+            out[y][x] = out[y][w - 1 - x] = out[h - 1 - y][x] = out[h - 1 - y][w - 1 - x] = c
+    return out
+
+
+def _riveted(grid, edge, cap, inset=1, body="#2e222f"):
+    """Tooltip frame (9-slice), cut to the caps plus a 2 px stretch: every side the same
+    iron bar (BAR, inset px in from the canvas edge, under the caps' outer edge), the 1 px
+    rarity line flush inside it, a flat body, and the read corner cap squared and mirrored
+    to the four corners."""
+    n = 2 * cap + 2
+    out = [["." for _ in range(n)] for _ in range(n)]
+    rings = BAR + [edge]
+    for y in range(n):
+        for x in range(n):
+            d = min(x, y, n - 1 - x, n - 1 - y) - inset
+            out[y][x] = "." if d < 0 else rings[d] if d < len(rings) else body
+    return _corners(out, _square_cap(grid, cap))
+
+
+def _separator(grid, cap, inset=2):
+    """Section separator (3-slice), cut to its end caps plus a 2 px stretch: the frame's bar
+    (outline, rim, ridge, rim, outline) between the read left cap, squared and mirrored."""
+    rows = [row for row in grid if any(c != "." for c in row)]
+    end = _square_cap(rows, cap)
+    w = 2 * cap + 2
+    bar = [BAR[0], BAR[1], BAR[2], BAR[3], BAR[0]]
+    out = [["." for _ in range(w)] for _ in range(cap)]
+    for d, c in enumerate(bar):
+        out[inset + d] = [c] * w
+    for y in range(cap):
+        out[y][:cap] = end[y]
+        out[y][w - cap:] = end[y][::-1]
+    return out
+
+
+def build_tooltip():
+    """The item tooltip frame per rarity and the section separator, as (name, grid)."""
+    cfg = TOOLTIP
+    img = Image.open(REF / cfg["file"]).convert("RGB")
+    img = ImageEnhance.Contrast(img).enhance(1.15)
+    mask_src = np.asarray(img).astype(float)
+    img = ImageEnhance.Brightness(img).enhance(cfg["brightness"])
+    objects = _groups(_mask(mask_src), reach=2)
+    if len(objects) != 5:
+        raise SystemExit(f"tooltip: found {len(objects)} objects, expected 5")
+    frames = []
+    for m, (edge, _) in zip(objects[:4], RARITY.values()):
+        col, alpha = _fit_exact(img, m, *cfg["frame"])
+        grid = _snap_open(col, alpha, cfg["iron"] + [edge])
+        frames.append([["E" if c == edge else c for c in row] for row in grid])
+    frame = _frame_majority(frames)
+    out = [(f"tooltip_objeto_{rarity}", _riveted(frame, edge, cfg["cap"]))
+           for rarity, (edge, _) in RARITY.items()]
+    col, alpha = _fit_exact(img, objects[4], *cfg["separator"])
+    out.append(("separador_objeto",
+                _separator(_snap_open(col, alpha, cfg["iron"]), cfg["separator_cap"])))
+    return out
+
+
 def _slot(grid, shape="#2e222f", lip="#45293f", inset=1):
     """Empty equipment slot: the icon's silhouette sunk into the cell, lit on its lower right.
     Kept inset px off the canvas edge, which lies on the cell's rarity edge."""
@@ -686,13 +794,16 @@ def _slot(grid, shape="#2e222f", lip="#45293f", inset=1):
 def main(argv):
     """Write every icon as a 1x PNG and a 4x preview sheet on the game's dark background.
 
-    The pseudo-sheet "ranuras" writes the empty-slot silhouettes of the tier-1 equipment.
+    The pseudo-sheet "ranuras" writes the empty-slot silhouettes of the tier-1 equipment;
+    "tooltip" writes the item tooltip frames and the section separator.
     """
     out = Path(argv[2])
     out.mkdir(parents=True, exist_ok=True)
     if argv[1] == "ranuras":
         icons = [("ranura_" + label.removesuffix("_t1"), _slot(grid))
                  for label, grid in build("equipo_t1")]
+    elif argv[1] == "tooltip":
+        icons = build_tooltip()
     else:
         icons = build(argv[1])
     ims = [_to_image(grid) for _, grid in icons]

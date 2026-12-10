@@ -57,12 +57,33 @@ func test_empty_cell_has_no_tooltip() -> void:
 	assert_object(cell.tooltip_panel()).is_null()
 
 
-func test_tooltip_carries_the_name_and_lines() -> void:
+func test_tooltip_shows_the_header_then_the_affixes() -> void:
 	var cell: ItemCell = auto_free(ItemCell.new())
-	cell.show_item(_item(&"ring", 5, Item.Rarity.RARE), "Iron Ring", ["Rare, iLvl 5", "+3 Armour"])
+	var affixes: PackedStringArray = ["+3 Armour", "+2% Life"]
+	cell.show_item(_item(&"ring", 5, Item.Rarity.RARE), "Iron Ring", "Rare, iLvl 5", "", affixes)
 	assert_str(String(cell.theme_type_variation)).is_equal("ItemCellRare")
 	var panel: PanelContainer = cell.tooltip_panel()
 	assert_str(String(panel.theme_type_variation)).is_equal("ItemTooltipRare")
 	var box: VBoxContainer = panel.get_child(0)
-	assert_int(box.get_child_count()).is_equal(3)
-	assert_str((box.get_child(0) as Label).text).is_equal("Iron Ring")
+	# Header, separator, two affixes: no effect block for an item that is not Unique.
+	assert_int(box.get_child_count()).is_equal(4)
+	var titles: VBoxContainer = box.get_child(0).get_child(1)
+	var title: Label = titles.get_child(0)
+	assert_str(title.text).is_equal("Iron Ring")
+	assert_str(String(title.theme_type_variation)).is_equal("ItemNameRare")
+	assert_str(String((titles.get_child(1) as Label).theme_type_variation)).is_equal("ItemSubtitle")
+	assert_object(box.get_child(1)).is_instanceof(NinePatchRect)
+	assert_str(String((box.get_child(3) as Label).theme_type_variation)).is_equal("ItemAffix")
+
+
+func test_unique_effect_gets_its_own_block() -> void:
+	var cell: ItemCell = auto_free(ItemCell.new())
+	var item: Item = _item(&"ring", 5, Item.Rarity.UNIQUE, &"eternal_loop_seal")
+	cell.show_item(item, "Seal", "Unique, iLvl 5", "Loops forever", ["+1 Armour"])
+	var box: VBoxContainer = cell.tooltip_panel().get_child(0)
+	# Header, separator, effect, separator, affix.
+	assert_int(box.get_child_count()).is_equal(5)
+	var effect: Label = box.get_child(2)
+	assert_str(effect.text).is_equal("Loops forever")
+	assert_str(String(effect.theme_type_variation)).is_equal("ItemEffect")
+	assert_object(box.get_child(3)).is_instanceof(NinePatchRect)

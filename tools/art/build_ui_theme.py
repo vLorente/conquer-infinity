@@ -32,7 +32,11 @@ TEXTURES = {
 RARITIES = {"comun": "Common", "magica": "Magic", "rara": "Rare", "unica": "Unique"}
 for _r in RARITIES:
     TEXTURES[f"celda_{_r}"] = (3, 2)
-    TEXTURES[f"tooltip_objeto_{_r}"] = (3, 3, 3, 14)
+    TEXTURES[f"tooltip_objeto_{_r}"] = (12, 11)
+# Item tooltip text: the name in its rarity colour, then the colour of each kind of line.
+RARITY_COLOURS = {"comun": "#c7dcd0", "magica": "#4d9be6", "rara": "#f9c22b",
+                  "unica": "#fb6b1d"}
+TOOLTIP_LINES = {"ItemSubtitle": "#9babb2", "ItemEffect": "#f79617", "ItemAffix": "#8fd3ff"}
 ICONS = ["interruptor_on", "interruptor_off"]
 FONTS = {"text": "monogram-extended.ttf", "numbers": "m6x11plus.ttf"}
 
@@ -141,13 +145,18 @@ def main():
         props.append(f'{variation}/base_type = &"ProgressBar"')
         style(variation, "background", bg)
         style(variation, "fill", fill)
-    # Inventory cells (the icon sits on the tinted centre) and item tooltips (the item name
-    # goes on the rarity header, so content starts inside the border, not under the header).
+    # Inventory cells (the icon sits on the tinted centre), item tooltips (a riveted frame
+    # edged in the rarity colour) and the item name in its rarity colour.
     for rarity, suffix in RARITIES.items():
         props.append(f'ItemCell{suffix}/base_type = &"PanelContainer"')
         style(f"ItemCell{suffix}", "panel", f"celda_{rarity}")
         props.append(f'ItemTooltip{suffix}/base_type = &"PanelContainer"')
         style(f"ItemTooltip{suffix}", "panel", f"tooltip_objeto_{rarity}")
+        props += [f'ItemName{suffix}/base_type = &"Label"',
+                  f"ItemName{suffix}/colors/font_color = {_color(RARITY_COLOURS[rarity])}"]
+    for variation, hex_ in TOOLTIP_LINES.items():
+        props += [f'{variation}/base_type = &"Label"',
+                  f"{variation}/colors/font_color = {_color(hex_)}"]
     # Damage numbers: the numbers font, outlined.
     for variation, size, hex_ in (("DamageNormal", 36, "#c7dcd0"),
                                   ("DamageCritical", 54, "#f9c22b"),

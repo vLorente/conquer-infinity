@@ -226,14 +226,14 @@ content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="sb_tooltip_objeto_comun"]
 texture = ExtResource("tex_tooltip_objeto_comun")
-texture_margin_left = 9.0
-texture_margin_top = 42.0
-texture_margin_right = 9.0
-texture_margin_bottom = 9.0
-content_margin_left = 9.0
-content_margin_top = 9.0
-content_margin_right = 9.0
-content_margin_bottom = 9.0
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 36.0
+content_margin_left = 33.0
+content_margin_top = 33.0
+content_margin_right = 33.0
+content_margin_bottom = 33.0
 
 [sub_resource type="StyleBoxTexture" id="sb_celda_magica"]
 texture = ExtResource("tex_celda_magica")
@@ -248,14 +248,14 @@ content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="sb_tooltip_objeto_magica"]
 texture = ExtResource("tex_tooltip_objeto_magica")
-texture_margin_left = 9.0
-texture_margin_top = 42.0
-texture_margin_right = 9.0
-texture_margin_bottom = 9.0
-content_margin_left = 9.0
-content_margin_top = 9.0
-content_margin_right = 9.0
-content_margin_bottom = 9.0
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 36.0
+content_margin_left = 33.0
+content_margin_top = 33.0
+content_margin_right = 33.0
+content_margin_bottom = 33.0
 
 [sub_resource type="StyleBoxTexture" id="sb_celda_rara"]
 texture = ExtResource("tex_celda_rara")
@@ -270,14 +270,14 @@ content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="sb_tooltip_objeto_rara"]
 texture = ExtResource("tex_tooltip_objeto_rara")
-texture_margin_left = 9.0
-texture_margin_top = 42.0
-texture_margin_right = 9.0
-texture_margin_bottom = 9.0
-content_margin_left = 9.0
-content_margin_top = 9.0
-content_margin_right = 9.0
-content_margin_bottom = 9.0
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 36.0
+content_margin_left = 33.0
+content_margin_top = 33.0
+content_margin_right = 33.0
+content_margin_bottom = 33.0
 
 [sub_resource type="StyleBoxTexture" id="sb_celda_unica"]
 texture = ExtResource("tex_celda_unica")
@@ -292,14 +292,14 @@ content_margin_bottom = 6.0
 
 [sub_resource type="StyleBoxTexture" id="sb_tooltip_objeto_unica"]
 texture = ExtResource("tex_tooltip_objeto_unica")
-texture_margin_left = 9.0
-texture_margin_top = 42.0
-texture_margin_right = 9.0
-texture_margin_bottom = 9.0
-content_margin_left = 9.0
-content_margin_top = 9.0
-content_margin_right = 9.0
-content_margin_bottom = 9.0
+texture_margin_left = 36.0
+texture_margin_top = 36.0
+texture_margin_right = 36.0
+texture_margin_bottom = 36.0
+content_margin_left = 33.0
+content_margin_top = 33.0
+content_margin_right = 33.0
+content_margin_bottom = 33.0
 
 [sub_resource type="StyleBoxEmpty" id="sb_empty"]
 
@@ -398,18 +398,32 @@ ItemCellCommon/base_type = &"PanelContainer"
 ItemCellCommon/styles/panel = SubResource("sb_celda_comun")
 ItemTooltipCommon/base_type = &"PanelContainer"
 ItemTooltipCommon/styles/panel = SubResource("sb_tooltip_objeto_comun")
+ItemNameCommon/base_type = &"Label"
+ItemNameCommon/colors/font_color = Color(0.7804, 0.8627, 0.8157, 1)
 ItemCellMagic/base_type = &"PanelContainer"
 ItemCellMagic/styles/panel = SubResource("sb_celda_magica")
 ItemTooltipMagic/base_type = &"PanelContainer"
 ItemTooltipMagic/styles/panel = SubResource("sb_tooltip_objeto_magica")
+ItemNameMagic/base_type = &"Label"
+ItemNameMagic/colors/font_color = Color(0.302, 0.6078, 0.902, 1)
 ItemCellRare/base_type = &"PanelContainer"
 ItemCellRare/styles/panel = SubResource("sb_celda_rara")
 ItemTooltipRare/base_type = &"PanelContainer"
 ItemTooltipRare/styles/panel = SubResource("sb_tooltip_objeto_rara")
+ItemNameRare/base_type = &"Label"
+ItemNameRare/colors/font_color = Color(0.9765, 0.7608, 0.1686, 1)
 ItemCellUnique/base_type = &"PanelContainer"
 ItemCellUnique/styles/panel = SubResource("sb_celda_unica")
 ItemTooltipUnique/base_type = &"PanelContainer"
 ItemTooltipUnique/styles/panel = SubResource("sb_tooltip_objeto_unica")
+ItemNameUnique/base_type = &"Label"
+ItemNameUnique/colors/font_color = Color(0.9843, 0.4196, 0.1137, 1)
+ItemSubtitle/base_type = &"Label"
+ItemSubtitle/colors/font_color = Color(0.6078, 0.6706, 0.698, 1)
+ItemEffect/base_type = &"Label"
+ItemEffect/colors/font_color = Color(0.9686, 0.5882, 0.0902, 1)
+ItemAffix/base_type = &"Label"
+ItemAffix/colors/font_color = Color(0.5608, 0.8275, 1, 1)
 DamageNormal/base_type = &"Label"
 DamageNormal/fonts/font = ExtResource("font_numbers")
 DamageNormal/font_sizes/font_size = 36

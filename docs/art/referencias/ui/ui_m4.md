@@ -107,7 +107,7 @@ may not touch or overlap.
 
 Se adjuntan la hoja de paneles del M2 (`docs/art/referencias/ui/img/ui_m2/ui_m2_paneles.jpeg`) y la del M4 (`docs/art/referencias/ui/img/ui_m4/ui_m4_inventario.jpeg`), para que el hierro y los colores sean los mismos. Si se quiere, también la hoja de *cards* de la inspiración, como guía de limpieza y proporciones.
 
-**Al guardarla:** `docs/art/referencias/ui/img/ui_m4/ui_m4_tooltip.png`. Avísame con "referencia del tooltip lista".
+**Al guardarla:** `docs/art/referencias/ui/img/ui_m4/ui_m4_tooltip.jpeg`. Avísame con "referencia del tooltip lista".
 
 ## Cómo añadir las imágenes al proyecto
 

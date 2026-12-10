@@ -13,12 +13,6 @@ const RARITY_KEYS: Dictionary[int, String] = {
 	Item.Rarity.RARE: "RARITY_RARE",
 	Item.Rarity.UNIQUE: "RARITY_UNIQUE",
 }
-const RARITY_COLORS: Dictionary[int, Color] = {
-	Item.Rarity.COMMON: Color(0.9, 0.9, 0.9),
-	Item.Rarity.MAGIC: Color(0.45, 0.6, 1.0),
-	Item.Rarity.RARE: Color(1.0, 0.85, 0.3),
-	Item.Rarity.UNIQUE: Color(1.0, 0.55, 0.15),
-}
 
 var _style: NumberStyle
 var _since_refresh: float = REFRESH_INTERVAL_SEC
@@ -115,7 +109,7 @@ func _rebuild(session: GameSession) -> void:
 		if item == null:
 			cell.show_empty(slot)
 		else:
-			cell.show_item(item, item_name(item), item_lines(session, item))
+			show_in(cell, session, item)
 		_equipped_box.add_child(cell)
 	for child: Node in _stash_box.get_children():
 		child.queue_free()
@@ -131,14 +125,14 @@ func _rebuild(session: GameSession) -> void:
 func _stash_row(session: GameSession, item: Item) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	var cell: ItemCell = ItemCell.new()
-	cell.show_item(item, item_name(item), item_lines(session, item))
+	show_in(cell, session, item)
 	cell.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(cell)
 	var label: Label = Label.new()
 	label.text = (tr("UI_ITEM_HEADER").format(
 		{"name": item_name(item), "rarity": tr(RARITY_KEYS[item.rarity]), "ilvl": item.ilvl}
 	))
-	label.modulate = RARITY_COLORS[item.rarity]
+	label.theme_type_variation = ItemCell.variation("ItemName", item.rarity)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
@@ -162,19 +156,34 @@ func item_name(item: Item) -> String:
 	return tr("ITEM_BASE_%s" % String(item.base_id).to_upper())
 
 
-## Tooltip lines of [param item]: rarity and item level, Unique effect and affixes.
-func item_lines(session: GameSession, item: Item) -> PackedStringArray:
-	var lines: PackedStringArray = [
-		tr("UI_ITEM_RARITY_LEVEL").format(
-			{"rarity": tr(RARITY_KEYS[item.rarity]), "ilvl": item.ilvl}
-		)
-	]
+## Shows [param item] in [param cell] with its tooltip text.
+func show_in(cell: ItemCell, session: GameSession, item: Item) -> void:
+	cell.show_item(
+		item, item_name(item), item_subtitle(item), item_effect(item), item_affixes(session, item)
+	)
+
+
+## Rarity and item level of [param item].
+func item_subtitle(item: Item) -> String:
+	return tr("UI_ITEM_RARITY_LEVEL").format(
+		{"rarity": tr(RARITY_KEYS[item.rarity]), "ilvl": item.ilvl}
+	)
+
+
+## Effect of a Unique [param item] ("" for any other item).
+func item_effect(item: Item) -> String:
 	var unique: UniqueDef = DataRegistry.uniques.get(item.unique_id)
-	if item.is_unique() and unique != null:
-		var values: Dictionary = unique.description_values(DataRegistry.balance)
-		for key: String in values:
-			values[key] = String.num(float(values[key]), 1)
-		lines.append(tr(unique.desc_key()).format(values))
+	if not item.is_unique() or unique == null:
+		return ""
+	var values: Dictionary = unique.description_values(DataRegistry.balance)
+	for key: String in values:
+		values[key] = String.num(float(values[key]), 1)
+	return tr(unique.desc_key()).format(values)
+
+
+## One line per affix of [param item].
+func item_affixes(session: GameSession, item: Item) -> PackedStringArray:
+	var lines: PackedStringArray = PackedStringArray()
 	for affix: Dictionary in item.affixes:
 		var value: String
 		if StringName(affix["stat"]) == &"added_damage":
