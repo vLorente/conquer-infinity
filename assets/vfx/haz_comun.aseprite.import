@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://befminl6xtb13"
+path="res://.godot/imported/haz_comun.aseprite-0f8fc7a9508a55e5d28f9e4fc5e46537.res"
+
+[deps]
+
+source_file="res://assets/vfx/haz_comun.aseprite"
+dest_files=["res://.godot/imported/haz_comun.aseprite-0f8fc7a9508a55e5d28f9e4fc5e46537.res"]
+
+[params]
+

@@ -7,7 +7,7 @@
 | Efecto | Diseño | Tamaño | Frames | Prioridad |
 | :--- | :--- | :--- | :--- | :--- |
 | Haz de botín | **Columna de luz** vertical que sube desde el suelo donde cae el objeto y late, con chispas que suben por ella. Una por rareza | $16 \times 64$ | $4$, en bucle | P1 |
-| Apertura del Cofre de Área | El cofre (`iconos_m4.md`) se abre: tapa que salta, estallido de luz dorada y monedas que saltan y caen | $48 \times 48$ | $6$ | P2 |
+| Apertura del Cofre de Área | El cofre (`iconos_m4.md`) se abre: tapa que salta, estallido de luz dorada y monedas que saltan y caen | $64 \times 64$ (el cofre, del tamaño de su icono; con $48$ el estallido y el arco de monedas lo dejaban en $20$ px) | $6$ | P2 |
 
 * **Colores del haz** (los de la rareza, `ui_m4.md`):
 
