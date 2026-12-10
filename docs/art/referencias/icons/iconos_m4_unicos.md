@@ -1,0 +1,71 @@
+# Referencia — Iconos de los Únicos del M4
+
+> **Uso:** prompt para generar con Gemini la imagen de referencia de los $10$ Únicos de la *slice* (`docs/gdd/05_loot_y_equipamiento.md` §8.7, issue #32). Con ella se dibujan los iconos de $32 \times 32$ en `assets/icons/unicos/`. El prompt va en inglés porque los modelos de imagen lo siguen mejor. Antes, en la misma sesión, se pega el contexto de `00_contexto_gemini.md`.
+
+## Decisiones de diseño ya tomadas
+
+* **Estilo:** el de los iconos del equipo (`iconos_m4.md`): **un objeto** grande y centrado, pocas formas, silueta clara, luz desde arriba a la izquierda, fondo gris neutro liso.
+* **Diseño propio por Único:** cada uno tiene una silueta propia que cuenta su efecto, sin partir de la base del tramo. Tiene que distinguirse del equipo normal de su ranura de un vistazo.
+* **Acento temático por pieza:** cada Único lleva **un color propio**, sin aura ni brillo difuso. Sirve para contar el efecto y para distinguir unos Únicos de otros. La rareza la sigue marcando el marco naranja de la celda (`ui_m4.md`).
+
+| Único | Ranura | Diseño | Acento |
+| :--- | :--- | :--- | :--- |
+| Filo del Martillo Compulsivo | Arma (espada) | Espada ancha y pesada con la guarda en forma de cabeza de martillo de guerra y muescas de golpes a lo largo del filo | Ascua `#fb6b1d` en las muescas |
+| Quebrantacráneos del Titán | Arma (maza) | Maza enorme a dos manos, cabeza de piedra oscura con bandas de hierro y calaveras rotas incrustadas | Hueso `#c7dcd0` / `#ab947a` |
+| Égida de Espinas Negras | Mano secundaria (escudo) | Escudo redondo de hierro negro erizado de espinas largas y curvas | Violeta oscuro `#6b3e75` / `#905ea9` en las espinas |
+| Yelmo de la Furia Ciega | Casco | Yelmo cerrado **sin rendija** para los ojos, con dos cuernos curvos y grietas que se abren en la frente | Carmesí `#ae2334` / `#e83b3b` en las grietas |
+| Manto del Asceta | Pechera | Peto liso cubierto por una tela cruzada de monje, con una cuerda de cuentas de madera; ninguna joya | Azafrán `#e6904e` / `#cd683d` en la tela |
+| Garras de Sangre Seca | Guantes | Guantelete con garras largas en lugar de dedos, manchado de sangre seca | Carmesí oscuro `#6e2727` / `#ae2334` |
+| Guanteletes del Clic Frenético | Guantes | Guantelete de placas pesado con el puño cerrado y chispas saltando entre los nudillos | Turquesa `#30e1b9` / `#8ff8e2` en las chispas |
+| Grebas de la Carga Implacable | Botas | Botas de placas con rodilleras en forma de cabeza de carnero y aletas barridas hacia atrás | Azul acero `#4d9be6` / `#8fd3ff` |
+| Talismán del Verdugo | Amuleto | Colgante con forma de hacha de verdugo de hoja ancha, colgado de una cadena | Oro `#f79617` / `#f9c22b` |
+| Sello del Bucle Eterno | Anillo | Anillo formado por una serpiente que se muerde la cola (uróboros) | Esmeralda `#239063` / `#1ebc73` |
+
+* **Paleta del sprite:** Resurrect 64, con los materiales de `iconos_m4.md` (hierro, acero, bronce, cuero, madera, hueso, contorno `#2e222f`) más el acento de cada pieza de la tabla.
+
+## Prompt: los 10 Únicos
+
+```text
+Sheet of ten unique legendary equipment icons for a dark-fantasy RPG inventory, the same
+style as the attached icon sheets, high-definition painted illustration, each a single bold
+object centred in its own square cell, designed to stay readable when shrunk to 32x32
+pixels: few big shapes, chunky proportions, strong clear silhouette, no fine detail. Each
+item has its own distinctive shape and ONE accent colour painted on the object itself (no
+glow, no aura, no light rays, no particles around it). Materials otherwise dark iron, steel,
+bronze, leather and bone.
+Layout: a grid of 5 columns and 2 rows, all icons the same size.
+1) SWORD: a broad heavy sword, point up, its cross guard shaped like a war-hammer head, a row
+   of hammered notches along the edge filled with ember orange (#fb6b1d).
+2) MACE: a huge two-handed maul, the head a dark stone block bound with iron bands, broken
+   bone-white skulls (#c7dcd0) set into it.
+3) SHIELD: a round black iron shield bristling with long curved thorns, the thorns dark
+   violet (#6b3e75, #905ea9).
+4) HELMET: a closed horned helm with NO eye slit, two curved horns, cracks across the
+   forehead showing crimson (#ae2334, #e83b3b).
+5) CHEST: a plain breastplate wrapped in a crossed saffron monk's cloth (#e6904e, #cd683d)
+   with a string of wooden prayer beads, no jewels.
+6) GLOVES: a gauntlet with long claws instead of fingers, stained with dried dark crimson
+   blood (#6e2727, #ae2334).
+7) GAUNTLETS: a heavy plate gauntlet with a clenched fist, small hard-edged turquoise sparks
+   (#30e1b9, #8ff8e2) jumping between the knuckles.
+8) BOOTS: plate boots with ram-head knee guards and fins swept back, steel-blue trim
+   (#4d9be6, #8fd3ff).
+9) AMULET: a pendant shaped like a broad executioner's axe hanging from a chain, gold
+   (#f79617, #f9c22b).
+10) RING: a ring made of a serpent biting its own tail, emerald scales (#239063, #1ebc73).
+Lighting: single light from the upper left, highlight on the upper-left edges, shadow on the
+lower right. Plain flat neutral mid-grey background, no frames, no borders, no text, no
+watermark.
+Spacing rule: leave a wide empty gap of plain background between neighbouring icons; they
+may not touch or overlap anywhere.
+```
+
+Se adjuntan las hojas de equipo del M4 (`docs/art/referencias/icons/img/iconos_m4/iconos_m4_equipo_t1.jpeg` y `iconos_m4_equipo_t2.jpeg`) para que el estilo, el grosor y la luz sean los mismos.
+
+## Cómo añadir la imagen al proyecto
+
+1. **Exporta** desde Gemini la versión refinada en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no la pixelices.
+2. **Guárdala** en la carpeta `docs/art/referencias/icons/img/iconos_m4/` como `iconos_m4_unicos.png`. Si hay variantes para elegir, añade un sufijo: `iconos_m4_unicos_a.png`, `iconos_m4_unicos_b.png`...
+3. **No hace falta tocar Git ni Godot.** Las imágenes van por Git LFS y Godot ignora la carpeta de referencias (`.gdignore`).
+4. **Avísame** en Claude Code con "referencia de los Únicos lista". Si hay algo que quieras conservar o cambiar respecto a la imagen, dilo en el mismo mensaje.
+5. A partir de ahí paso la referencia a pixel art, la paso por el crítico y te enseño los iconos para aprobar.

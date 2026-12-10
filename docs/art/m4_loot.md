@@ -25,15 +25,15 @@ La rareza **no se dibuja en el icono**: la marca el marco de la interfaz (§3).
 
 ## 2. Únicos ($32 \times 32$, M4b)
 
-**$10$ iconos propios** (P1 en M4b). Propuesta de selección (Loot §5), priorizando la sinergia con el Guerrero y cubriendo todas las ranuras. **Pendiente de confirmar en `docs/gdd/05_loot_y_equipamiento.md`.**
+**$10$ iconos propios** (P1, issue #32). Lista cerrada en `docs/gdd/05_loot_y_equipamiento.md` §8.7; diseño y prompt en `referencias/icons/iconos_m4_unicos.md`.
 
 | Único | Ranura |
 | :--- | :--- |
 | Filo del Martillo Compulsivo | Arma (espada) |
-| Quebrantacráneos de Kaom | Arma (maza) |
+| Quebrantacráneos del Titán | Arma (maza) |
 | Égida de Espinas Negras | Mano secundaria |
 | Yelmo de la Furia Ciega | Casco |
-| Coraza del Coloso Imparable | Pechera |
+| Manto del Asceta | Pechera |
 | Garras de Sangre Seca | Guantes |
 | Guanteletes del Clic Frenético | Guantes |
 | Grebas de la Carga Implacable | Botas |

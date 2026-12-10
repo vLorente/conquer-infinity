@@ -23,7 +23,7 @@
 | Anillo de Hierro | Aro de hierro grueso y liso | Anillo de sello de bronce con una piedra turquesa |
 
 * **Cofre de Área:** cofre de madera reforzado con hierro y una calavera coronada en la cerradura, la misma del botón *Desafiar Jefe*. Hay dos estados, **cerrado** y **abierto**. Abierto, sale de dentro una luz dorada y se ven monedas.
-* **Únicos:** se piden aparte cuando el #21 confirme la lista en `docs/gdd/05_loot_y_equipamiento.md` §5. Este documento recibirá entonces un Prompt 4.
+* **Únicos:** van en su propia referencia, `iconos_m4_unicos.md` (issue #32), con la lista cerrada en `docs/gdd/05_loot_y_equipamiento.md` §8.7.
 * **Paleta del sprite:** Resurrect 64.
   * Hierro `#3e3546` / `#625565` / `#7f708a`.
   * Acero `#9babb2` / `#c7dcd0`.
