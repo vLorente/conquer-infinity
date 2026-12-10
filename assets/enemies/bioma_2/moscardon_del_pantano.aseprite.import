@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://dbkiaic8l7n28"
+path="res://.godot/imported/moscardon_del_pantano.aseprite-7397f1e89f7d72a832100eda4a77bb4a.res"
+
+[deps]
+
+source_file="res://assets/enemies/bioma_2/moscardon_del_pantano.aseprite"
+dest_files=["res://.godot/imported/moscardon_del_pantano.aseprite-7397f1e89f7d72a832100eda4a77bb4a.res"]
+
+[params]
+

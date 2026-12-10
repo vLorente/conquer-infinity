@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bvu3l2mn0ejli"
+path="res://.godot/imported/nodo_armadura.aseprite-6eca419c908d686e07bab16bf1dc34b8.res"
+
+[deps]
+
+source_file="res://assets/icons/nodos/nodo_armadura.aseprite"
+dest_files=["res://.godot/imported/nodo_armadura.aseprite-6eca419c908d686e07bab16bf1dc34b8.res"]
+
+[params]
+

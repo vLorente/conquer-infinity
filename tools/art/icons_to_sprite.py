@@ -1,0 +1,345 @@
+"""Turn a Gemini icon sheet into one pixel-art icon per object (Resurrect 64).
+
+Same pipeline as ref_to_sprite.py (mask against the plain grey background, Lanczos downscale
+premultiplied by the mask, CIELAB snap to the palette), but for icons: the sheet is cut into
+objects by proximity (a sword and its motion trail are one icon), objects are read in rows,
+and each one is fitted and centred in a square canvas. Enclosed background stays transparent
+(the empty centre of a node frame).
+
+Usage:
+    uv run --with pillow --with numpy python tools/art/icons_to_sprite.py SHEET OUT_DIR
+
+SHEET is a key of SHEETS below. OUT_DIR gets <icon>.png (1x) and sheet.png (4x preview).
+"""
+
+import sys
+from collections import deque
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageEnhance, ImageFilter
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ref_to_sprite import REF, _downscale, _lab, _mask, _rgb, _to_image  # noqa: E402
+
+ICONS = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
+         "#694f62", "#966c6c", "#ab947a", "#4c3e24", "#9e4539", "#cd683d", "#6e2727",
+         "#ae2334", "#e83b3b", "#f79617", "#f9c22b", "#fbb954", "#239063", "#1ebc73",
+         "#91db69"]
+SOUL = ["#0b5e65", "#0b8a8f", "#0eaf9b", "#30e1b9", "#8ff8e2"]
+EMBERS = ["#fb6b1d", "#f9c22b"]
+BLOOD = ["#2e222f", "#6e2727", "#ae2334", "#e83b3b", "#f68181"]
+
+SHEETS = {
+    "recursos": {
+        "file": "iconos_m2/iconos_m2_recursos.jpeg",
+        "names": ["oro", "xp"],
+        "size": 32, "fit": 30, "colors": ICONS + SOUL, "brightness": 1.2,
+        # The orb's glow over the grey background must stay turquoise, not grey.
+        "only": {"oro": ["#2e222f", "#3e3546", "#45293f", "#4c3e24", "#9e4539", "#cd683d",
+                         "#e6904e", "#f79617", "#f9c22b", "#fbb954", "#fbff86"],
+                 "xp": ["#2e222f", "#3e3546"] + SOUL},
+    },
+    "nodos": {
+        "file": "iconos_m2/iconos_m2_nodos.jpeg",
+        "names": ["nodo_fuerza", "nodo_dano_fisico", "nodo_velocidad_ataque", "nodo_dps_clic",
+                  "nodo_precision", "nodo_armadura", "nodo_bloqueo", "nodo_vida_maxima",
+                  "nodo_regeneracion", "nodo_robo_de_vida", "nodo_embestida"],
+        "size": 32, "fit": 30, "colors": ICONS, "brightness": 1.45,
+    },
+    "marcos": {
+        "file": "iconos_m2/iconos_m2_marcos.jpeg",
+        "names": ["marco_menor", "marco_notable", "marco_keystone", "marco_maestria"],
+        "size": 40, "fit": 40, "colors": ICONS + EMBERS, "reach": 2,
+        "brightness": 1.45,
+    },
+    # M3 status effects, read on health bars: the stars count as part of the spiral.
+    "estados": {
+        "file": "iconos_m3/iconos_m3_estados.jpeg",
+        "names": ["estado_sangrado", "estado_frenesi", "estado_exposicion", "estado_aturdido"],
+        "size": 16, "fit": 16, "colors": ICONS + ["#f68181", "#fbff86"], "reach": 9,
+        "brightness": 1.1,
+        # Two or three ramps per icon, so the outline stays dark instead of olive or brown.
+        "only": {"estado_sangrado": BLOOD, "estado_frenesi": BLOOD,
+                 "estado_exposicion": ["#2e222f", "#3e3546", "#966c6c", "#c7dcd0", "#f79617",
+                                       "#f9c22b", "#fbb954"],
+                 "estado_aturdido": ["#2e222f", "#f79617", "#f9c22b", "#fbb954", "#fbff86"]},
+    },
+    # M3 Notables and Keystone of the Warrior tree (they sit inside the M2 frames).
+    "nodos_m3": {
+        "file": "iconos_m3/iconos_m3_nodos.jpeg",
+        "names": ["nodo_impacto_sismico", "nodo_piel_de_hierro", "nodo_tecnica_resuelta"],
+        "size": 32, "fit": 30, "colors": ICONS + EMBERS, "reach": 14, "brightness": 1.3,
+    },
+    # Interface pieces: each one resized to an exact sprite size (h None keeps the aspect),
+    # on a tight canvas, so the 9-slice margins are the drawn border.
+    "ui_paneles": {
+        "file": "ui_m2/ui_m2_paneles.jpeg",
+        "names": ["panel", "tooltip"],
+        "sizes": [(48, 48), (36, 24)], "colors": ICONS + EMBERS, "reach": 2,
+        "brightness": 1.4, "flat": {"panel": ("box", 8), "tooltip": ("box", 4)},
+    },
+    "ui_botones": {
+        "file": "ui_m2/ui_m2_botones.jpeg",
+        "names": ["boton_normal", "boton_hover", "boton_pulsado", "boton_deshabilitado",
+                  "interruptor_off", "interruptor_on"],
+        "sizes": [(48, 22)] * 4 + [(48, None)] * 2, "colors": ICONS + EMBERS, "reach": 2,
+        "brightness": 1.35,
+        # Dark iron faces so light text reads on them; disabled is the darkest, dull plate.
+        "flat": {"boton_normal": ("box", 5, "#3e3546"), "boton_hover": ("box", 6, "#3e3546"),
+                 "boton_pulsado": ("box", 6, "#2e222f"),
+                 "boton_deshabilitado": ("box", 5, "#2e222f")},
+        # The hover glow over the grey background must stay ember, not beige.
+        "only": {"boton_hover": ["#2e222f", "#3e3546", "#45293f", "#625565", "#9e4539",
+                                 "#cd683d", "#fb6b1d", "#f79617", "#f9c22b"]},
+    },
+    # M3 boss button: the crowned skull stays in the left cap, the plain plate stretches.
+    "ui_boton_jefe": {
+        "file": "ui_m3/ui_m3_boton_jefe.jpeg",
+        "names": ["boton_jefe_normal", "boton_jefe_hover", "boton_jefe_pulsado",
+                  "boton_jefe_deshabilitado"],
+        "sizes": [(64, 22)] * 4, "colors": ICONS + EMBERS, "reach": 2, "brightness": 1.3,
+        "flat": {"boton_jefe_normal": ("box", 5, "#3e3546", 22),
+                 "boton_jefe_hover": ("box", 5, "#3e3546", 22),
+                 "boton_jefe_pulsado": ("box", 5, "#2e222f", 22),
+                 "boton_jefe_deshabilitado": ("box", 5, "#2e222f", 22)},
+        # Iron, crimson and bone only, so the border stays crimson and the skull bone.
+        "only": {**{n: ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2",
+                        "#6e2727", "#ae2334", "#e83b3b", "#4c3e24", "#ab947a", "#c7dcd0"]
+                    for n in ("boton_jefe_normal", "boton_jefe_pulsado")},
+                 "boton_jefe_deshabilitado": ["#2e222f", "#3e3546", "#625565", "#7f708a",
+                                              "#9babb2", "#694f62", "#966c6c"]},
+        # The reference hover glow bleeds into the grey background: hover is the normal
+        # button with its crimson border turned to embers instead.
+        "derive": {"boton_jefe_hover": ("boton_jefe_normal", {
+            "#6e2727": "#9e4539", "#ae2334": "#fb6b1d", "#e83b3b": "#f9c22b"})},
+    },
+    # M3 boss bars on the M2 frame: rage (and its full Frenzy variant), the boss timer with
+    # its hourglass, and the 20-click barrier in three colours (one shared frame).
+    "ui_barras_m3": {
+        "file": "ui_m3/ui_m3_barras.jpeg",
+        "names": ["barra_ira", "barra_ira_llena", "barra_tiempo", "barra_barrera",
+                  "barra_barrera_runica", "barra_barrera_cristales"],
+        "sizes": [(96, 11)] * 3 + [(106, 11)] * 3,
+        "colors": ICONS + EMBERS + ["#8fd3ff", "#4d9be6", "#4d65b4", "#a884f3", "#905ea9",
+                                    "#6b3e75", "#30e1b9", "#0eaf9b", "#0b8a8f"],
+        "reach": 2, "brightness": 1.25,
+        # The Frenzy frame glows ember over the grey background: keep it iron and ember.
+        "only": {"barra_ira_llena": ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a",
+                                     "#6e2727", "#9e4539", "#cd683d", "#fb6b1d", "#f79617",
+                                     "#f9c22b"]},
+        "flat": {"barra_ira": ("rows_lit", 4), "barra_ira_llena": ("rows", 4),
+                 "barra_tiempo": ("rows_lit", 4, None, 9)},
+        "also": {"barra_tiempo": {"barra_tiempo_vacia": ("rows_dark", 4, None, 9)}},
+        "segments": {"barra_barrera": (20, 3, 5, ("#8fd3ff", "#4d9be6", "#4d65b4"))},
+        "strip_only": {"barra_barrera_runica": (20, 3, 5, ("#a884f3", "#905ea9", "#6b3e75")),
+                       "barra_barrera_cristales": (20, 3, 5,
+                                                   ("#30e1b9", "#0eaf9b", "#0b8a8f"))},
+    },
+    "ui_barras": {
+        "file": "ui_m2/ui_m2_barras.jpeg",
+        "names": ["barra_vacia", "barra_vida_heroe", "barra_vida_enemigo", "barra_xp",
+                  "barra_zona"],
+        "sizes": [(96, None)] * 5, "colors": ICONS + EMBERS + SOUL, "reach": 2,
+        "brightness": 1.25,
+        "flat": {n: ("rows", 4) for n in ("barra_vacia", "barra_vida_heroe",
+                                          "barra_vida_enemigo", "barra_xp")},
+        "segments": {"barra_zona": ()},
+    },
+}
+
+
+def _groups(m, q=8, reach=6):
+    """Objects of a mask: parts closer than reach cells (of q px) are one object.
+
+    Returned in reading order (rows top to bottom, left to right) as full-size masks.
+    """
+    sm = m[::q, ::q]
+    near = np.asarray(Image.fromarray(np.uint8(sm * 255))
+                      .filter(ImageFilter.MaxFilter(2 * reach + 1))) > 0
+    h, w = sm.shape
+    lab = np.zeros(sm.shape, int)
+    n = 0
+    for y, x in zip(*np.nonzero(near)):
+        if lab[y, x]:
+            continue
+        n += 1
+        lab[y, x] = n
+        todo = deque([(y, x)])
+        while todo:
+            cy, cx = todo.popleft()
+            for ny, nx in ((cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)):
+                if 0 <= ny < h and 0 <= nx < w and near[ny, nx] and not lab[ny, nx]:
+                    lab[ny, nx] = n
+                    todo.append((ny, nx))
+    found = []
+    for k in range(1, n + 1):
+        full = np.kron(lab == k, np.ones((q, q), bool))[:m.shape[0], :m.shape[1]] & m
+        if full.sum() < 2000:
+            continue
+        ys, xs = np.nonzero(full)
+        found.append((ys.mean(), xs.mean(), full))
+    rows = []
+    for item in sorted(found, key=lambda f: f[0]):
+        if rows and item[0] - rows[-1][-1][0] < m.shape[0] / 8:
+            rows[-1].append(item)
+        else:
+            rows.append([item])
+    return [f for row in rows for _, _, f in sorted(row, key=lambda f: f[1])]
+
+
+def _snap_open(col, alpha, colors):
+    """Nearest palette colour per opaque pixel (CIELAB), without filling enclosed holes."""
+    pal = _lab(np.array([_rgb(h) for h in colors]))
+    lab = _lab(col)
+    h, w = alpha.shape
+    grid = [["."] * w for _ in range(h)]
+    for y, x in zip(*np.nonzero(alpha)):
+        grid[y][x] = colors[int(((pal - lab[y, x]) ** 2).sum(1).argmin())]
+    return grid
+
+
+def _centre(grid, size):
+    """Put a grid in the middle of an empty size x size canvas."""
+    out = [["."] * size for _ in range(size)]
+    top, left = (size - len(grid)) // 2, (size - len(grid[0])) // 2
+    for j, row in enumerate(grid):
+        for i, c in enumerate(row):
+            if c != ".":
+                out[top + j][left + i] = c
+    return out
+
+
+def _flatten(grid, mode, margin, fill=None, left=None):
+    """Make a 9-slice piece stretch cleanly.
+
+    "box": the inner rectangle (margin px in from every side, left px from the left edge
+    when given) becomes fill, or its most common colour when fill is None.
+    "rows": between the end caps (margin px from the right, left or margin px from the
+    left), each row becomes its most common colour, keeping the vertical shading of a bar.
+    "rows_lit" / "rows_dark": the same, with each row's colour taken from the first 55% or
+    the last 20% of the inside, for a reference bar drawn partly full.
+    """
+    h, w = len(grid), len(grid[0])
+    left = margin if left is None else left
+    out = [row[:] for row in grid]
+
+    def common(cells):
+        cells = [c for c in cells if c != "."]
+        return max(set(cells), key=cells.count) if cells else "."
+
+    if mode == "box":
+        c = fill or common([grid[y][x] for y in range(margin, h - margin)
+                            for x in range(left, w - margin)])
+        for y in range(margin, h - margin):
+            for x in range(left, w - margin):
+                out[y][x] = c
+        return out
+    inner = w - margin - left
+    lo, hi = {"rows": (0, inner), "rows_lit": (0, int(inner * 0.55)),
+              "rows_dark": (int(inner * 0.8), inner)}[mode]
+    for y in range(h):
+        c = common(grid[y][left + lo:left + hi])
+        for x in range(left, w - margin):
+            out[y][x] = c
+    return out
+
+
+def _segments(grid, count=10, inset=3, rows=5, lit=("#fbb954", "#f9c22b", "#f79617")):
+    """Segmented-bar textures: (frame with empty segments, lit strip).
+
+    The inside (inset px from the edges, rows tall) is redrawn as count equal segments
+    split by 1 px dividers, so the strip fills exactly one segment per step (an enemy of the
+    zone, a click on a barrier). lit is the (top, middle, bottom) colour of a lit segment.
+    """
+    w = len(grid[0])
+    inner = w - 2 * inset
+    step = inner // count
+    empty = ["#45293f"] + ["#2e222f"] * (rows - 1)
+    lit = [lit[0]] + [lit[1]] * (rows - 2) + [lit[2]]
+    frame = [row[:] for row in grid]
+    strip = [["."] * inner for _ in range(rows)]
+    for x in range(inner):
+        divider = x % step == step - 1 and x < inner - 1
+        for y in range(rows):
+            frame[inset + y][inset + x] = "#3e3546" if divider else empty[y]
+            strip[y][x] = "#3e3546" if divider else lit[y]
+    return frame, strip
+
+
+def _fit_exact(img, m, w, h):
+    """Crop to the mask and resize to w x h (h None keeps the aspect); returns (rgb, alpha)."""
+    ys, xs = np.nonzero(m)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    h = h or max(1, round((y1 - y0) * w / (x1 - x0)))
+    rgb = np.asarray(img.crop((x0, y0, x1, y1))).astype(float)
+    mk = m[y0:y1, x0:x1].astype(float)
+    pre = Image.fromarray(np.uint8(np.clip(rgb * mk[..., None], 0, 255)))
+    small = np.asarray(pre.resize((w, h), Image.LANCZOS)).astype(float)
+    mk_img = Image.fromarray(np.uint8(mk * 255))
+    cov = np.asarray(mk_img.resize((w, h), Image.BOX)).astype(float) / 255
+    cov_l = np.asarray(mk_img.resize((w, h), Image.LANCZOS)).astype(float) / 255
+    col = np.floor(np.clip(small / np.maximum(cov_l, 0.2)[..., None], 0, 255))
+    return col, cov > 0.5
+
+
+def build(name):
+    """Every icon of a sheet as (name, grid)."""
+    cfg = SHEETS[name]
+    img = Image.open(REF / cfg["file"]).convert("RGB")
+    img = ImageEnhance.Contrast(img).enhance(cfg.get("contrast", 1.15))
+    mask_src = np.asarray(img).astype(float)
+    img = ImageEnhance.Brightness(img).enhance(cfg.get("brightness", 1.0))
+    objects = _groups(_mask(mask_src), reach=cfg.get("reach", 6))
+    if len(objects) != len(cfg["names"]):
+        raise SystemExit(f"{name}: found {len(objects)} objects, expected {len(cfg['names'])}")
+    icons = []
+    for i, (label, m) in enumerate(zip(cfg["names"], objects)):
+        colors = cfg.get("only", {}).get(label, cfg["colors"])
+        if "sizes" in cfg:
+            col, alpha = _fit_exact(img, m, *cfg["sizes"][i])
+            grid = _snap_open(col, alpha, colors)
+            for extra, flat in cfg.get("also", {}).get(label, {}).items():
+                icons.append((extra, _flatten(grid, *flat)))
+            if label in cfg.get("flat", {}):
+                grid = _flatten(grid, *cfg["flat"][label])
+            if label in cfg.get("segments", ()):
+                frame, strip = _segments(grid, *cfg["segments"][label])
+                icons += [(label + "_marco", frame), (label + "_relleno", strip)]
+                continue
+            if label in cfg.get("strip_only", {}):
+                _, strip = _segments(grid, *cfg["strip_only"][label])
+                icons.append((label + "_relleno", strip))
+                continue
+            icons.append((label, grid))
+            continue
+        ys, xs = np.nonzero(m)
+        scale = cfg["fit"] / max(xs.max() + 1 - xs.min(), ys.max() + 1 - ys.min())
+        col, alpha, _, _ = _downscale(img, m, scale=scale)
+        icons.append((label, _centre(_snap_open(col, alpha, colors), cfg["size"])))
+    grids = dict(icons)
+    for label, (source, recolor) in cfg.get("derive", {}).items():
+        grids[label] = [[recolor.get(c, c) for c in row] for row in grids[source]]
+    return [(label, grids[label]) for label, _ in icons]
+
+
+def main(argv):
+    """Write every icon as a 1x PNG and a 4x preview sheet on the game's dark background."""
+    out = Path(argv[2])
+    out.mkdir(parents=True, exist_ok=True)
+    icons = build(argv[1])
+    ims = [_to_image(grid) for _, grid in icons]
+    cw = max(im.width for im in ims) * 4 + 8
+    ch = max(im.height for im in ims) * 4 + 8
+    sheet = Image.new("RGBA", (cw * len(ims), ch), (255, 255, 255, 255))
+    for i, ((label, _), im) in enumerate(zip(icons, ims)):
+        im.save(out / f"{label}.png")
+        tile = Image.new("RGBA", im.size, (46, 34, 47, 255))
+        tile.alpha_composite(im)
+        sheet.paste(tile.resize((im.width * 4, im.height * 4), Image.NEAREST), (i * cw, 4))
+        print(label, im.size)
+    sheet.save(out / "sheet.png")
+
+
+if __name__ == "__main__":
+    main(sys.argv)

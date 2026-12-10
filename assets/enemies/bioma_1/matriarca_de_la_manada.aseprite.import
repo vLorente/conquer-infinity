@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://1l66bafdxw65"
+path="res://.godot/imported/matriarca_de_la_manada.aseprite-bc29bb28e0fb8c7e7575751d91ea8945.res"
+
+[deps]
+
+source_file="res://assets/enemies/bioma_1/matriarca_de_la_manada.aseprite"
+dest_files=["res://.godot/imported/matriarca_de_la_manada.aseprite-bc29bb28e0fb8c7e7575751d91ea8945.res"]
+
+[params]
+

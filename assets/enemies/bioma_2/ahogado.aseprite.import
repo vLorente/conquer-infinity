@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://btccb65hbwfhj"
+path="res://.godot/imported/ahogado.aseprite-19b99e37c0cc14ea380ca20a84c9fd4d.res"
+
+[deps]
+
+source_file="res://assets/enemies/bioma_2/ahogado.aseprite"
+dest_files=["res://.godot/imported/ahogado.aseprite-19b99e37c0cc14ea380ca20a84c9fd4d.res"]
+
+[params]
+

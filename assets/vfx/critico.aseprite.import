@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cp0n8ajyhhm23"
+path="res://.godot/imported/critico.aseprite-b210ffc5bf951112839569015ae4da4b.res"
+
+[deps]
+
+source_file="res://assets/vfx/critico.aseprite"
+dest_files=["res://.godot/imported/critico.aseprite-b210ffc5bf951112839569015ae4da4b.res"]
+
+[params]
+

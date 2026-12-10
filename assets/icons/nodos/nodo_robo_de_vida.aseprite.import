@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cqlvbf6wn4pck"
+path="res://.godot/imported/nodo_robo_de_vida.aseprite-490ec2cc1bbb1b7bffbd1b38233ace10.res"
+
+[deps]
+
+source_file="res://assets/icons/nodos/nodo_robo_de_vida.aseprite"
+dest_files=["res://.godot/imported/nodo_robo_de_vida.aseprite-490ec2cc1bbb1b7bffbd1b38233ace10.res"]
+
+[params]
+
