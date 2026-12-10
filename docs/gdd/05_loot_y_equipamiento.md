@@ -190,14 +190,18 @@ Concreción del núcleo de loot para el Guerrero (zonas $1$–$200$). Los númer
 | **Tienda de Apuestas** | $50\%$ | $35\%$ | $15\%$ |
 
 ### 8.3. Afijos de la *Slice* (Tiers T10–T8, iLvl $1$–$249$)
-Solo afijos que ya tienen efecto en el juego; críticos, Ira/Frenesí y Sangrado llegan con las mecánicas del Guerrero, antes de los Únicos (M4b).
+Solo afijos que ya tienen efecto en el juego. Los de crítico, Ira y Sangrado llegan con las mecánicas del Guerrero (M4b).
 
 | Afijo | Tipo | T10 | T9 | T8 |
 | :--- | :--- | :--- | :--- | :--- |
 | **Daño físico añadido** (fracción del daño de arma de su iLvl) | Prefijo | $4$–$8\%$ | $8$–$12\%$ | $12$–$16\%$ |
 | **`%` Daño físico aumentado** | Prefijo | $4$–$8\%$ | $8$–$12\%$ | $12$–$16\%$ |
+| **`+` Ira máxima** (M4b) | Prefijo | $5$–$10$ | $10$–$15$ | $15$–$20$ |
+| **`%` Daño de Sangrado** (M4b) | Prefijo | $8$–$16\%$ | $16$–$24\%$ | $24$–$32\%$ |
 | **`%` Velocidad de ataque** | Sufijo | $2$–$4\%$ | $4$–$6\%$ | $6$–$8\%$ |
 | **`%` del DPS añadido al clic** | Sufijo | $2$–$4\%$ | $4$–$6\%$ | $6$–$8\%$ |
+| **Probabilidad de crítico** (puntos, M4b) | Sufijo | $1$–$2$ | $2$–$3$ | $3$–$4$ |
+| **`%` Multiplicador crítico** (M4b) | Sufijo | $5$–$10\%$ | $10$–$15\%$ | $15$–$20\%$ |
 
 * El Tier se elige al azar entre los que permite el iLvl y el valor al azar dentro del Tier.
 * **Multiplicador global de afijos:** los valores tirados se multiplican por `affix_value_mult` ($0,5$ en la calibración actual), palanca de balance de la hoja.
@@ -220,3 +224,14 @@ Con el bot de los tests de balance (compra en la Tienda la ranura de menor iLvl,
 **Decisión:** se acepta la varianza por ahora. Los tests comprueban la **mediana** con márgenes amplios (zona $50$ en $12$–$18$ min, muro en las zonas $100$–$150$) y la recalibración fina queda para el M8 (playtest).
 
 La hoja de balance modela el equipo en la pestaña **Equipo** con valores medios: apuestas por zona ($1,43$), drops por zona ($0,16$), retraso medio del equipo (~$2,8$ zonas) y multiplicador medio de afijos al DPS (~$\times 1,40$), con un **ajuste medido** de $0,8$. Con él da zona $50$ en $14,4$ min y muro en la zona $100$ a los $37,4$ min: describe una partida media, no la dispersión de las partidas reales.
+
+### 8.6. Calibración (M4b, mecánicas del Guerrero)
+Sin cambios de parámetros respecto al M4a. Las mecánicas del Guerrero (Clases §2) sustituyen el $\times 1,25$ fijo de Ira/Frenesí por un DPS esperado base de **~$\times 1,34$** (Frenesí $\times 1,24$, críticos $\times 1,025$ y Sangrado ~$\times 1,06$). Los $4$ afijos nuevos, en cambio, diluyen el *pool*: la mitad de los afijos tirados ya no son de daño directo.
+
+**Bot de balance:** recuerda el iLvl al que compró cada tipo de objeto y no vuelve a comprarlo hasta superar ese nivel. Sin esa memoria, la joyería sin afijos útiles nunca se equipaba, el anillo seguía siendo la ranura de menor iLvl y el bot gastaba todo el oro en anillos.
+
+Resultado con $8$ semillas:
+* **Zona $50$:** entre $14,4$ y $17,9$ min (mediana ~$15,8$).
+* **Muro:** $7$ partidas en el Jefe $150$ a los $71$–$79$ min y $1$ en el Jefe $100$ a los $36$ min (mediana: zona $150$, el límite alto del objetivo).
+
+La varianza baja respecto al M4a. El muro queda en el borde alto del rango; la recalibración fina sigue reservada al M8.

@@ -34,10 +34,28 @@ func next_rank_cost(state: RunState) -> BigNumber:
 	return growth.pow_float(state.total_ranks).mul_scalar(_params.get_value(&"xp_cost_base"))
 
 
-## True when every prerequisite of [param node_id] is at max rank.
+## Ranks assigned in the minor nodes of [param class_id]'s [param branch].
+func branch_points(state: RunState, class_id: StringName, branch: StringName) -> int:
+	var total: int = 0
+	for node_id: StringName in state.ranks:
+		var ranked: PassiveNodeDef = node(node_id)
+		if (
+			ranked != null
+			and ranked.is_minor()
+			and ranked.class_id == class_id
+			and ranked.branch == branch
+		):
+			total += state.ranks[node_id]
+	return total
+
+
+## True when every prerequisite of [param node_id] is at max rank and its branch has
+## the ranks it needs.
 func is_unlocked(state: RunState, node_id: StringName) -> bool:
 	var target: PassiveNodeDef = node(node_id)
 	if target == null:
+		return false
+	if branch_points(state, target.class_id, target.branch) < target.branch_points:
 		return false
 	for required_id: StringName in target.requires:
 		var required: PassiveNodeDef = node(required_id)
@@ -87,6 +105,11 @@ func assign_from_template(state: RunState, template: Array[StringName]) -> int:
 			return bought
 		bought += 1
 	return bought
+
+
+## True when a node with effect [param stat] has at least one rank.
+func has_effect(state: RunState, stat: StringName) -> bool:
+	return stat_total(state, stat) > 0.0
 
 
 ## Sum of the bonuses of [param stat] from every ranked node.

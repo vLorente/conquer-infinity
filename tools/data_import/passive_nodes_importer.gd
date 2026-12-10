@@ -3,14 +3,17 @@ extends RefCounted
 ## Builds a [PassiveNodeTable] from data/source/passive_nodes.csv.
 ##
 ## Validation: required columns, unique non-empty ids, known kind and stat, valid
-## rank limits per kind, positive values, existing prerequisites and translation
-## keys present in localization/strings.csv.
+## rank limits per kind, positive values, existing prerequisites, non-negative
+## branch_points (optional column, default 0) and translation keys present in
+## localization/strings.csv.
 
 const SOURCE_FILE: String = "passive_nodes.csv"
 const OUTPUT_FILE: String = "passive_nodes.tres"
 const REQUIRED_COLUMNS: PackedStringArray = [
 	"id", "class_id", "branch", "kind", "max_ranks", "stat", "value_per_rank", "requires"
 ]
+## Optional column: ranks needed in the minor nodes of the branch (notables, keystones).
+const BRANCH_POINTS_COLUMN: String = "branch_points"
 const REQUIRES_SEPARATOR: String = ";"
 ## Upper bound accepted for limited nodes (data sanity check, not a balance value).
 const MAX_LIMITED_RANKS: int = 10
@@ -46,8 +49,8 @@ func import_table(table: CsvTable) -> PassiveNodeTable:
 
 
 ## Prerequisites must exist, belong to the same class and never be the node itself.
-## A Mastery node must require exactly every limited node of its class and branch
-## (GDD Passive Tree §3.4: it unlocks when a whole branch is maxed).
+## A Mastery node must require exactly every minor node of its class and branch
+## (GDD Passive Tree §3.4–3.5: it unlocks when the branch's minor nodes are maxed).
 func _check_requirements(path: String, rows: Array[Dictionary]) -> void:
 	var by_id: Dictionary[String, Dictionary] = {}
 	for parsed: Dictionary in rows:
@@ -66,7 +69,7 @@ func _check_requirements(path: String, rows: Array[Dictionary]) -> void:
 		var branch_nodes: Array[String] = []
 		for other: Dictionary in rows:
 			if (
-				other["kind"] != "mastery"
+				other["kind"] == "minor"
 				and other["class_id"] == parsed["class_id"]
 				and other["branch"] == parsed["branch"]
 			):
@@ -108,6 +111,11 @@ func _parse_row(row: Dictionary, where: String) -> Dictionary:
 	var value_text: String = row["value_per_rank"]
 	if not value_text.is_valid_float() or value_text.to_float() <= 0.0:
 		problems.append("value_per_rank must be a positive number, got '%s'" % value_text)
+	var points_text: String = String(row.get(BRANCH_POINTS_COLUMN, "")).strip_edges()
+	if points_text.is_empty():
+		points_text = "0"
+	if not points_text.is_valid_int() or points_text.to_int() < 0:
+		problems.append("branch_points must be a non-negative integer, got '%s'" % points_text)
 	if not translation_keys.is_empty():
 		for key: String in [_key(node_id, "NAME"), _key(node_id, "DESC")]:
 			if not key in translation_keys:
@@ -128,6 +136,7 @@ func _parse_row(row: Dictionary, where: String) -> Dictionary:
 		"stat": row["stat"],
 		"value_per_rank": value_text.to_float(),
 		"requires": requires,
+		"branch_points": points_text.to_int(),
 	}
 
 

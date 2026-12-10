@@ -22,6 +22,20 @@ NODE_WARRIOR_HEAVY_HANDS_NAME,Heavy Hands,Manos Pesadas
 NODE_WARRIOR_HEAVY_HANDS_DESC,+{value}% click damage per rank,+{value}% de daño de clic por rango
 NODE_WARRIOR_MIGHT_MASTERY_NAME,Might Mastery,Maestría del Poderío
 NODE_WARRIOR_MIGHT_MASTERY_DESC,+{value}% damage per rank (unlimited),+{value}% de daño por rango (ilimitado)
+NODE_WARRIOR_RESOLUTE_TECHNIQUE_NAME,Resolute Technique,Técnica Resuelta
+NODE_WARRIOR_RESOLUTE_TECHNIQUE_DESC,"Hits and clicks never miss bosses and deal {value}% more damage, but you cannot deal critical strikes","Golpes y clics nunca fallan contra jefes e infligen un {value}% más de daño, pero no puedes asestar críticos"
+NODE_WARRIOR_BUTCHERS_EYE_NAME,Butcher's Eye,Ojo del Carnicero
+NODE_WARRIOR_BUTCHERS_EYE_DESC,+{value} points of critical strike chance per rank,+{value} puntos de probabilidad crítica por rango
+NODE_WARRIOR_BRUTAL_STRIKE_NAME,Brutal Strike,Golpe Brutal
+NODE_WARRIOR_BRUTAL_STRIKE_DESC,+{value}% critical multiplier per rank,+{value}% al multiplicador crítico por rango
+NODE_WARRIOR_OPEN_WOUNDS_NAME,Open Wounds,Heridas Abiertas
+NODE_WARRIOR_OPEN_WOUNDS_DESC,+{value}% Bleed damage per rank,+{value}% de daño de Sangrado por rango
+NODE_WARRIOR_BATTLE_THIRST_NAME,Battle Thirst,Sed de Batalla
+NODE_WARRIOR_BATTLE_THIRST_DESC,+{value}% Rage per hit per rank,+{value}% de Ira por golpe por rango
+NODE_WARRIOR_SEISMIC_IMPACT_NAME,Seismic Impact,Impacto Sísmico
+NODE_WARRIOR_SEISMIC_IMPACT_DESC,"Clicks on bosses have a {value}% chance to apply a Bleed stack and generate Rage","Los clics en jefes tienen un {value}% de probabilidad de aplicar una carga de Sangrado y generar Ira"
+NODE_WARRIOR_CARNAGE_MASTERY_NAME,Carnage Mastery,Maestría de la Carnicería
+NODE_WARRIOR_CARNAGE_MASTERY_DESC,+{value}% critical multiplier per rank (unlimited),+{value}% al multiplicador crítico por rango (ilimitado)
 UI_ZONE,Zone {zone},Zona {zone}
 UI_ENEMY,Enemy {current}/{total},Enemigo {current}/{total}
 UI_MINIBOSS,Miniboss,Minijefe
@@ -29,6 +43,10 @@ UI_GOLD,Gold: {value},Oro: {value}
 UI_XP,XP: {value},XP: {value}
 UI_LEVEL,Level {value},Nivel {value}
 UI_DPS,DPS: {value},DPS: {value}
+UI_RAGE,Rage: {current}/{max},Ira: {current}/{max}
+UI_FRENZY,Frenzy! {seconds} s,¡Frenesí! {seconds} s
+UI_BLEED_STACKS,Bleed: {stacks},Sangrado: {stacks}
+UI_CRIT_STATS,Crit: {chance}% ×{multiplier},Crítico: {chance}% ×{multiplier}
 UI_CLICK_DAMAGE,Click: {value},Clic: {value}
 UI_RUN_TIME,Run time: {value},Tiempo de run: {value}
 UI_AUTO_ADVANCE,Auto-advance,Auto-avance
@@ -65,6 +83,10 @@ AFFIX_ADDED_PHYSICAL,Adds {value} physical damage,Añade {value} de daño físic
 AFFIX_INCREASED_PHYSICAL,+{value}% physical damage,+{value}% de daño físico
 AFFIX_ATTACK_SPEED,+{value}% attack speed,+{value}% de velocidad de ataque
 AFFIX_CLICK_AUTHORITY,+{value}% of DPS added to clicks,+{value}% del DPS añadido a los clics
+AFFIX_MAX_RAGE,+{value} maximum Rage,+{value} de Ira máxima
+AFFIX_BLEED_DAMAGE,+{value}% Bleed damage,+{value}% de daño de Sangrado
+AFFIX_CRITICAL_CHANCE,+{value} points of critical strike chance,+{value} puntos de probabilidad crítica
+AFFIX_CRITICAL_MULTIPLIER,+{value}% critical multiplier,+{value}% al multiplicador crítico
 UI_EQUIPMENT,Equipment,Equipo
 UI_GAMBLING_SHOP,Gambling Shop,Tienda de Apuestas
 UI_GAMBLE_COST,Unidentified item: {value} gold,Objeto sin identificar: {value} de oro

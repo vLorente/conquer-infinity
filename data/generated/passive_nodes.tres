@@ -6,6 +6,7 @@
 script = ExtResource("1_7oexd")
 rows = Array[Dictionary]([{
 "branch": "might",
+"branch_points": 0,
 "class_id": "warrior",
 "id": "warrior_brute_force",
 "kind": "minor",
@@ -15,6 +16,7 @@ rows = Array[Dictionary]([{
 "value_per_rank": 0.04
 }, {
 "branch": "might",
+"branch_points": 0,
 "class_id": "warrior",
 "id": "warrior_battle_rhythm",
 "kind": "minor",
@@ -24,6 +26,7 @@ rows = Array[Dictionary]([{
 "value_per_rank": 0.04
 }, {
 "branch": "might",
+"branch_points": 0,
 "class_id": "warrior",
 "id": "warrior_heavy_hands",
 "kind": "minor",
@@ -33,6 +36,17 @@ rows = Array[Dictionary]([{
 "value_per_rank": 0.1
 }, {
 "branch": "might",
+"branch_points": 5,
+"class_id": "warrior",
+"id": "warrior_resolute_technique",
+"kind": "keystone",
+"max_ranks": 1,
+"requires": Array[String]([]),
+"stat": "resolute_technique",
+"value_per_rank": 0.6
+}, {
+"branch": "might",
+"branch_points": 0,
 "class_id": "warrior",
 "id": "warrior_might_mastery",
 "kind": "mastery",
@@ -40,4 +54,64 @@ rows = Array[Dictionary]([{
 "requires": Array[String](["warrior_brute_force", "warrior_battle_rhythm", "warrior_heavy_hands"]),
 "stat": "damage_pct",
 "value_per_rank": 0.04
+}, {
+"branch": "carnage",
+"branch_points": 0,
+"class_id": "warrior",
+"id": "warrior_butchers_eye",
+"kind": "minor",
+"max_ranks": 10,
+"requires": Array[String]([]),
+"stat": "crit_chance",
+"value_per_rank": 0.005
+}, {
+"branch": "carnage",
+"branch_points": 0,
+"class_id": "warrior",
+"id": "warrior_brutal_strike",
+"kind": "minor",
+"max_ranks": 10,
+"requires": Array[String]([]),
+"stat": "crit_multiplier",
+"value_per_rank": 0.05
+}, {
+"branch": "carnage",
+"branch_points": 0,
+"class_id": "warrior",
+"id": "warrior_open_wounds",
+"kind": "minor",
+"max_ranks": 10,
+"requires": Array[String]([]),
+"stat": "bleed_damage_pct",
+"value_per_rank": 0.08
+}, {
+"branch": "carnage",
+"branch_points": 0,
+"class_id": "warrior",
+"id": "warrior_battle_thirst",
+"kind": "minor",
+"max_ranks": 10,
+"requires": Array[String]([]),
+"stat": "rage_gain_pct",
+"value_per_rank": 0.05
+}, {
+"branch": "carnage",
+"branch_points": 5,
+"class_id": "warrior",
+"id": "warrior_seismic_impact",
+"kind": "notable",
+"max_ranks": 1,
+"requires": Array[String]([]),
+"stat": "seismic_impact",
+"value_per_rank": 0.25
+}, {
+"branch": "carnage",
+"branch_points": 0,
+"class_id": "warrior",
+"id": "warrior_carnage_mastery",
+"kind": "mastery",
+"max_ranks": -1,
+"requires": Array[String](["warrior_butchers_eye", "warrior_brutal_strike", "warrior_open_wounds", "warrior_battle_thirst"]),
+"stat": "crit_multiplier",
+"value_per_rank": 0.02
 }])

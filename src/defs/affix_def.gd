@@ -3,12 +3,23 @@ extends RefCounted
 ## One Tier of an offensive affix (GDD Loot §4, Crafting §3.2).
 ##
 ## Values are fractions: added_damage adds a share of the weapon curve at the item
-## level as flat damage; the other stats are percentages (0.05 = +5 %).
+## level as flat damage; max_rage is a flat amount of Rage; crit_chance is in
+## absolute points (0.01 = +1 point); the other stats are percentages (0.05 = +5 %).
 
 const KINDS: PackedStringArray = ["prefix", "suffix"]
 const STATS: PackedStringArray = [
-	"added_damage", "damage_pct", "attack_speed_pct", "click_pct", "click_dps_pct"
+	"added_damage",
+	"damage_pct",
+	"attack_speed_pct",
+	"click_pct",
+	"click_dps_pct",
+	"max_rage",
+	"bleed_damage_pct",
+	"crit_chance",
+	"crit_multiplier",
 ]
+## Stats shown as flat amounts instead of percentages.
+const FLAT_STATS: PackedStringArray = ["max_rage"]
 
 var id: StringName
 var kind: StringName

@@ -80,7 +80,7 @@ func test_clicks_break_the_barrier_then_the_boss_dies() -> void:
 	for _i: int in _params().get_int(&"boss_phase_clicks"):
 		_combat.click()
 	assert_array(_events).contains_exactly(["raised", "broken"])
-	_combat.tick(0.1)
+	_combat.tick(1.0)  # the next automatic hit lands within one attack interval
 	assert_array(_events).contains_exactly(["raised", "broken", "defeated"])
 	assert_bool(BOSS_ZONE in _session.account.defeated_boss_zones).is_true()
 
@@ -148,7 +148,7 @@ func test_hit_chance_is_about_85_percent_at_expected_level() -> void:
 
 
 func test_exposure_raises_hit_chance_and_expires() -> void:
-	_at_boss({}, true)
+	_at_boss({&"area_boss_life_mult": 1e9}, true)
 	var base: float = _combat.boss_hit_chance()
 	for _i: int in 40:
 		_combat.click()
@@ -159,11 +159,14 @@ func test_exposure_raises_hit_chance_and_expires() -> void:
 
 
 func test_clicks_never_miss_the_boss() -> void:
-	_at_boss({&"boss_evasion_per_zone": 1e9}, true)
+	_at_boss({&"boss_evasion_per_zone": 1e9, &"crit_chance_base": 0.0}, true)
 	var before: BigNumber = _run.enemy_life.copy()
 	_combat.click()
 	var dealt: BigNumber = before.sub(_run.enemy_life)
-	assert_bool(dealt.is_equal_approx(_session.stats.click_damage(_run))).is_true()
+	var expected: BigNumber = _session.stats.click_damage(_run).add(
+		_session.stats.crushing_blow_damage(_run)
+	)
+	assert_bool(dealt.is_equal_approx(expected)).is_true()
 
 
 func test_saved_boss_fight_restarts_on_load() -> void:
@@ -258,7 +261,7 @@ func test_barrier_returns_on_retry_until_first_victory() -> void:
 	_combat.tick(0.1)
 	_combat.tick(_params().get_value(&"boss_phase_time_sec") + 0.2)
 	assert_bool(_combat.challenge_boss()).is_true()
-	_combat.tick(0.1)
+	_combat.tick(1.0)  # the next automatic hit lands within one attack interval
 	assert_array(_events).contains_exactly(["raised", "raised"])
 
 

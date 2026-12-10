@@ -1,5 +1,12 @@
-id,class_id,branch,kind,max_ranks,stat,value_per_rank,requires
-warrior_brute_force,warrior,might,minor,10,damage_pct,0.04,
-warrior_battle_rhythm,warrior,might,minor,10,attack_speed_pct,0.04,
-warrior_heavy_hands,warrior,might,minor,10,click_pct,0.10,
-warrior_might_mastery,warrior,might,mastery,-1,damage_pct,0.04,warrior_brute_force;warrior_battle_rhythm;warrior_heavy_hands
+id,class_id,branch,kind,max_ranks,stat,value_per_rank,requires,branch_points
+warrior_brute_force,warrior,might,minor,10,damage_pct,0.04,,
+warrior_battle_rhythm,warrior,might,minor,10,attack_speed_pct,0.04,,
+warrior_heavy_hands,warrior,might,minor,10,click_pct,0.10,,
+warrior_resolute_technique,warrior,might,keystone,1,resolute_technique,0.6,,5
+warrior_might_mastery,warrior,might,mastery,-1,damage_pct,0.04,warrior_brute_force;warrior_battle_rhythm;warrior_heavy_hands,
+warrior_butchers_eye,warrior,carnage,minor,10,crit_chance,0.005,,
+warrior_brutal_strike,warrior,carnage,minor,10,crit_multiplier,0.05,,
+warrior_open_wounds,warrior,carnage,minor,10,bleed_damage_pct,0.08,,
+warrior_battle_thirst,warrior,carnage,minor,10,rage_gain_pct,0.05,,
+warrior_seismic_impact,warrior,carnage,notable,1,seismic_impact,0.25,,5
+warrior_carnage_mastery,warrior,carnage,mastery,-1,crit_multiplier,0.02,warrior_butchers_eye;warrior_brutal_strike;warrior_open_wounds;warrior_battle_thirst,
