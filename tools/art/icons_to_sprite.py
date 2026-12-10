@@ -9,7 +9,8 @@ and each one is fitted and centred in a square canvas. Enclosed background stays
 Usage:
     uv run --with pillow --with numpy python tools/art/icons_to_sprite.py SHEET OUT_DIR
 
-SHEET is a key of SHEETS below. OUT_DIR gets <icon>.png (1x) and sheet.png (4x preview).
+SHEET is a key of SHEETS below, or "ranuras" (empty equipment slots from the tier-1 icons).
+OUT_DIR gets <icon>.png (1x) and sheet.png (4x preview).
 """
 
 import sys
@@ -34,6 +35,9 @@ LOOT = [c for c in ICONS if c != "#4c3e24"] + ["#e6904e"]
 EQUIPMENT = ["espada", "escudo", "yelmo", "coraza", "guanteletes", "grebas", "amuleto",
              "anillo"]
 BLOOD = ["#2e222f", "#6e2727", "#ae2334", "#e83b3b", "#f68181"]
+# Rarity edge and tinted background (docs/art/referencias/ui/ui_m4.md).
+RARITY = {"comun": ("#c7dcd0", "#3e3546"), "magica": ("#4d9be6", "#323353"),
+          "rara": ("#f9c22b", "#4c3e24"), "unica": ("#fb6b1d", "#6e2727")}
 
 SHEETS = {
     "recursos": {
@@ -168,6 +172,16 @@ SHEETS = {
         "strip_only": {"barra_barrera_runica": (20, 3, 5, ("#a884f3", "#905ea9", "#6b3e75")),
                        "barra_barrera_cristales": (20, 3, 5,
                                                    ("#30e1b9", "#0eaf9b", "#0b8a8f"))},
+    },
+    # M4 inventory: the rarity cell (one frame, recoloured per rarity) and the item tooltip.
+    "ui_inventario": {
+        "file": "ui_m4/ui_m4_inventario.jpeg",
+        "names": ["celda_comun", "celda_magica", "celda_rara", "celda_unica", "tooltip_objeto"],
+        "sizes": [(36, 36)] * 4 + [(128, None)],
+        "colors": ICONS + EMBERS + ["#4d9be6", "#323353"],
+        "reach": 2, "brightness": 1.25,
+        # Only the common cell and the tooltip are read; every rarity is the same piece recoloured.
+        "rarity": {"celda": "celda_comun", "tooltip_objeto": "tooltip_objeto"},
     },
     "ui_barras": {
         "file": "ui_m2/ui_m2_barras.jpeg",
@@ -340,6 +354,80 @@ def _segments(grid, count=10, inset=3, rows=5, lit=("#fbb954", "#f9c22b", "#f796
     return frame, strip
 
 
+def _majority(cells):
+    cells = [c for c in cells if c != "."]
+    return max(set(cells), key=cells.count) if cells else "."
+
+
+def _bands(grid, depth):
+    """Each of the outer depth rings, per side, becomes its most common colour. Corners are
+    redrawn from those sides (the outermost pixel cut away), so they hold no stray pixels."""
+    h, w = len(grid), len(grid[0])
+    out = [row[:] for row in grid]
+    for d in range(depth):
+        for y in (d, h - 1 - d):
+            c = _majority(grid[y][depth:w - depth])
+            for x in range(depth, w - depth):
+                out[y][x] = c
+        for x in (d, w - 1 - d):
+            c = _majority([grid[y][x] for y in range(depth, h - depth)])
+            for y in range(depth, h - depth):
+                out[y][x] = c
+    for dy in range(depth):
+        for dx in range(depth):
+            for y, x in ((dy, dx), (dy, w - 1 - dx), (h - 1 - dy, dx), (h - 1 - dy, w - 1 - dx)):
+                if dx == dy == 0:
+                    out[y][x] = "."
+                elif dy <= dx:
+                    out[y][x] = out[y][depth]
+                else:
+                    out[y][x] = out[depth][x]
+    return out
+
+
+def _bevel(out, d=1, light="#7f708a", dark="#3e3546"):
+    """Light the ring at depth d from the upper left: top and left light, bottom and right dark."""
+    h, w = len(out), len(out[0])
+    for x in range(d, w - d):
+        out[d][x], out[h - 1 - d][x] = light, dark
+    for y in range(d + 1, h - 1 - d):
+        out[y][d], out[y][w - 1 - d] = light, dark
+    out[h - 1 - d][d], out[d][w - 1 - d] = dark, dark
+    return out
+
+
+def _cell(grid, edge, fill, frame=2):
+    """Inventory cell: the reference's outer iron rings, a 1 px rarity edge, a tinted centre."""
+    h, w = len(grid), len(grid[0])
+    out = _bevel(_bands(grid, frame))
+    for y in range(frame, h - frame):
+        for x in range(frame, w - frame):
+            ring = y in (frame, h - 1 - frame) or x in (frame, w - 1 - frame)
+            out[y][x] = edge if ring else fill
+    return out
+
+
+def _tooltip(grid, edge, fill, border=2, header=10, line=2, body=4, width=24):
+    """Item tooltip (9-slice): iron border, a rarity header with a bright top row, an iron
+    divider and a plain leather body, cut down from the reference to a compact piece."""
+    h, w = len(grid), len(grid[0])
+    out = _bevel(_bands(grid, border))
+    top = border + header
+    for y in range(border, h - border):
+        for x in range(border, w - border):
+            if y == border:
+                out[y][x] = edge
+            elif y < top:
+                out[y][x] = fill
+            elif y < top + line:
+                out[y][x] = _majority(grid[y][border:w - border])
+            else:
+                out[y][x] = "#2e222f"
+    rows = out[:top + line + body] + out[h - border:]
+    half = width // 2
+    return [row[:half] + row[w - (width - half):] for row in rows]
+
+
 def _fit_exact(img, m, w, h):
     """Crop to the mask and resize to w x h (h None keeps the aspect); returns (rgb, alpha)."""
     ys, xs = np.nonzero(m)
@@ -399,14 +487,42 @@ def build(name):
     grids = dict(icons)
     for label, (source, recolor) in cfg.get("derive", {}).items():
         grids[label] = [[recolor.get(c, c) for c in row] for row in grids[source]]
+    if "rarity" in cfg:
+        build_piece = {"celda": _cell, "tooltip_objeto": _tooltip}
+        out = []
+        for prefix, source in cfg["rarity"].items():
+            for rarity, (edge, fill) in RARITY.items():
+                out.append((f"{prefix}_{rarity}", build_piece[prefix](grids[source], edge, fill)))
+        return out
     return [(label, grids[label]) for label, _ in icons]
 
 
+def _slot(grid, shape="#2e222f", lip="#45293f", inset=1):
+    """Empty equipment slot: the icon's silhouette sunk into the cell, lit on its lower right.
+    Kept inset px off the canvas edge, which lies on the cell's rarity edge."""
+    h, w = len(grid), len(grid[0])
+    out = [["." for _ in range(w)] for _ in range(h)]
+    for y in range(inset, h - inset):
+        for x in range(inset, w - inset):
+            if grid[y][x] != ".":
+                out[y][x] = shape
+            elif (x and grid[y][x - 1] != ".") or (y and grid[y - 1][x] != "."):
+                out[y][x] = lip
+    return out
+
+
 def main(argv):
-    """Write every icon as a 1x PNG and a 4x preview sheet on the game's dark background."""
+    """Write every icon as a 1x PNG and a 4x preview sheet on the game's dark background.
+
+    The pseudo-sheet "ranuras" writes the empty-slot silhouettes of the tier-1 equipment.
+    """
     out = Path(argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    icons = build(argv[1])
+    if argv[1] == "ranuras":
+        icons = [("ranura_" + label.removesuffix("_t1"), _slot(grid))
+                 for label, grid in build("equipo_t1")]
+    else:
+        icons = build(argv[1])
     ims = [_to_image(grid) for _, grid in icons]
     cw = max(im.width for im in ims) * 4 + 8
     ch = max(im.height for im in ims) * 4 + 8
