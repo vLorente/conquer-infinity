@@ -4,6 +4,8 @@ Art is imported with the no-op importer until it is wired into a scene. Wiring t
 SpriteFrames (animated sprites, VFX) or a texture (backgrounds, noise). This rewrites the
 .import file and keeps its uid, so references stay valid; Godot fills in the rest on the next
 import.
+That import (with Aseprite available) also writes the asset's Aseprite Wizard bake file,
+.<name>.aseprite.ase_bake.res: commit it with the .import, or CI cannot import the art.
 
     uv run python tools/art/set_importers.py spriteframes assets/vfx/impacto.aseprite ...
     uv run python tools/art/set_importers.py static-texture assets/backgrounds/bioma_2/*.aseprite
