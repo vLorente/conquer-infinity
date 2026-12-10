@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://0v0u8v2rekpi"
 path="res://.godot/imported/anillo_t1.aseprite-7a47e9586d50e1307a602e810e25c128.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/anillo_t1.aseprite-7a47e9586d50e1307a602e810e
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3

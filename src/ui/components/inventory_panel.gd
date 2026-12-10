@@ -6,6 +6,7 @@ extends VBoxContainer
 ## autoload; it never mutates game state itself.
 
 const REFRESH_INTERVAL_SEC: float = 0.5
+const EQUIPPED_COLUMNS: int = 5
 const RARITY_KEYS: Dictionary[int, String] = {
 	Item.Rarity.COMMON: "RARITY_COMMON",
 	Item.Rarity.MAGIC: "RARITY_MAGIC",
@@ -23,7 +24,7 @@ var _style: NumberStyle
 var _since_refresh: float = REFRESH_INTERVAL_SEC
 var _shown_revision: int = -1
 var _shown_inventory: InventoryState
-var _equipped_box: VBoxContainer
+var _equipped_box: GridContainer
 var _stash_box: VBoxContainer
 var _stash_title: Label
 var _gamble_cost: Label
@@ -37,7 +38,8 @@ func _ready() -> void:
 	_style = NumberStyle.from_translations(tr)
 	add_theme_constant_override("separation", 8)
 	_add_title("UI_EQUIPMENT")
-	_equipped_box = VBoxContainer.new()
+	_equipped_box = GridContainer.new()
+	_equipped_box.columns = EQUIPPED_COLUMNS
 	add_child(_equipped_box)
 	_add_title("UI_GAMBLING_SHOP")
 	_gamble_cost = Label.new()
@@ -109,14 +111,12 @@ func _rebuild(session: GameSession) -> void:
 		child.queue_free()
 	for slot: StringName in InventoryState.SLOTS:
 		var item: Item = inventory.equipped_item(slot)
-		var label: Label = Label.new()
-		var slot_name: String = tr("SLOT_%s" % String(slot).to_upper())
-		var item_text: String = tr("UI_EMPTY_SLOT") if item == null else describe(session, item)
-		label.text = tr("UI_SLOT_LINE").format({"slot": slot_name, "item": item_text})
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if item != null:
-			label.modulate = RARITY_COLORS[item.rarity]
-		_equipped_box.add_child(label)
+		var cell: ItemCell = ItemCell.new()
+		if item == null:
+			cell.show_empty(slot)
+		else:
+			cell.show_item(item, item_name(item), item_lines(session, item))
+		_equipped_box.add_child(cell)
 	for child: Node in _stash_box.get_children():
 		child.queue_free()
 	var stash: Array[Item] = inventory.stash_items()
@@ -130,8 +130,14 @@ func _rebuild(session: GameSession) -> void:
 
 func _stash_row(session: GameSession, item: Item) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
+	var cell: ItemCell = ItemCell.new()
+	cell.show_item(item, item_name(item), item_lines(session, item))
+	cell.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(cell)
 	var label: Label = Label.new()
-	label.text = describe(session, item)
+	label.text = (tr("UI_ITEM_HEADER").format(
+		{"name": item_name(item), "rarity": tr(RARITY_KEYS[item.rarity]), "ilvl": item.ilvl}
+	))
 	label.modulate = RARITY_COLORS[item.rarity]
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -148,23 +154,27 @@ func _stash_row(session: GameSession, item: Item) -> HBoxContainer:
 	return row
 
 
-## One-line text for [param item]: name, rarity, item level, Unique effect and
-## affixes.
-func describe(session: GameSession, item: Item) -> String:
-	var name_key: String = "ITEM_BASE_%s" % String(item.base_id).to_upper()
+## Display name of [param item]: its Unique name, or its base name.
+func item_name(item: Item) -> String:
 	var unique: UniqueDef = DataRegistry.uniques.get(item.unique_id)
 	if item.is_unique() and unique != null:
-		name_key = unique.name_key()
-	var parts: PackedStringArray = [
-		tr("UI_ITEM_HEADER").format(
-			{"name": tr(name_key), "rarity": tr(RARITY_KEYS[item.rarity]), "ilvl": item.ilvl}
+		return tr(unique.name_key())
+	return tr("ITEM_BASE_%s" % String(item.base_id).to_upper())
+
+
+## Tooltip lines of [param item]: rarity and item level, Unique effect and affixes.
+func item_lines(session: GameSession, item: Item) -> PackedStringArray:
+	var lines: PackedStringArray = [
+		tr("UI_ITEM_RARITY_LEVEL").format(
+			{"rarity": tr(RARITY_KEYS[item.rarity]), "ilvl": item.ilvl}
 		)
 	]
+	var unique: UniqueDef = DataRegistry.uniques.get(item.unique_id)
 	if item.is_unique() and unique != null:
 		var values: Dictionary = unique.description_values(DataRegistry.balance)
 		for key: String in values:
 			values[key] = String.num(float(values[key]), 1)
-		parts.append(tr(unique.desc_key()).format(values))
+		lines.append(tr(unique.desc_key()).format(values))
 	for affix: Dictionary in item.affixes:
 		var value: String
 		if StringName(affix["stat"]) == &"added_damage":
@@ -175,8 +185,8 @@ func describe(session: GameSession, item: Item) -> String:
 		else:
 			value = String.num(float(affix["value"]) * 100.0, 1)
 		var key: String = "AFFIX_%s" % String(affix["id"]).to_upper()
-		parts.append(tr(key).format({"value": value}))
-	return tr("UI_ITEM_SEPARATOR").join(parts)
+		lines.append(tr(key).format({"value": value}))
+	return lines
 
 
 func _add_title(key: String) -> Label:

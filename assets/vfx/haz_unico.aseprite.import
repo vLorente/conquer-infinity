@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://cytr2hn4nmf1s"
 path="res://.godot/imported/haz_unico.aseprite-15832eb031986b083acd27713144dd3b.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/haz_unico.aseprite-15832eb031986b083acd277131
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true

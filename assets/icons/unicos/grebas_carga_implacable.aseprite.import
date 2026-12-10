@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://chak8lenis3in"
 path="res://.godot/imported/grebas_carga_implacable.aseprite-c6bf9a83eed87c6dcbd32616fe170ce3.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/grebas_carga_implacable.aseprite-c6bf9a83eed8
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3

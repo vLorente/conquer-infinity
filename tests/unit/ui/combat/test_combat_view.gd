@@ -103,3 +103,41 @@ static func _is_drip(node: Node) -> bool:
 
 static func _is_trail(node: Node) -> bool:
 	return node is FrenzyTrail
+
+
+func test_kept_drop_raises_a_beam_of_its_rarity() -> void:
+	var session: GameSession = SimFixtures.session()
+	var view: CombatView = _staged_view(session)
+	await await_idle_frame()
+	var item: Item = Item.new()
+	item.rarity = Item.Rarity.RARE
+	session.loot.item_received.emit(item, true)
+	session.loot.item_received.emit(item, false)
+	var beams: Array[Node] = _effects_of(view).get_children().filter(_is_beam)
+	assert_int(beams.size()).is_equal(1)
+	assert_str((beams[0] as AnimatedSprite2D).sprite_frames.resource_path).contains("haz_raro")
+
+
+func test_first_boss_victory_opens_a_chest() -> void:
+	var session: GameSession = SimFixtures.session()
+	var view: CombatView = _staged_view(session)
+	await await_idle_frame()
+	session.run.boss_chests_claimed.append(50)
+	await await_idle_frame()
+	var chests: Array[Node] = _effects_of(view).get_children().filter(_is_chest)
+	assert_int(chests.size()).is_equal(1)
+
+
+func _effects_of(view: CombatView) -> Node2D:
+	return view.get_node("Stage/Viewport").get_child(-1)
+
+
+static func _is_beam(node: Node) -> bool:
+	return (
+		node is AnimatedSprite2D
+		and (node as AnimatedSprite2D).sprite_frames.resource_path.contains("haz_")
+	)
+
+
+static func _is_chest(node: Node) -> bool:
+	return node is Sprite2D and (node as Sprite2D).texture == CombatView.CHEST_CLOSED

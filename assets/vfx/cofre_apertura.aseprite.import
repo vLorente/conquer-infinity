@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://br5fyk6xg612u"
 path="res://.godot/imported/cofre_apertura.aseprite-2f2a5898a691766e680b0061bd778691.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/cofre_apertura.aseprite-2f2a5898a691766e680b0
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true
