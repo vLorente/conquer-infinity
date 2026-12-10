@@ -35,7 +35,33 @@ RUNIC = ["#45293f", "#6b3e75", "#905ea9", "#a884f3", "#eaaded"]
 CRYSTAL = ["#0b5e65", "#0b8a8f", "#0eaf9b", "#30e1b9", "#8ff8e2"]
 BLOOD = ["#2e222f", "#6e2727", "#ae2334", "#e83b3b", "#f68181"]
 
+# M4 loot beam: drawn once from the Common row, recoloured per rarity (core, body, edge).
+BEAM = {"comun": ("#ffffff", "#c7dcd0", "#9babb2"), "magico": ("#8fd3ff", "#4d9be6", "#4d65b4"),
+        "raro": ("#fbff86", "#f9c22b", "#f79617"), "unico": ("#f9c22b", "#fb6b1d", "#9e4539")}
+CHEST = DARKS + ["#45293f", "#694f62", "#7f708a", "#9babb2", "#4c3e24", "#966c6c", "#ab947a",
+                 "#9e4539", "#cd683d", "#e6904e", "#f79617", "#f9c22b", "#fbb954", "#fbff86",
+                 "#ffffff"]
+
 SHEETS = {
+    # A thin 16x64 column on the ground: the painted beam is squeezed sideways to fit.
+    "haz": {
+        "file": "vfx_m4/vfx_m4_haz.jpeg",
+        "anims": [("haz_comun", 0, 4, "ground")],
+        "cols": 4, "rows": 4, "size": 64, "fit": 63, "width": 16, "squash_x": 0.32,
+        "cover": 0.3, "colors": list(BEAM["comun"]), "taper_top": 12,
+        "sparks": (BEAM["comun"][0], [(1, 54), (14, 46), (13, 60), (2, 36), (14, 26)]),
+        "recolor": {f"haz_{r}": ("haz_comun", dict(zip(BEAM["comun"], ramp)))
+                    for r, ramp in BEAM.items() if r != "comun"},
+    },
+    # The chest stays put and the scale keeps it as big as its icon; the ray burst and the
+    # highest coins are cut by the canvas.
+    "cofre": {
+        "file": "vfx_m4/vfx_m4_cofre.jpeg",
+        "anims": [("cofre_apertura", 0, 6, "ground")],
+        "cols": 6, "rows": 1, "size": 64, "scale": 0.112, "colors": CHEST,
+        # Drop the soft glow around the burst (it snaps to a beige haze) and lift the dark wood.
+        "min_diff": 95, "brightness": 1.3,
+    },
     "golpe_aplastante": {
         "file": "vfx_m3/vfx_m3_golpe_aplastante.jpeg",
         "anims": [("golpe_aplastante", 0, 5, "centre")],
@@ -124,6 +150,37 @@ def _frame(img, m, box, anchor, scale, size, bottom, cover):
     return col, cov > cover
 
 
+def _rising_sparks(grid, frame, colour, sparks, step=5):
+    """Add 1x2 sparks in colour that rise step px a frame, each starting at (x, y) in the first
+    frame; a spark that would touch the effect is left out of that frame."""
+    h, w = len(grid), len(grid[0])
+    out = [row[:] for row in grid]
+    for x, y0 in sparks:
+        y = y0 - step * (frame - 1)
+        cells = [(y - 1, x), (y, x)]
+        if y < 1 or y >= h:
+            continue
+        if any(0 <= cy + dy < h and 0 <= cx + dx < w and grid[cy + dy][cx + dx] != "."
+               for cy, cx in cells for dy in (-1, 0, 1) for dx in (-1, 0, 1)):
+            continue
+        for cy, cx in cells:
+            out[cy][cx] = colour
+    return out
+
+
+def _taper_top(grid, rows):
+    """End a column cut by the canvas in a hard stepped point: over the top rows, each row
+    keeps only the middle of its width, growing from nothing at the top edge."""
+    out = [row[:] for row in grid]
+    w = len(out[0])
+    for y in range(rows):
+        half = w / 2 * y / rows
+        for x in range(w):
+            if abs(x + 0.5 - w / 2) > half:
+                out[y][x] = "."
+    return out
+
+
 def build(name):
     """Every frame of a sheet as (animation, index, grid)."""
     cfg = SHEETS[name]
@@ -131,10 +188,17 @@ def build(name):
     img = ImageEnhance.Contrast(img).enhance(cfg.get("contrast", 1.15))
     a = np.asarray(img).astype(float)
     m = _mask(a)
+    if cfg.get("brightness"):
+        img = ImageEnhance.Brightness(img).enhance(cfg["brightness"])
     if cfg.get("min_diff"):
         # Drop the faint tinted fill of a translucent shape: keep rim, pattern and highlights.
         bg = np.median(np.concatenate([a[:20].reshape(-1, 3), a[:, :20].reshape(-1, 3)]), 0)
         m &= np.abs(a - bg).sum(2) > cfg["min_diff"]
+    if cfg.get("squash_x"):
+        # A shape drawn too wide for its canvas (the loot beam): squeeze it sideways.
+        size = (round(img.width * cfg["squash_x"]), img.height)
+        img = img.resize(size, Image.LANCZOS)
+        m = np.asarray(Image.fromarray(np.uint8(m * 255)).resize(size, Image.LANCZOS)) > 127
     if cfg.get("stretch_y"):
         # A shape drawn too flat (a dome lower than the boss it covers): stretch it upwards.
         size = (img.width, round(img.height * cfg["stretch_y"]))
@@ -171,7 +235,19 @@ def build(name):
         for i, (b, a) in enumerate(zip(boxes, anchors), 1):
             col, alpha = _frame(img, m, b, a, scale, opt["size"], mode == "ground",
                                 opt.get("cover", 0.3))
-            out.append((anim, i, _snap_open(col, alpha, opt["colors"])))
+            grid = _snap_open(col, alpha, opt["colors"])
+            if opt.get("width"):
+                # A tall, narrow effect: keep the centre columns of the square canvas.
+                left = (opt["size"] - opt["width"]) // 2
+                grid = [row[left:left + opt["width"]] for row in grid]
+            if opt.get("taper_top"):
+                grid = _taper_top(grid, opt["taper_top"])
+            if opt.get("sparks"):
+                grid = _rising_sparks(grid, i, *opt["sparks"])
+            out.append((anim, i, grid))
+    for anim, (source, recolor) in cfg.get("recolor", {}).items():
+        out += [(anim, i, [[recolor.get(c, c) for c in row] for row in grid])
+                for name_, i, grid in list(out) if name_ == source]
     return out
 
 
@@ -214,15 +290,14 @@ def main(argv):
     frames = build(argv[1])
     biggest = max(len(grid) for _, _, grid in frames)
     k = 8 if biggest <= 16 else 4 if biggest <= 64 else 2
-    cell = biggest * k + 8
-    sheet = Image.new("RGBA", (cell * len(frames), cell), (255, 255, 255, 255))
+    cell = max(len(grid[0]) for _, _, grid in frames) * k + 8
+    sheet = Image.new("RGBA", (cell * len(frames), biggest * k + 8), (255, 255, 255, 255))
     for i, (anim, n, grid) in enumerate(frames):
         im = _to_image(grid)
         im.save(out / f"{anim}_f{n:02d}.png")
-        size = len(grid)
-        tile = Image.new("RGBA", (size, size), (46, 34, 47, 255))
+        tile = Image.new("RGBA", im.size, (46, 34, 47, 255))
         tile.alpha_composite(im)
-        sheet.paste(tile.resize((size * k, size * k), Image.NEAREST), (i * cell, 4))
+        sheet.paste(tile.resize((im.width * k, im.height * k), Image.NEAREST), (i * cell, 4))
     sheet.save(out / "sheet.png")
     print(argv[1], len(frames), "frames")
 

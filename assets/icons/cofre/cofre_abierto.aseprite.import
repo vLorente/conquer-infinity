@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://vtn26lc2hfil"
+path="res://.godot/imported/cofre_abierto.aseprite-9ad06a8453226c4963d9ddb44ce2032f.res"
+
+[deps]
+
+source_file="res://assets/icons/cofre/cofre_abierto.aseprite"
+dest_files=["res://.godot/imported/cofre_abierto.aseprite-9ad06a8453226c4963d9ddb44ce2032f.res"]
+
+[params]
+
