@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://us3auw54us5y"
 path="res://.godot/imported/oro.aseprite-847db18daa11b10a52f3c4622d150ef6.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/oro.aseprite-847db18daa11b10a52f3c4622d150ef6
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3

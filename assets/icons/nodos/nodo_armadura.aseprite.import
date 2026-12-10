@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://bvu3l2mn0ejli"
 path="res://.godot/imported/nodo_armadura.aseprite-6eca419c908d686e07bab16bf1dc34b8.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/nodo_armadura.aseprite-6eca419c908d686e07bab1
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3

@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://dkt0yppkeee3q"
 path="res://.godot/imported/nodo_tecnica_resuelta.aseprite-6f02b45345755b13919877801f8a7c46.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/nodo_tecnica_resuelta.aseprite-6f02b45345755b
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3

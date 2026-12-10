@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://cc1ha5psgirps"
 path="res://.godot/imported/marco_keystone.aseprite-42528dfe58140b57e5729418d11b4926.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/marco_keystone.aseprite-42528dfe58140b57e5729
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3

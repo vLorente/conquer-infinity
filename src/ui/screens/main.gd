@@ -7,6 +7,13 @@ extends Control
 const PERCENT_DECIMALS: int = 1
 ## The screen redraws its texts ten times per second instead of every frame.
 const REFRESH_INTERVAL_SEC: float = 0.1
+## Zone progress bar: one segment per enemy of the zone (docs/art/m2 §6).
+const ZONE_SEGMENTS: int = 10
+const ZONE_SEGMENT_PX: float = 27.0
+const ZONE_FRAME: Texture2D = preload("res://assets/ui/barra_zona_marco.aseprite")
+const ZONE_FILL: Texture2D = preload("res://assets/ui/barra_zona_relleno.aseprite")
+const GOLD_ICON: Texture2D = preload("res://assets/icons/recursos/oro.aseprite")
+const XP_ICON: Texture2D = preload("res://assets/icons/recursos/xp.aseprite")
 
 var _style: NumberStyle
 var _since_refresh: float = REFRESH_INTERVAL_SEC
@@ -15,6 +22,10 @@ var _node_rows: Dictionary[StringName, Dictionary] = {}
 var _rage_bar: RageBar = RageBar.new()
 var _boss_bars: BossBars = BossBars.new()
 var _status_icons: StatusIcons = StatusIcons.new()
+var _zone_bar: SegmentBar = SegmentBar.new(ZONE_FRAME, ZONE_FILL, ZONE_SEGMENT_PX)
+var _gold_label: Label = Label.new()
+var _xp_label: Label = Label.new()
+var _xp_bar: ProgressBar = ProgressBar.new()
 
 @onready var _zone_label: Label = %ZoneLabel
 @onready var _enemy_label: Label = %EnemyLabel
@@ -48,6 +59,8 @@ func _ready() -> void:
 	_player_life.add_sibling(_rage_bar)
 	_rage_bar.add_sibling(_status_icons)
 	_boss_label.add_sibling(_boss_bars)
+	_zone_label.add_sibling(_zone_bar)
+	_build_resources()
 	_build_tree()
 	_save_blocked_label.visible = Game.is_save_blocked()
 
@@ -72,6 +85,13 @@ func _process(delta: float) -> void:
 	elif session.combat.is_miniboss():
 		enemy_text = tr("UI_ENEMY_WITH_TAG").format({"enemy": enemy_text, "tag": tr("UI_MINIBOSS")})
 	_enemy_label.text = enemy_text
+	_zone_bar.set_lit(
+		SegmentBar.lit_for(run.kills_in_zone, session.combat.enemies_to_clear(), ZONE_SEGMENTS)
+	)
+	_gold_label.text = tr("UI_GOLD").format({"value": _fmt(run.gold)})
+	_xp_label.text = tr("UI_XP").format({"value": _fmt(run.xp)})
+	var rank_cost: BigNumber = session.tree.next_rank_cost(run)
+	_xp_bar.value = 1.0 if rank_cost.is_zero() else minf(run.xp.div(rank_cost).to_float(), 1.0)
 	var max_life: BigNumber = run.enemy_max_life
 	_enemy_life.value = 0.0 if max_life.is_zero() else run.enemy_life.div(max_life).to_float()
 	_enemy_life_label.text = tr("UI_ENEMY_LIFE").format(
@@ -81,8 +101,6 @@ func _process(delta: float) -> void:
 		"\n"
 		. join(
 			[
-				tr("UI_GOLD").format({"value": _fmt(run.gold)}),
-				tr("UI_XP").format({"value": _fmt(run.xp)}),
 				tr("UI_DPS").format({"value": _fmt(session.stats.passive_dps(run))}),
 				tr("UI_CLICK_DAMAGE").format({"value": _fmt(session.stats.click_damage(run))}),
 				(
@@ -119,6 +137,7 @@ func _process(delta: float) -> void:
 func _build_tree() -> void:
 	for node: PassiveNodeDef in Game.session.tree.nodes_of_class(GameSession.DEFAULT_CLASS):
 		var row: HBoxContainer = HBoxContainer.new()
+		row.add_child(NodeIcon.new(node))
 		var label: Label = Label.new()
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -130,6 +149,26 @@ func _build_tree() -> void:
 		row.add_child(button)
 		_node_list.add_child(row)
 		_node_rows[node.id] = {"button": button, "label": label}
+
+
+## Gold and XP with their icons, and the XP bar towards the next rank (docs/art/m2 §5-6).
+func _build_resources() -> void:
+	var row: HBoxContainer = HBoxContainer.new()
+	for pair: Array in [[GOLD_ICON, _gold_label], [XP_ICON, _xp_label]]:
+		var icon: TextureRect = TextureRect.new()
+		icon.texture = pair[0]
+		row.add_child(icon)
+		var label: Label = pair[1]
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(label)
+	_stats_label.add_sibling(row)
+	_stats_label.get_parent().move_child(row, _stats_label.get_index())
+	_xp_bar.theme_type_variation = &"BarXP"
+	_xp_bar.show_percentage = false
+	_xp_bar.max_value = 1.0
+	_xp_bar.step = 0.0
+	_xp_bar.custom_minimum_size = Vector2(0, 33)
+	row.add_sibling(_xp_bar)
 
 
 func _refresh_tree() -> void:
