@@ -15,13 +15,17 @@ REPO = Path(__file__).resolve().parents[2]
 OUT = REPO / "src" / "ui" / "theme" / "main_theme.tres"
 SCALE = 3
 
-# Texture: (9-slice margin in sprite px, content margin in sprite px)
+# Texture: (9-slice margin in sprite px, content margin in sprite px[, left margin in sprite
+# px when the left cap is wider: the boss timer's hourglass, the boss button's skull])
 TEXTURES = {
     "panel": (8, 8), "tooltip": (4, 4),
     "boton_normal": (5, 4), "boton_hover": (6, 4), "boton_pulsado": (6, 4),
     "boton_deshabilitado": (5, 4),
+    "boton_jefe_normal": (5, 4, 22), "boton_jefe_hover": (5, 4, 22),
+    "boton_jefe_pulsado": (5, 4, 22), "boton_jefe_deshabilitado": (5, 4, 22),
     "barra_vacia": (4, 0), "barra_vida_heroe": (4, 0), "barra_vida_enemigo": (4, 0),
-    "barra_xp": (4, 0),
+    "barra_xp": (4, 0), "barra_ira": (4, 0), "barra_ira_llena": (4, 0),
+    "barra_tiempo": (4, 0, 9), "barra_tiempo_vacia": (4, 0, 9),
 }
 ICONS = ["interruptor_on", "interruptor_off"]
 FONTS = {"text": "monogram-extended.ttf", "numbers": "m6x11plus.ttf"}
@@ -47,20 +51,24 @@ def main():
         path = Path("assets/ui") / f"{name}.aseprite"
         ext.append(f'[ext_resource type="Texture2D" uid="{_uid(path)}" '
                    f'path="res://{path.as_posix()}" id="tex_{name}"]')
-    for name, (margin, content) in TEXTURES.items():
+    for name, (margin, content, *wide) in TEXTURES.items():
+        left = wide[0] if wide else margin
         lines = [f'[sub_resource type="StyleBoxTexture" id="sb_{name}"]',
                  f'texture = ExtResource("tex_{name}")']
         if name.startswith("barra"):
             # Bars stretch sideways only: the end caps are the margin.
-            sides = {"left": margin, "right": margin}
+            sides = {"left": left, "right": margin}
         else:
-            sides = {s: margin for s in ("left", "top", "right", "bottom")}
+            sides = {"left": left, "top": margin, "right": margin, "bottom": margin}
         for side, m in sides.items():
             lines.append(f"texture_margin_{side} = {float(m * SCALE)}")
         for side in ("left", "top", "right", "bottom"):
             pad = content * SCALE
             if name.startswith("boton") and side in ("left", "right"):
                 pad += 12
+            if wide and name.startswith("boton") and side == "left":
+                # Text starts after the emblem in the left cap.
+                pad = left * SCALE + 6
             lines.append(f"content_margin_{side} = {float(pad)}")
         sub.append("\n".join(lines))
     sub.append('[sub_resource type="StyleBoxEmpty" id="sb_empty"]')
@@ -112,10 +120,25 @@ def main():
         props.append(f'{variation}/base_type = &"ProgressBar"')
         style(variation, "background", "barra_vacia")
         style(variation, "fill", fill)
+    # Boss button: crimson-bordered plate with the crowned skull, ember border on hover.
+    props.append('BossButton/base_type = &"Button"')
+    for slot, name in (("normal", "boton_jefe_normal"), ("hover", "boton_jefe_hover"),
+                       ("pressed", "boton_jefe_pulsado"),
+                       ("disabled", "boton_jefe_deshabilitado"),
+                       ("hover_pressed", "boton_jefe_pulsado")):
+        style("BossButton", slot, name)
+    # Boss bars: rage (and full Frenzy), boss timer with its hourglass.
+    for variation, bg, fill in (("BarRage", "barra_vacia", "barra_ira"),
+                                ("BarRageFull", "barra_vacia", "barra_ira_llena"),
+                                ("BarBossTimer", "barra_tiempo_vacia", "barra_tiempo")):
+        props.append(f'{variation}/base_type = &"ProgressBar"')
+        style(variation, "background", bg)
+        style(variation, "fill", fill)
     # Damage numbers: the numbers font, outlined.
     for variation, size, hex_ in (("DamageNormal", 36, "#c7dcd0"),
                                   ("DamageCritical", 54, "#f9c22b"),
-                                  ("DamageClick", 36, "#30e1b9")):
+                                  ("DamageClick", 36, "#30e1b9"),
+                                  ("DamageBleed", 36, "#ae2334")):
         props += [f'{variation}/base_type = &"Label"',
                   f'{variation}/fonts/font = ExtResource("font_numbers")',
                   f"{variation}/font_sizes/font_size = {size}",

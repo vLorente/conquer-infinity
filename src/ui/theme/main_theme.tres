@@ -8,10 +8,18 @@
 [ext_resource type="Texture2D" uid="uid://cwlnl7vh4w87s" path="res://assets/ui/boton_hover.aseprite" id="tex_boton_hover"]
 [ext_resource type="Texture2D" uid="uid://dc67be7ns8ww" path="res://assets/ui/boton_pulsado.aseprite" id="tex_boton_pulsado"]
 [ext_resource type="Texture2D" uid="uid://cml8vicox07gq" path="res://assets/ui/boton_deshabilitado.aseprite" id="tex_boton_deshabilitado"]
+[ext_resource type="Texture2D" uid="uid://cy7n7jqf20ihv" path="res://assets/ui/boton_jefe_normal.aseprite" id="tex_boton_jefe_normal"]
+[ext_resource type="Texture2D" uid="uid://vfr7ch2qbe6q" path="res://assets/ui/boton_jefe_hover.aseprite" id="tex_boton_jefe_hover"]
+[ext_resource type="Texture2D" uid="uid://cc0bvtxvmmqgr" path="res://assets/ui/boton_jefe_pulsado.aseprite" id="tex_boton_jefe_pulsado"]
+[ext_resource type="Texture2D" uid="uid://0k3mn8n2pn0" path="res://assets/ui/boton_jefe_deshabilitado.aseprite" id="tex_boton_jefe_deshabilitado"]
 [ext_resource type="Texture2D" uid="uid://b5dkjrgbvuwep" path="res://assets/ui/barra_vacia.aseprite" id="tex_barra_vacia"]
 [ext_resource type="Texture2D" uid="uid://cfdjv54p3gtny" path="res://assets/ui/barra_vida_heroe.aseprite" id="tex_barra_vida_heroe"]
 [ext_resource type="Texture2D" uid="uid://b3ot6octbyymn" path="res://assets/ui/barra_vida_enemigo.aseprite" id="tex_barra_vida_enemigo"]
 [ext_resource type="Texture2D" uid="uid://b5u07gaxrw7he" path="res://assets/ui/barra_xp.aseprite" id="tex_barra_xp"]
+[ext_resource type="Texture2D" uid="uid://cmc6d0cy3vh2y" path="res://assets/ui/barra_ira.aseprite" id="tex_barra_ira"]
+[ext_resource type="Texture2D" uid="uid://cq3td20o01vm4" path="res://assets/ui/barra_ira_llena.aseprite" id="tex_barra_ira_llena"]
+[ext_resource type="Texture2D" uid="uid://djnpu5vtxghbt" path="res://assets/ui/barra_tiempo.aseprite" id="tex_barra_tiempo"]
+[ext_resource type="Texture2D" uid="uid://bby2r08icwrsc" path="res://assets/ui/barra_tiempo_vacia.aseprite" id="tex_barra_tiempo_vacia"]
 [ext_resource type="Texture2D" uid="uid://mlguqc23fu62" path="res://assets/ui/interruptor_on.aseprite" id="tex_interruptor_on"]
 [ext_resource type="Texture2D" uid="uid://67i6yio28mrq" path="res://assets/ui/interruptor_off.aseprite" id="tex_interruptor_off"]
 
@@ -81,6 +89,50 @@ content_margin_top = 12.0
 content_margin_right = 24.0
 content_margin_bottom = 12.0
 
+[sub_resource type="StyleBoxTexture" id="sb_boton_jefe_normal"]
+texture = ExtResource("tex_boton_jefe_normal")
+texture_margin_left = 66.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+content_margin_left = 72.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="sb_boton_jefe_hover"]
+texture = ExtResource("tex_boton_jefe_hover")
+texture_margin_left = 66.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+content_margin_left = 72.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="sb_boton_jefe_pulsado"]
+texture = ExtResource("tex_boton_jefe_pulsado")
+texture_margin_left = 66.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+content_margin_left = 72.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxTexture" id="sb_boton_jefe_deshabilitado"]
+texture = ExtResource("tex_boton_jefe_deshabilitado")
+texture_margin_left = 66.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+content_margin_left = 72.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+
 [sub_resource type="StyleBoxTexture" id="sb_barra_vacia"]
 texture = ExtResource("tex_barra_vacia")
 texture_margin_left = 12.0
@@ -111,6 +163,42 @@ content_margin_bottom = 0.0
 [sub_resource type="StyleBoxTexture" id="sb_barra_xp"]
 texture = ExtResource("tex_barra_xp")
 texture_margin_left = 12.0
+texture_margin_right = 12.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="sb_barra_ira"]
+texture = ExtResource("tex_barra_ira")
+texture_margin_left = 12.0
+texture_margin_right = 12.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="sb_barra_ira_llena"]
+texture = ExtResource("tex_barra_ira_llena")
+texture_margin_left = 12.0
+texture_margin_right = 12.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="sb_barra_tiempo"]
+texture = ExtResource("tex_barra_tiempo")
+texture_margin_left = 27.0
+texture_margin_right = 12.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+
+[sub_resource type="StyleBoxTexture" id="sb_barra_tiempo_vacia"]
+texture = ExtResource("tex_barra_tiempo_vacia")
+texture_margin_left = 27.0
 texture_margin_right = 12.0
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -195,6 +283,21 @@ BarHeroLife/styles/fill = SubResource("sb_barra_vida_heroe")
 BarXP/base_type = &"ProgressBar"
 BarXP/styles/background = SubResource("sb_barra_vacia")
 BarXP/styles/fill = SubResource("sb_barra_xp")
+BossButton/base_type = &"Button"
+BossButton/styles/normal = SubResource("sb_boton_jefe_normal")
+BossButton/styles/hover = SubResource("sb_boton_jefe_hover")
+BossButton/styles/pressed = SubResource("sb_boton_jefe_pulsado")
+BossButton/styles/disabled = SubResource("sb_boton_jefe_deshabilitado")
+BossButton/styles/hover_pressed = SubResource("sb_boton_jefe_pulsado")
+BarRage/base_type = &"ProgressBar"
+BarRage/styles/background = SubResource("sb_barra_vacia")
+BarRage/styles/fill = SubResource("sb_barra_ira")
+BarRageFull/base_type = &"ProgressBar"
+BarRageFull/styles/background = SubResource("sb_barra_vacia")
+BarRageFull/styles/fill = SubResource("sb_barra_ira_llena")
+BarBossTimer/base_type = &"ProgressBar"
+BarBossTimer/styles/background = SubResource("sb_barra_tiempo_vacia")
+BarBossTimer/styles/fill = SubResource("sb_barra_tiempo")
 DamageNormal/base_type = &"Label"
 DamageNormal/fonts/font = ExtResource("font_numbers")
 DamageNormal/font_sizes/font_size = 36
@@ -213,3 +316,9 @@ DamageClick/font_sizes/font_size = 36
 DamageClick/colors/font_color = Color(0.1882, 0.8824, 0.7255, 1)
 DamageClick/colors/font_outline_color = Color(0.1804, 0.1333, 0.1843, 1)
 DamageClick/constants/outline_size = 6
+DamageBleed/base_type = &"Label"
+DamageBleed/fonts/font = ExtResource("font_numbers")
+DamageBleed/font_sizes/font_size = 36
+DamageBleed/colors/font_color = Color(0.6824, 0.1373, 0.2039, 1)
+DamageBleed/colors/font_outline_color = Color(0.1804, 0.1333, 0.1843, 1)
+DamageBleed/constants/outline_size = 6
