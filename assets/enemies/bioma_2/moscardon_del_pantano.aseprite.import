@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://dbkiaic8l7n28"
 path="res://.godot/imported/moscardon_del_pantano.aseprite-7397f1e89f7d72a832100eda4a77bb4a.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/moscardon_del_pantano.aseprite-7397f1e89f7d72
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true

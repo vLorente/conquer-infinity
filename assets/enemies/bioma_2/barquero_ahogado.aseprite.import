@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://da3ykk1ker87f"
 path="res://.godot/imported/barquero_ahogado.aseprite-0f3bd6d1092bcd3c395bb92cc48f215e.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/barquero_ahogado.aseprite-0f3bd6d1092bcd3c395
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true

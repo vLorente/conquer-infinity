@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://nattlrw14y3q"
 path="res://.godot/imported/druida_podrido.aseprite-3bdaaf446d06f221102f86a975009cb9.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/druida_podrido.aseprite-3bdaaf446d06f221102f8
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true

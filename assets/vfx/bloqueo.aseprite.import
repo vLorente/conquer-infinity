@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://bdix5fwpajfee"
 path="res://.godot/imported/bloqueo.aseprite-fdab60a1d4a335496d1a7a9c0bfda505.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/bloqueo.aseprite-fdab60a1d4a335496d1a7a9c0bfd
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true

@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://cp0n8ajyhhm23"
 path="res://.godot/imported/critico.aseprite-b210ffc5bf951112839569015ae4da4b.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/critico.aseprite-b210ffc5bf951112839569015ae4
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true

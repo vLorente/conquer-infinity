@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://blls7x2drqu54"
 path="res://.godot/imported/ruido_disolucion.aseprite-1a0408cb494b593bbcba038c0ee6d799.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/ruido_disolucion.aseprite-1a0408cb494b593bbcb
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=1
