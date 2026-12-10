@@ -20,6 +20,14 @@
 [ext_resource type="Texture2D" uid="uid://cq3td20o01vm4" path="res://assets/ui/barra_ira_llena.aseprite" id="tex_barra_ira_llena"]
 [ext_resource type="Texture2D" uid="uid://djnpu5vtxghbt" path="res://assets/ui/barra_tiempo.aseprite" id="tex_barra_tiempo"]
 [ext_resource type="Texture2D" uid="uid://bby2r08icwrsc" path="res://assets/ui/barra_tiempo_vacia.aseprite" id="tex_barra_tiempo_vacia"]
+[ext_resource type="Texture2D" uid="uid://yi8ex1owba7f" path="res://assets/ui/celda_comun.aseprite" id="tex_celda_comun"]
+[ext_resource type="Texture2D" uid="uid://buhpjylug3enq" path="res://assets/ui/tooltip_objeto_comun.aseprite" id="tex_tooltip_objeto_comun"]
+[ext_resource type="Texture2D" uid="uid://c2lbu1qq5qjn1" path="res://assets/ui/celda_magica.aseprite" id="tex_celda_magica"]
+[ext_resource type="Texture2D" uid="uid://brab0wljde464" path="res://assets/ui/tooltip_objeto_magica.aseprite" id="tex_tooltip_objeto_magica"]
+[ext_resource type="Texture2D" uid="uid://bv86dcey7qux0" path="res://assets/ui/celda_rara.aseprite" id="tex_celda_rara"]
+[ext_resource type="Texture2D" uid="uid://ctvv458lmts4a" path="res://assets/ui/tooltip_objeto_rara.aseprite" id="tex_tooltip_objeto_rara"]
+[ext_resource type="Texture2D" uid="uid://bkprxx15ifry8" path="res://assets/ui/celda_unica.aseprite" id="tex_celda_unica"]
+[ext_resource type="Texture2D" uid="uid://cgl6r4a2thaqw" path="res://assets/ui/tooltip_objeto_unica.aseprite" id="tex_tooltip_objeto_unica"]
 [ext_resource type="Texture2D" uid="uid://mlguqc23fu62" path="res://assets/ui/interruptor_on.aseprite" id="tex_interruptor_on"]
 [ext_resource type="Texture2D" uid="uid://67i6yio28mrq" path="res://assets/ui/interruptor_off.aseprite" id="tex_interruptor_off"]
 
@@ -205,6 +213,94 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 
+[sub_resource type="StyleBoxTexture" id="sb_celda_comun"]
+texture = ExtResource("tex_celda_comun")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_tooltip_objeto_comun"]
+texture = ExtResource("tex_tooltip_objeto_comun")
+texture_margin_left = 9.0
+texture_margin_top = 42.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+content_margin_left = 9.0
+content_margin_top = 9.0
+content_margin_right = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="sb_celda_magica"]
+texture = ExtResource("tex_celda_magica")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_tooltip_objeto_magica"]
+texture = ExtResource("tex_tooltip_objeto_magica")
+texture_margin_left = 9.0
+texture_margin_top = 42.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+content_margin_left = 9.0
+content_margin_top = 9.0
+content_margin_right = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="sb_celda_rara"]
+texture = ExtResource("tex_celda_rara")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_tooltip_objeto_rara"]
+texture = ExtResource("tex_tooltip_objeto_rara")
+texture_margin_left = 9.0
+texture_margin_top = 42.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+content_margin_left = 9.0
+content_margin_top = 9.0
+content_margin_right = 9.0
+content_margin_bottom = 9.0
+
+[sub_resource type="StyleBoxTexture" id="sb_celda_unica"]
+texture = ExtResource("tex_celda_unica")
+texture_margin_left = 9.0
+texture_margin_top = 9.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxTexture" id="sb_tooltip_objeto_unica"]
+texture = ExtResource("tex_tooltip_objeto_unica")
+texture_margin_left = 9.0
+texture_margin_top = 42.0
+texture_margin_right = 9.0
+texture_margin_bottom = 9.0
+content_margin_left = 9.0
+content_margin_top = 9.0
+content_margin_right = 9.0
+content_margin_bottom = 9.0
+
 [sub_resource type="StyleBoxEmpty" id="sb_empty"]
 
 [sub_resource type="StyleBoxFlat" id="sb_scroll"]
@@ -298,6 +394,22 @@ BarRageFull/styles/fill = SubResource("sb_barra_ira_llena")
 BarBossTimer/base_type = &"ProgressBar"
 BarBossTimer/styles/background = SubResource("sb_barra_tiempo_vacia")
 BarBossTimer/styles/fill = SubResource("sb_barra_tiempo")
+ItemCellCommon/base_type = &"PanelContainer"
+ItemCellCommon/styles/panel = SubResource("sb_celda_comun")
+ItemTooltipCommon/base_type = &"PanelContainer"
+ItemTooltipCommon/styles/panel = SubResource("sb_tooltip_objeto_comun")
+ItemCellMagic/base_type = &"PanelContainer"
+ItemCellMagic/styles/panel = SubResource("sb_celda_magica")
+ItemTooltipMagic/base_type = &"PanelContainer"
+ItemTooltipMagic/styles/panel = SubResource("sb_tooltip_objeto_magica")
+ItemCellRare/base_type = &"PanelContainer"
+ItemCellRare/styles/panel = SubResource("sb_celda_rara")
+ItemTooltipRare/base_type = &"PanelContainer"
+ItemTooltipRare/styles/panel = SubResource("sb_tooltip_objeto_rara")
+ItemCellUnique/base_type = &"PanelContainer"
+ItemCellUnique/styles/panel = SubResource("sb_celda_unica")
+ItemTooltipUnique/base_type = &"PanelContainer"
+ItemTooltipUnique/styles/panel = SubResource("sb_tooltip_objeto_unica")
 DamageNormal/base_type = &"Label"
 DamageNormal/fonts/font = ExtResource("font_numbers")
 DamageNormal/font_sizes/font_size = 36

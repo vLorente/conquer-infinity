@@ -9,7 +9,8 @@ and each one is fitted and centred in a square canvas. Enclosed background stays
 Usage:
     uv run --with pillow --with numpy python tools/art/icons_to_sprite.py SHEET OUT_DIR
 
-SHEET is a key of SHEETS below. OUT_DIR gets <icon>.png (1x) and sheet.png (4x preview).
+SHEET is a key of SHEETS below, or "ranuras" (empty equipment slots from the tier-1 icons).
+OUT_DIR gets <icon>.png (1x) and sheet.png (4x preview).
 """
 
 import sys
@@ -28,7 +29,15 @@ ICONS = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7d
          "#91db69"]
 SOUL = ["#0b5e65", "#0b8a8f", "#0eaf9b", "#30e1b9", "#8ff8e2"]
 EMBERS = ["#fb6b1d", "#f9c22b"]
+IRON = ["#2e222f", "#3e3546", "#625565", "#7f708a", "#9babb2", "#c7dcd0"]
+LOOT = [c for c in ICONS if c != "#4c3e24"] + ["#e6904e"]
+# Equipment bases in sheet order (docs/art/referencias/icons/iconos_m4.md).
+EQUIPMENT = ["espada", "escudo", "yelmo", "coraza", "guanteletes", "grebas", "amuleto",
+             "anillo"]
 BLOOD = ["#2e222f", "#6e2727", "#ae2334", "#e83b3b", "#f68181"]
+# Rarity edge and tinted background (docs/art/referencias/ui/ui_m4.md).
+RARITY = {"comun": ("#c7dcd0", "#3e3546"), "magica": ("#4d9be6", "#323353"),
+          "rara": ("#f9c22b", "#4c3e24"), "unica": ("#fb6b1d", "#6e2727")}
 
 SHEETS = {
     "recursos": {
@@ -70,6 +79,34 @@ SHEETS = {
         "file": "iconos_m3/iconos_m3_nodos.jpeg",
         "names": ["nodo_impacto_sismico", "nodo_piel_de_hierro", "nodo_tecnica_resuelta"],
         "size": 32, "fit": 30, "colors": ICONS + EMBERS, "reach": 14, "brightness": 1.3,
+    },
+    # M4 equipment bases, one sheet per iLvl tier (different shapes, rarity left to the frame).
+    # The painted iron is dark and grainy: a median filter calms the texture, a strong
+    # brightness lift keeps the icons off the dark cell, and without the olive the shadows
+    # of iron and leather fall on mauve and rust instead of mud.
+    "equipo_t1": {
+        "file": "iconos_m4/iconos_m4_equipo_t1.jpeg",
+        "names": [f"{n}_t1" for n in EQUIPMENT],
+        "size": 32, "fit": 30, "colors": LOOT, "reach": 8, "brightness": 1.7, "median": 5,
+        "despeckle": 2, "rotate": {"espada_t1": -45},
+        # Plain iron pieces: one cool iron ramp (plus leather), so warm greys do not speckle.
+        "only": {n: IRON + ["#694f62", "#6e2727"] for n in ("yelmo_t1", "coraza_t1")},
+    },
+    "equipo_t2": {
+        "file": "iconos_m4/iconos_m4_equipo_t2.jpeg",
+        "names": [f"{n}_t2" for n in EQUIPMENT],
+        "size": 32, "fit": 30, "colors": LOOT + ["#0eaf9b", "#30e1b9"], "reach": 3,
+        "brightness": 1.7, "median": 5, "despeckle": 2, "rotate": {"espada_t2": -45},
+        # Steel field and bronze cross only, so the cross reads against the plate.
+        "only": {"escudo_t2": IRON + ["#9e4539", "#cd683d", "#e6904e", "#f79617"]},
+    },
+    # M4 Area Chest, closed and open (gold light spilling out). Its wood needs the olive, and
+    # a milder lift keeps the skull lock readable against the planks.
+    "cofre": {
+        "file": "iconos_m4/iconos_m4_cofre.jpeg",
+        "names": ["cofre_cerrado", "cofre_abierto"],
+        "size": 32, "fit": 31, "colors": ICONS + EMBERS + ["#e6904e", "#fbff86"], "reach": 8,
+        "brightness": 1.2, "median": 5, "despeckle": 2,
     },
     # Interface pieces: each one resized to an exact sprite size (h None keeps the aspect),
     # on a tight canvas, so the 9-slice margins are the drawn border.
@@ -136,6 +173,16 @@ SHEETS = {
                        "barra_barrera_cristales": (20, 3, 5,
                                                    ("#30e1b9", "#0eaf9b", "#0b8a8f"))},
     },
+    # M4 inventory: the rarity cell (one frame, recoloured per rarity) and the item tooltip.
+    "ui_inventario": {
+        "file": "ui_m4/ui_m4_inventario.jpeg",
+        "names": ["celda_comun", "celda_magica", "celda_rara", "celda_unica", "tooltip_objeto"],
+        "sizes": [(36, 36)] * 4 + [(128, None)],
+        "colors": ICONS + EMBERS + ["#4d9be6", "#323353"],
+        "reach": 2, "brightness": 1.25,
+        # Only the common cell and the tooltip are read; every rarity is the same piece recoloured.
+        "rarity": {"celda": "celda_comun", "tooltip_objeto": "tooltip_objeto"},
+    },
     "ui_barras": {
         "file": "ui_m2/ui_m2_barras.jpeg",
         "names": ["barra_vacia", "barra_vida_heroe", "barra_vida_enemigo", "barra_xp",
@@ -197,6 +244,46 @@ def _snap_open(col, alpha, colors):
     for y, x in zip(*np.nonzero(alpha)):
         grid[y][x] = colors[int(((pal - lab[y, x]) ** 2).sum(1).argmin())]
     return grid
+
+
+def _despeckle(grid, passes=1):
+    """Merge lone pixels into their surroundings, so shading reads as clusters, not speckle.
+
+    An opaque pixel that shares its colour with none of its 4 neighbours takes the colour most
+    of its 8 neighbours have, when at least 5 of them agree. Silhouette edges stay as drawn.
+    """
+    h, w = len(grid), len(grid[0])
+    for _ in range(passes):
+        out = [row[:] for row in grid]
+        for y in range(h):
+            for x in range(w):
+                c = grid[y][x]
+                if c == ".":
+                    continue
+                near4 = [grid[j][i] for j, i in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
+                         if 0 <= j < h and 0 <= i < w]
+                if c in near4:
+                    continue
+                near8 = [grid[j][i] for j in range(y - 1, y + 2) for i in range(x - 1, x + 2)
+                         if (j, i) != (y, x) and 0 <= j < h and 0 <= i < w]
+                if "." in near8:
+                    continue
+                best = max(set(near8), key=near8.count)
+                if near8.count(best) >= 5:
+                    out[y][x] = best
+        grid = out
+    return grid
+
+
+def _rotated(img, m, degrees):
+    """The sheet and one object's mask rotated about the object's centre (counter-clockwise)."""
+    ys, xs = np.nonzero(m)
+    centre = (float(xs.mean()), float(ys.mean()))
+    grey = tuple(int(v) for v in np.asarray(img)[0, 0])
+    rot = img.rotate(degrees, resample=Image.BICUBIC, center=centre, fillcolor=grey)
+    mk = Image.fromarray(np.uint8(m * 255)).rotate(degrees, resample=Image.BILINEAR,
+                                                   center=centre)
+    return rot, np.asarray(mk) > 127
 
 
 def _centre(grid, size):
@@ -267,6 +354,80 @@ def _segments(grid, count=10, inset=3, rows=5, lit=("#fbb954", "#f9c22b", "#f796
     return frame, strip
 
 
+def _majority(cells):
+    cells = [c for c in cells if c != "."]
+    return max(set(cells), key=cells.count) if cells else "."
+
+
+def _bands(grid, depth):
+    """Each of the outer depth rings, per side, becomes its most common colour. Corners are
+    redrawn from those sides (the outermost pixel cut away), so they hold no stray pixels."""
+    h, w = len(grid), len(grid[0])
+    out = [row[:] for row in grid]
+    for d in range(depth):
+        for y in (d, h - 1 - d):
+            c = _majority(grid[y][depth:w - depth])
+            for x in range(depth, w - depth):
+                out[y][x] = c
+        for x in (d, w - 1 - d):
+            c = _majority([grid[y][x] for y in range(depth, h - depth)])
+            for y in range(depth, h - depth):
+                out[y][x] = c
+    for dy in range(depth):
+        for dx in range(depth):
+            for y, x in ((dy, dx), (dy, w - 1 - dx), (h - 1 - dy, dx), (h - 1 - dy, w - 1 - dx)):
+                if dx == dy == 0:
+                    out[y][x] = "."
+                elif dy <= dx:
+                    out[y][x] = out[y][depth]
+                else:
+                    out[y][x] = out[depth][x]
+    return out
+
+
+def _bevel(out, d=1, light="#7f708a", dark="#3e3546"):
+    """Light the ring at depth d from the upper left: top and left light, bottom and right dark."""
+    h, w = len(out), len(out[0])
+    for x in range(d, w - d):
+        out[d][x], out[h - 1 - d][x] = light, dark
+    for y in range(d + 1, h - 1 - d):
+        out[y][d], out[y][w - 1 - d] = light, dark
+    out[h - 1 - d][d], out[d][w - 1 - d] = dark, dark
+    return out
+
+
+def _cell(grid, edge, fill, frame=2):
+    """Inventory cell: the reference's outer iron rings, a 1 px rarity edge, a tinted centre."""
+    h, w = len(grid), len(grid[0])
+    out = _bevel(_bands(grid, frame))
+    for y in range(frame, h - frame):
+        for x in range(frame, w - frame):
+            ring = y in (frame, h - 1 - frame) or x in (frame, w - 1 - frame)
+            out[y][x] = edge if ring else fill
+    return out
+
+
+def _tooltip(grid, edge, fill, border=2, header=10, line=2, body=4, width=24):
+    """Item tooltip (9-slice): iron border, a rarity header with a bright top row, an iron
+    divider and a plain leather body, cut down from the reference to a compact piece."""
+    h, w = len(grid), len(grid[0])
+    out = _bevel(_bands(grid, border))
+    top = border + header
+    for y in range(border, h - border):
+        for x in range(border, w - border):
+            if y == border:
+                out[y][x] = edge
+            elif y < top:
+                out[y][x] = fill
+            elif y < top + line:
+                out[y][x] = _majority(grid[y][border:w - border])
+            else:
+                out[y][x] = "#2e222f"
+    rows = out[:top + line + body] + out[h - border:]
+    half = width // 2
+    return [row[:half] + row[w - (width - half):] for row in rows]
+
+
 def _fit_exact(img, m, w, h):
     """Crop to the mask and resize to w x h (h None keeps the aspect); returns (rgb, alpha)."""
     ys, xs = np.nonzero(m)
@@ -287,6 +448,8 @@ def build(name):
     """Every icon of a sheet as (name, grid)."""
     cfg = SHEETS[name]
     img = Image.open(REF / cfg["file"]).convert("RGB")
+    if cfg.get("median"):
+        img = img.filter(ImageFilter.MedianFilter(cfg["median"]))
     img = ImageEnhance.Contrast(img).enhance(cfg.get("contrast", 1.15))
     mask_src = np.asarray(img).astype(float)
     img = ImageEnhance.Brightness(img).enhance(cfg.get("brightness", 1.0))
@@ -313,21 +476,53 @@ def build(name):
                 continue
             icons.append((label, grid))
             continue
+        src = img
+        if label in cfg.get("rotate", {}):
+            src, m = _rotated(img, m, cfg["rotate"][label])
         ys, xs = np.nonzero(m)
         scale = cfg["fit"] / max(xs.max() + 1 - xs.min(), ys.max() + 1 - ys.min())
-        col, alpha, _, _ = _downscale(img, m, scale=scale)
-        icons.append((label, _centre(_snap_open(col, alpha, colors), cfg["size"])))
+        col, alpha, _, _ = _downscale(src, m, scale=scale)
+        grid = _despeckle(_snap_open(col, alpha, colors), cfg.get("despeckle", 0))
+        icons.append((label, _centre(grid, cfg["size"])))
     grids = dict(icons)
     for label, (source, recolor) in cfg.get("derive", {}).items():
         grids[label] = [[recolor.get(c, c) for c in row] for row in grids[source]]
+    if "rarity" in cfg:
+        build_piece = {"celda": _cell, "tooltip_objeto": _tooltip}
+        out = []
+        for prefix, source in cfg["rarity"].items():
+            for rarity, (edge, fill) in RARITY.items():
+                out.append((f"{prefix}_{rarity}", build_piece[prefix](grids[source], edge, fill)))
+        return out
     return [(label, grids[label]) for label, _ in icons]
 
 
+def _slot(grid, shape="#2e222f", lip="#45293f", inset=1):
+    """Empty equipment slot: the icon's silhouette sunk into the cell, lit on its lower right.
+    Kept inset px off the canvas edge, which lies on the cell's rarity edge."""
+    h, w = len(grid), len(grid[0])
+    out = [["." for _ in range(w)] for _ in range(h)]
+    for y in range(inset, h - inset):
+        for x in range(inset, w - inset):
+            if grid[y][x] != ".":
+                out[y][x] = shape
+            elif (x and grid[y][x - 1] != ".") or (y and grid[y - 1][x] != "."):
+                out[y][x] = lip
+    return out
+
+
 def main(argv):
-    """Write every icon as a 1x PNG and a 4x preview sheet on the game's dark background."""
+    """Write every icon as a 1x PNG and a 4x preview sheet on the game's dark background.
+
+    The pseudo-sheet "ranuras" writes the empty-slot silhouettes of the tier-1 equipment.
+    """
     out = Path(argv[2])
     out.mkdir(parents=True, exist_ok=True)
-    icons = build(argv[1])
+    if argv[1] == "ranuras":
+        icons = [("ranura_" + label.removesuffix("_t1"), _slot(grid))
+                 for label, grid in build("equipo_t1")]
+    else:
+        icons = build(argv[1])
     ims = [_to_image(grid) for _, grid in icons]
     cw = max(im.width for im in ims) * 4 + 8
     ch = max(im.height for im in ims) * 4 + 8

@@ -16,7 +16,8 @@ OUT = REPO / "src" / "ui" / "theme" / "main_theme.tres"
 SCALE = 3
 
 # Texture: (9-slice margin in sprite px, content margin in sprite px[, left margin in sprite
-# px when the left cap is wider: the boss timer's hourglass, the boss button's skull])
+# px when the left cap is wider: the boss timer's hourglass, the boss button's skull[, top
+# margin when the top is taller: the item tooltip's rarity header]])
 TEXTURES = {
     "panel": (8, 8), "tooltip": (4, 4),
     "boton_normal": (5, 4), "boton_hover": (6, 4), "boton_pulsado": (6, 4),
@@ -27,6 +28,11 @@ TEXTURES = {
     "barra_xp": (4, 0), "barra_ira": (4, 0), "barra_ira_llena": (4, 0),
     "barra_tiempo": (4, 0, 9), "barra_tiempo_vacia": (4, 0, 9),
 }
+# M4 inventory: one cell and one item tooltip per rarity (Theme variation suffix).
+RARITIES = {"comun": "Common", "magica": "Magic", "rara": "Rare", "unica": "Unique"}
+for _r in RARITIES:
+    TEXTURES[f"celda_{_r}"] = (3, 2)
+    TEXTURES[f"tooltip_objeto_{_r}"] = (3, 3, 3, 14)
 ICONS = ["interruptor_on", "interruptor_off"]
 FONTS = {"text": "monogram-extended.ttf", "numbers": "m6x11plus.ttf"}
 
@@ -53,20 +59,21 @@ def main():
                    f'path="res://{path.as_posix()}" id="tex_{name}"]')
     for name, (margin, content, *wide) in TEXTURES.items():
         left = wide[0] if wide else margin
+        top = wide[1] if len(wide) > 1 else margin
         lines = [f'[sub_resource type="StyleBoxTexture" id="sb_{name}"]',
                  f'texture = ExtResource("tex_{name}")']
         if name.startswith("barra"):
             # Bars stretch sideways only: the end caps are the margin.
             sides = {"left": left, "right": margin}
         else:
-            sides = {"left": left, "top": margin, "right": margin, "bottom": margin}
+            sides = {"left": left, "top": top, "right": margin, "bottom": margin}
         for side, m in sides.items():
             lines.append(f"texture_margin_{side} = {float(m * SCALE)}")
         for side in ("left", "top", "right", "bottom"):
             pad = content * SCALE
             if name.startswith("boton") and side in ("left", "right"):
                 pad += 12
-            if wide and name.startswith("boton") and side == "left":
+            if wide[:1] and name.startswith("boton") and side == "left":
                 # Text starts after the emblem in the left cap.
                 pad = left * SCALE + 6
             lines.append(f"content_margin_{side} = {float(pad)}")
@@ -134,6 +141,13 @@ def main():
         props.append(f'{variation}/base_type = &"ProgressBar"')
         style(variation, "background", bg)
         style(variation, "fill", fill)
+    # Inventory cells (the icon sits on the tinted centre) and item tooltips (the item name
+    # goes on the rarity header, so content starts inside the border, not under the header).
+    for rarity, suffix in RARITIES.items():
+        props.append(f'ItemCell{suffix}/base_type = &"PanelContainer"')
+        style(f"ItemCell{suffix}", "panel", f"celda_{rarity}")
+        props.append(f'ItemTooltip{suffix}/base_type = &"PanelContainer"')
+        style(f"ItemTooltip{suffix}", "panel", f"tooltip_objeto_{rarity}")
     # Damage numbers: the numbers font, outlined.
     for variation, size, hex_ in (("DamageNormal", 36, "#c7dcd0"),
                                   ("DamageCritical", 54, "#f9c22b"),
