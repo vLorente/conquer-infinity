@@ -46,3 +46,12 @@ func test_wave_clicks_add_no_stacks() -> void:
 	UniqueKit.equip(session, &"compulsive_hammer_edge")
 	_clicks(session, 5)
 	assert_int(session.combat.attack_state().hammer_stacks).is_equal(0)
+
+
+func test_aggregate_jump_clears_the_stacks() -> void:
+	var session: GameSession = UniqueKit.boss_session(UniqueKit.PLAIN.merged(BIG_BOSS))
+	UniqueKit.equip(session, &"compulsive_hammer_edge")
+	_clicks(session, 5)
+	session.combat.change_zone(49)
+	session.combat.advance_aggregate(60.0)
+	assert_int(session.combat.attack_state().hammer_stacks).is_equal(0)

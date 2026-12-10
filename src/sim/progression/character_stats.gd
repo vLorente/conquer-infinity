@@ -18,6 +18,9 @@ extends RefCounted
 ##   effects are resolved by [WaveCombat], and the permanent ones also enter the
 ##   expected values of the aggregate model.
 
+## Item types that count as jewellery for the Ascetic Mantle.
+const JEWELLERY_TYPES: Array[StringName] = [&"amulet", &"ring"]
+
 var _params: BalanceParams
 var _curve: ZoneCurve
 var _tree: PassiveTree
@@ -370,8 +373,11 @@ func _direct_mult(state: RunState, frenzied: bool, seconds: float) -> float:
 		var speed: float = frenzy_speed_mult(state) if frenzied else 1.0
 		hits *= 1.0 + bonus * _bleeding_share(state, attack_rate(state) * speed, seconds)
 	var shock: float = 0.0
-	if frenzied and shockwave_interval() > 0.0:
-		shock = frenzy_damage_mult(state) * shockwave_damage_share(state) / shockwave_interval()
+	var duration: float = frenzy_duration(state)
+	if frenzied and shockwave_interval() > 0.0 and duration > 0.0:
+		# The shockwave timer restarts with each Frenzy: only whole intervals fire.
+		var waves: float = floorf(duration / shockwave_interval() + 1e-9)
+		shock = frenzy_damage_mult(state) * shockwave_damage_share(state) * waves / duration
 	return hits + shock
 
 
@@ -395,6 +401,8 @@ func _bleeding_share(state: RunState, hits_per_sec: float, seconds: float) -> fl
 	if is_inf(seconds):
 		return steady
 	var crits: float = stacks_per_sec * seconds
+	if crits < 1e-6:
+		return steady * crits / 2.0  # 1 - (1 - e^-x) / x ~ x / 2 for small x
 	return steady * (1.0 - (1.0 - exp(-crits)) / crits)
 
 
@@ -479,7 +487,7 @@ func _refresh_gear() -> void:
 
 ## Records the effect of an equipped Unique and attack speed on jewellery.
 func _note_unique(item: Item) -> void:
-	if item.item_type in [&"amulet", &"ring"] and item.stat_total(&"attack_speed_pct") > 0.0:
+	if item.item_type in JEWELLERY_TYPES and item.stat_total(&"attack_speed_pct") > 0.0:
 		_gear_jewel_speed = true
 	if not item.is_unique():
 		return

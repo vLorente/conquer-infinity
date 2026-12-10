@@ -159,6 +159,15 @@ func advance_unique_timers(seconds: float) -> bool:
 	return true
 
 
+## Clears the Unique timers and stacks (shockwave, charge, hammer, recent clicks).
+func clear_unique_timers() -> void:
+	shockwave_timer = 0.0
+	charge_left = 0.0
+	hammer_stacks = 0
+	hammer_left = 0.0
+	click_times.clear()
+
+
 ## Back to an empty bar, no Frenzy, no Bleed, no Unique stacks and a hit ready.
 func reset() -> void:
 	attack_timer = 0.0
@@ -166,8 +175,4 @@ func reset() -> void:
 	frenzy_left = 0.0
 	frenzy_duration = 0.0
 	clear_bleeds()
-	shockwave_timer = 0.0
-	charge_left = 0.0
-	hammer_stacks = 0
-	hammer_left = 0.0
-	click_times.clear()
+	clear_unique_timers()

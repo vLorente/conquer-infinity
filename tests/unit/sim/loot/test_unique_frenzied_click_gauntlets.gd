@@ -48,3 +48,22 @@ func test_wave_clicks_do_not_count() -> void:
 	for _i: int in 12:
 		session.combat.click()
 	assert_int(events.size()).is_equal(12)
+
+
+func test_explosion_never_passes_the_barrier() -> void:
+	var session: GameSession = UniqueKit.boss_session(UniqueKit.PLAIN.merged(BIG_BOSS), false)
+	UniqueKit.equip(session, &"frenzied_click_gauntlets")
+	UniqueKit.equip(session, &"compulsive_hammer_edge")
+	for _i: int in 9:
+		session.combat.click()
+	var threshold: BigNumber = session.run.enemy_max_life.mul_scalar(0.5)
+	var click: BigNumber = session.stats.click_damage(session.run)
+	# The 10th click crosses the threshold and would set off the explosion.
+	session.run.enemy_life = threshold.add(click.mul_scalar(0.5))
+	session.combat.click()
+	assert_bool(session.combat.boss().is_barrier_up()).is_true()
+	assert_bool(session.run.enemy_life.is_equal_approx(threshold)).is_true()
+	# Clicks on the barrier still add Hammer stacks.
+	var stacks: int = session.combat.attack_state().hammer_stacks
+	session.combat.click()
+	assert_int(session.combat.attack_state().hammer_stacks).is_equal(stacks + 1)

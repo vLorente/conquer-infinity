@@ -32,3 +32,22 @@ func test_shorter_refill_raises_the_uptime() -> void:
 func test_aggregate_matches_hits() -> void:
 	var ratio: float = UniqueKit.aggregate_ratio({}, 20, 1800.0, [&"eternal_loop_seal"])
 	assert_float(ratio).is_between(0.95, 1.05)
+
+
+func test_full_refund_restarts_frenzy_at_once() -> void:
+	var overrides: Dictionary = (
+		{
+			&"crit_chance_base": 0.0,
+			&"rage_per_hit_dealt": 100.0,
+			&"rage_per_hit_received": 0.0,
+			&"unique_loop_rage_refund": 1.0,
+		}
+		. merged(UniqueKit.ENDLESS)
+	)
+	var session: GameSession = SimFixtures.session(overrides)
+	UniqueKit.equip(session, &"eternal_loop_seal")
+	var starts: Array[int] = []
+	session.combat.frenzy_started.connect(func(_d: float) -> void: starts.append(1))
+	session.combat.tick(4.5)
+	assert_int(starts.size()).is_equal(2)
+	assert_bool(session.combat.attack_state().is_frenzied()).is_true()

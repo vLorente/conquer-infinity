@@ -65,3 +65,22 @@ func test_aggregate_counts_the_shockwaves() -> void:
 func test_aggregate_matches_hits() -> void:
 	var ratio: float = UniqueKit.aggregate_ratio({}, 20, 1800.0, [&"blind_fury_helm"])
 	assert_float(ratio).is_between(0.95, 1.05)
+
+
+func test_aggregate_counts_only_whole_shockwave_intervals() -> void:
+	var session: GameSession = SimFixtures.session(
+		{&"crit_chance_base": 0.0, &"rage_max_base": 120.0}
+	)
+	var stats: CharacterStats = session.stats
+	UniqueKit.equip(session, &"blind_fury_helm")
+	# 145 Rage: 5.8 s of Frenzy and 5 shockwaves, not 5.8.
+	assert_float(stats.frenzy_duration(session.run)).is_equal_approx(5.8, 1e-9)
+	var uptime: float = stats.frenzy_uptime(session.run)
+	var mult: float = stats.frenzy_damage_mult(session.run)
+	var rate: float = stats.attack_rate(session.run)
+	var expected: float = (
+		stats.hit_damage(session.run).to_float()
+		* ((1.0 - uptime) * rate + uptime * (rate * 2.0 * mult + mult * 0.5 * 5.0 / 5.8))
+	)
+	var direct: float = stats.expected_direct_dps(session.run).to_float()
+	assert_float(direct).is_equal_approx(expected, expected * 1e-9)

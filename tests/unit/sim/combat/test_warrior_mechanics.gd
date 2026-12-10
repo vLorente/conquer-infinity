@@ -9,6 +9,16 @@ const PLAIN: Dictionary = {
 ## A wave enemy that never dies and never hurts.
 const ENDLESS: Dictionary = {&"enemy_life_base": 1e12, &"enemy_dps_fraction": 0.0}
 const BOSS_ZONE: int = 50
+## One hit per second, Frenzy of 8 s (+10 % damage) started by the first hit, no speed
+## bonus: hits land at 1, 2, ... 8 s after it, the last exactly when Frenzy ends.
+const FRENZY_EDGE: Dictionary = {
+	&"crit_chance_base": 0.0,
+	&"rage_per_hit_dealt": 200.0,
+	&"rage_per_hit_received": 0.0,
+	&"rage_max_base": 200.0,
+	&"frenzy_attack_speed_mult": 1.0,
+	&"attacks_per_sec_base": 1.0 / 1.04,
+}
 
 var _session: GameSession
 var _combat: WaveCombat
@@ -17,11 +27,13 @@ var _hits: Array[bool] = []
 var _frenzies: int = 0
 var _frenzy_ends: int = 0
 var _bleeds: Array[int] = []
+var _damages: Array[float] = []
 
 
 func before_test() -> void:
 	_hits.clear()
 	_bleeds.clear()
+	_damages.clear()
 	_frenzies = 0
 	_frenzy_ends = 0
 
@@ -265,3 +277,33 @@ func test_aggregate_matches_hits_with_strong_frenzy_and_crits() -> void:
 	var overrides: Dictionary = {&"crit_chance_base": 0.25, &"rage_max_base": 200.0}
 	# Bleed adds a small bias (expected damage of a convex curve): wider margin.
 	assert_float(_aggregate_ratio(overrides, 20, 1800.0)).is_between(0.95, 1.05)
+
+
+## Hits worth 1.1 times the first one, which starts Frenzy and is not boosted.
+func _frenzied_hits() -> int:
+	var hit: float = _damages[0]
+	var count: int = 0
+	for damage: float in _damages:
+		if is_equal_approx(damage / hit, 1.1):
+			count += 1
+	return count
+
+
+func _on_damage_value(damage: BigNumber, _critical: bool, _from_click: bool) -> void:
+	_damages.append(damage.to_float())
+
+
+func test_hit_at_the_end_of_frenzy_lands_inside_it() -> void:
+	_setup(FRENZY_EDGE.merged(ENDLESS))
+	_combat.damage_dealt.connect(_on_damage_value)
+	_combat.tick(8.5)
+	# The first hit starts Frenzy (not aged in that event); the 8th lands at its end.
+	assert_int(_frenzies).is_equal(1)
+	assert_int(_frenzied_hits()).is_equal(8)
+
+
+func test_boss_hit_at_the_end_of_frenzy_lands_inside_it() -> void:
+	_at_boss(FRENZY_EDGE.merged({&"area_boss_life_mult": 1e9}))
+	_combat.damage_dealt.connect(_on_damage_value)
+	_combat.tick(8.5)
+	assert_int(_frenzied_hits()).is_equal(8)

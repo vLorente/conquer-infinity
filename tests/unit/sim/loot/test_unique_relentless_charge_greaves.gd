@@ -51,3 +51,28 @@ func test_with_the_titan_the_charge_doubles_damage() -> void:
 	assert_int(hits.size()).is_equal(3)
 	var hit: float = session.stats.hit_damage(session.run).to_float()
 	assert_float(hits[0]).is_equal_approx(hit * 2.0, hit * 1e-6)
+
+
+func test_zero_duration_charge_leaves_the_swing_alone() -> void:
+	var run: RunState = SimFixtures.active_run()
+	run.zone = 5
+	run.highest_zone = 5
+	var overrides: Dictionary = UniqueKit.PLAIN.merged(UniqueKit.ENDLESS).merged(
+		{&"unique_charge_duration_sec": 0.0}
+	)
+	var session: GameSession = SimFixtures.session(overrides, run)
+	UniqueKit.equip(session, &"relentless_charge_greaves")
+	session.combat.attack_state().attack_timer = 0.5
+	session.combat.change_zone(4)
+	assert_float(session.combat.attack_state().attack_timer).is_equal(0.5)
+	assert_float(session.combat.attack_state().charge_left).is_equal(0.0)
+
+
+func test_challenging_the_boss_starts_the_charge() -> void:
+	var run: RunState = SimFixtures.active_run()
+	run.zone = 49
+	run.highest_zone = 50
+	var session: GameSession = SimFixtures.session(UniqueKit.PLAIN, run)
+	UniqueKit.equip(session, &"relentless_charge_greaves")
+	assert_bool(session.combat.challenge_boss()).is_true()
+	assert_float(session.combat.attack_state().charge_left).is_equal_approx(3.0, 1e-9)

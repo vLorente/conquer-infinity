@@ -76,6 +76,8 @@ var _boss: BossFight
 var _attack: AttackState = AttackState.new()
 ## Damage left over by the hit that emptied the current wave enemy, for the next one.
 var _overkill: BigNumber = BigNumber.zero()
+## Boss life below which the Executioner Talisman applies (set when a boss spawns).
+var _executioner_threshold: BigNumber = BigNumber.zero()
 var _step_accumulator: float = 0.0
 ## Kills counted by the aggregate farming that is in progress.
 var _farmed_standard: int = 0
@@ -180,7 +182,7 @@ func click() -> void:
 			boss_barrier_broken.emit(_state.zone)
 		return
 	_damage_boss(_click_hit(true))
-	if explodes and _boss != null:
+	if explodes and _boss != null and not _boss.is_barrier_up():
 		_damage_boss(_click_explosion())
 	_add_hammer_stack()
 
@@ -267,6 +269,8 @@ func advance_aggregate(elapsed_sec: float) -> void:
 	# respawning and fighting, so the rest of the time farms without further deaths.
 	if remaining > 0.0:
 		_farm_rewards(remaining)
+	# The jump outlasts every Unique timer, including a charge started by a death.
+	_attack.clear_unique_timers()
 	_auto_assign()
 
 
@@ -479,7 +483,7 @@ func _boss_event(available: float) -> float:
 	_age_attack(dt)
 	var was_frenzied: bool = _attack.is_frenzied()
 	_boss_event_damage(auto, bleed, to_breakpoint, bleed_breaks, dt)
-	if was_frenzied and _boss != null:
+	if was_frenzied:
 		_advance_frenzy(dt)
 	return dt
 
@@ -575,11 +579,12 @@ func _charge_mult() -> float:
 
 ## Relentless Charge Greaves: entering a zone starts (or renews) the charge.
 func _start_charge() -> void:
-	if not _stats.has_unique_effect(&"relentless_charge_greaves"):
+	var duration: float = _params.get_value(&"unique_charge_duration_sec")
+	if not _stats.has_unique_effect(&"relentless_charge_greaves") or duration <= 0.0:
 		return
 	if _attack.charge_left <= 0.0 and not _stats.converts_speed_to_damage():
 		_attack.attack_timer /= _charge_mult()
-	_attack.charge_left = _params.get_value(&"unique_charge_duration_sec")
+	_attack.charge_left = duration
 
 
 ## Damage multiplier of the current target from Uniques: Compulsive Hammer's Edge
@@ -589,10 +594,7 @@ func _target_mult(on_boss: bool) -> float:
 	if _attack.hammer_stacks > 0:
 		mult += _attack.hammer_stacks * _params.get_value(&"unique_hammer_damage_per_stack")
 	if on_boss and _stats.has_unique_effect(&"executioner_talisman"):
-		var threshold: BigNumber = _state.enemy_max_life.mul_scalar(
-			_params.get_value(&"unique_executioner_life_fraction")
-		)
-		if _state.enemy_life.lt(threshold):
+		if _state.enemy_life.lt(_executioner_threshold):
 			mult *= 1.0 + _params.get_value(&"unique_executioner_damage")
 	return mult
 
@@ -636,10 +638,11 @@ func _record_boss_click() -> bool:
 	)
 
 
-## Damage of a Frenzied Click Gauntlets explosion: a multiple of the passive DPS.
+## Damage of a Frenzied Click Gauntlets explosion: a multiple of the passive DPS, with
+## the target bonuses of Uniques ("total damage").
 func _click_explosion() -> BigNumber:
 	var damage: BigNumber = _stats.passive_dps(_state).mul_scalar_in_place(
-		_params.get_value(&"unique_frenzied_dps_mult")
+		_params.get_value(&"unique_frenzied_dps_mult") * _target_mult(true)
 	)
 	damage_dealt.emit(damage, false, true)
 	return damage
@@ -858,6 +861,9 @@ func _spawn_enemy() -> void:
 	_overkill = BigNumber.zero()
 	_attack.clear_bleeds()
 	if _is_boss_slot():
+		_executioner_threshold = _state.enemy_max_life.mul_scalar(
+			_params.get_value(&"unique_executioner_life_fraction")
+		)
 		_boss = BossFight.start(
 			_params.get_value(&"area_boss_timer_sec"),
 			_params.get_value(&"boss_attack_interval_sec"),
