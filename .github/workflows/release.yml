@@ -24,6 +24,8 @@ jobs:
         run: $GODOT_BIN --headless --path . --import
       - name: Run tests
         run: bash tools/ci/run_tests.sh
+      - name: Check the art is in the exported pack
+        run: bash tools/ci/check_packed_art.sh
       - name: Export
         run: |
           mkdir -p build/windows build/linux

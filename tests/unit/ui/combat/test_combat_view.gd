@@ -20,3 +20,50 @@ func test_4k_window_is_x8() -> void:
 
 func test_never_below_x1() -> void:
 	assert_int(CombatView.integer_scale_for(0.1)).is_equal(1)
+
+
+func _staged_view(session: GameSession) -> CombatView:
+	var view: CombatView = auto_free(
+		(load("res://src/ui/combat/combat_view.tscn") as PackedScene).instantiate()
+	)
+	add_child(view)
+	view.bind(session)
+	return view
+
+
+func _enemy_of(view: CombatView) -> AnimatedSprite2D:
+	return view.get_node("Stage/Viewport").get_child(-2) as AnimatedSprite2D
+
+
+func test_stages_the_wave_enemy() -> void:
+	var session: GameSession = SimFixtures.session()
+	var view: CombatView = _staged_view(session)
+	await await_idle_frame()
+	var enemy: AnimatedSprite2D = _enemy_of(view)
+	assert_object(enemy.sprite_frames).is_not_null()
+	assert_str(String(enemy.animation)).is_equal("idle")
+
+
+func test_kill_leaves_a_body() -> void:
+	var session: GameSession = SimFixtures.session()
+	var view: CombatView = _staged_view(session)
+	await await_idle_frame()
+	session.combat.damage_dealt.emit(BigNumber.one(), true, false)
+	session.combat.enemy_killed.emit(1, 0)
+	session.run.kills_in_zone += 1
+	await await_idle_frame()
+	var effects: Node2D = view.get_node("Stage/Viewport").get_child(-1)
+	var dying: Array[Node] = effects.get_children().filter(
+		func(node: Node) -> bool: return node is AnimatedSprite2D and node.animation == &"death"
+	)
+	assert_int(dying.size()).is_equal(1)
+	assert_str(String(_enemy_of(view).animation)).is_equal("idle")
+
+
+func test_zone_101_is_biome_two() -> void:
+	var session: GameSession = SimFixtures.session()
+	session.run.zone = 101
+	var view: CombatView = _staged_view(session)
+	await await_idle_frame()
+	var far: Sprite2D = view.get_node("Stage/Viewport/Far")
+	assert_str(far.texture.resource_path).contains("bioma_2")

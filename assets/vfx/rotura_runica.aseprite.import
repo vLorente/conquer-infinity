@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://dcgwee8x562i"
 path="res://.godot/imported/rotura_runica.aseprite-0f08dbef074507e4bd78473ce948fe37.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/rotura_runica.aseprite-0f08dbef074507e4bd7847
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true

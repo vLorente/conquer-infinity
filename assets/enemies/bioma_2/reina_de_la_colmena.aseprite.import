@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://byeaktygt0xtr"
 path="res://.godot/imported/reina_de_la_colmena.aseprite-ca6f873197281a621f276f25240d8eae.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/reina_de_la_colmena.aseprite-ca6f873197281a62
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true

@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://cxwa6vfsn00ry"
 path="res://.godot/imported/rey_ahogado.aseprite-15bb2a2d9ab5709ba26174aaca886e5c.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/rey_ahogado.aseprite-15bb2a2d9ab5709ba26174aa
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true

@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://d3nwanamqqn7v"
 path="res://.godot/imported/barrera_cristales.aseprite-dce20784e721c5721d1dc5f6fc44a4d1.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/barrera_cristales.aseprite-dce20784e721c5721d
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true

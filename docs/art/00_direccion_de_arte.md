@@ -61,7 +61,7 @@
 | :--- | :--- | :--- |
 | **Aseprite** (licencia comprada, Windows) | Editor principal de sprites y animación | Única herramienta de pago del flujo. |
 | **Aseprite AI Artist** (MIT, github.com/with-pebbly/aseprite-ai-artist) | Plugin de Claude Code: el agente dibuja en la ventana abierta de Aseprite (cada acción es un paso de deshacer) y revisa su resultado | Incluye extensión de Aseprite, servidor MCP local (solo `127.0.0.1`), skills `/aseprite:*` (`studio`, `brief`, `concept`, `draw`, `animate`, `review`, `palette`, `export`...), agentes `palette-smith`, `rig-builder`, `animation-director` y `pixel-critic`, y una base de reglas y paletas. Requiere Node $\geq 22.6$ y Aseprite abierto. Lua arbitrario desactivado por defecto. **No usar el skill `submit`** (publica en su galería). Sustituye a `aseprite-mcp` (diivi), descartado. |
-| **Aseprite Wizard** (addon de Godot, MIT) | Importa los `.aseprite` a `SpriteFrames` / `AnimationPlayer` | Necesita la ruta del ejecutable de Aseprite. Verificado: la versión 9.8.0 importa `warrior.aseprite` como `SpriteFrames` en Godot 4.7.2 (#11). |
+| **Aseprite Wizard** (addon de Godot, MIT) | Importa los `.aseprite` a `SpriteFrames` / `AnimationPlayer` | Necesita la ruta del ejecutable de Aseprite. Verificado: la versión 9.8.0 importa `warrior.aseprite` como `SpriteFrames` en Godot 4.7.2 (#11). Con *bake files* activados (`aseprite/import/import_plugin/generate_bake_files`), cada importación deja junto al fuente un `.<nombre>.aseprite.ase_bake.res` que se usa donde no hay Aseprite (CI, builds de release) (#38). |
 | **Pixelorama** (MIT) | Plan B (ya no previsto) | Importación a Godot 4 con *Importality* o *Pixelorama Importer*. |
 | **PixelLab** (tramo gratuito) | Generar bases de personajes y poses de animación para retocar | Cupo gratuito limitado (fuentes de terceros: $\sim 40$ generaciones iniciales y algunas diarias después). **Antes de publicar, revisar los derechos comerciales del plan gratuito y declarar el uso de IA en Steam.** |
 | **Lospec** | Paletas y tutoriales | Gratis. |
@@ -81,6 +81,7 @@ El flujo se ejecuta desde Claude Code con Aseprite abierto, normalmente con `/as
 4. **Limpieza:** modo indexado con la paleta, contorno selectivo, luz arriba-izquierda y eliminación de píxeles sueltos.
 5. **Animación:** etiquetas de Aseprite por animación (`idle`, `attack`, `click`, `hit`, `death`, `walk`, `block`, `victory`). Se reutilizan poses y se usan *smear frames* en los golpes.
 6. **Validación en el juego:** se importa con Aseprite Wizard y se revisa a $\times 4$ en la escena de combate, junto a un enemigo y sobre el fondo.
+7. **Bake y commit:** cada vez que se edita un `.aseprite` ya conectado (importador distinto de `noop`), se reimporta con Aseprite disponible (editor de Godot o `$GODOT_BIN --headless --path . --import`) y se hace commit del `.aseprite` **junto con su bake** regenerado. El test `tests/unit/assets/test_aseprite_bakes.gd` falla en CI si un bake falta o no coincide con el MD5 de su fuente, y `tools/ci/check_packed_art.sh` comprueba que el arte entra en el paquete exportado. Los bakes no se editan a mano ni se incluyen en la exportación (`exclude_filter`).
 
 ## 6. Identidad Visual de las Clases
 

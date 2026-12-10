@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://1l66bafdxw65"
 path="res://.godot/imported/matriarca_de_la_manada.aseprite-bc29bb28e0fb8c7e7575751d91ea8945.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/matriarca_de_la_manada.aseprite-bc29bb28e0fb8
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true

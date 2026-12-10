@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://dymqsimnvt1tr"
 path="res://.godot/imported/far.aseprite-290ebe30e7eaa685f1bc7a0ae22187ca.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/far.aseprite-290ebe30e7eaa685f1bc7a0ae22187ca
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=1

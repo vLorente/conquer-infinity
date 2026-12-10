@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.spriteframes"
+type="SpriteFrames"
 uid="uid://dryieaqb0n6s0"
 path="res://.godot/imported/portador_de_esporas.aseprite-3f7edfaacc8400bfe1614454c57edb43.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/portador_de_esporas.aseprite-3f7edfaacc8400bf
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/frame_padding=0
+sheet/scale=1
+animation/round_fps=true
