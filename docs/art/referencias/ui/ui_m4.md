@@ -50,50 +50,62 @@ Se adjunta la hoja de paneles del M2 (`docs/art/referencias/ui/img/ui_m2/ui_m2_p
 
 ## Prompt 2: *tooltip* de objeto definitivo (rediseño)
 
-El primer *tooltip* (Prompt 1) se queda corto en el juego: su cabecera tintada solo admite el nombre a $16$ px, la mitad del tamaño del resto del texto, y apenas se lee (#33, PR #44). Este rediseño busca una versión cercana a la final. Manda la **legibilidad** y que el *tooltip* **fluya con el resto de la interfaz**, y la rareza se reconoce **solo por el color**.
+El primer *tooltip* (Prompt 1) se queda corto en el juego: su cabecera tintada solo admite el nombre a $16$ px, la mitad del tamaño del resto del texto, y apenas se lee (#33, PR #44). Este rediseño busca una versión cercana a la final, en la que mandan la **legibilidad** y que el *tooltip* **fluya con el resto de la interfaz**.
+
+**Inspiración (aportada por el usuario, no se guarda en el repositorio):**
+* El *rework* de un *tooltip* de ARPG, con la información jerarquizada.
+* Los dos *tooltips* de *Path of Exile*.
+* Una hoja de *tooltips* de objeto en *cards* (antahonist.itch.io).
+
+Las tres coinciden en lo mismo:
+* La rareza se lee en el **color del nombre** y en un **borde fino** de ese color.
+* El cuerpo es casi negro y liso.
+* La información va en **bloques separados por líneas finas**, y cada tipo de línea tiene su propio color.
 
 **Decisiones de diseño:**
 
-* **Marco:** el del *tooltip* base del M2, de hierro fino sin adornos, más dos remaches pequeños en las esquinas de arriba para que case con el panel principal. No lleva gemas, puntas ni brasas.
-* **Rareza por color:**
-  * La **cabecera** va pintada del tono oscuro de la rareza.
-  * Debajo lleva una **línea de $1$ px** del tono claro de la misma rareza, que la separa del cuerpo.
-  * Así, el color se reconoce de un vistazo y el nombre, en texto claro, se lee bien encima.
-  * Se dibuja una vez y el script hace las cuatro rarezas. Los Únicos no llevan pieza aparte.
+* **Maquetación** (la monta el código, no el sprite):
+  * Arriba a la izquierda va el **icono** del objeto en su celda de rareza.
+  * A su derecha, el **nombre** a $32$ px en el color de la rareza y, debajo, la **rareza y el iLvl** en gris.
+  * Debajo, bloques alineados a la izquierda y separados por una **línea fina**: el efecto del Único y después los afijos.
+* **Colores por tipo de línea:**
 
-| Rareza | Cabecera (oscuro) | Línea (claro) |
-| :--- | :--- | :--- |
-| Común | Gris hierro `#3e3546` | Blanco hueso `#c7dcd0` |
-| Mágico | Azul noche `#323353` | Azul `#4d9be6` |
-| Raro | Ocre oscuro `#4c3e24` | Amarillo `#f9c22b` |
-| Único | Óxido `#6e2727` | Naranja `#fb6b1d` |
+| Línea | Color |
+| :--- | :--- |
+| Nombre | Color de la rareza: hueso `#c7dcd0`, azul `#4d9be6`, amarillo `#f9c22b` o naranja `#fb6b1d` |
+| Rareza e iLvl | Gris `#9babb2` |
+| Efecto del Único | Naranja claro `#f79617` |
+| Afijos | Azul claro `#8fd3ff` |
+| Separadores | Hierro tenue `#625565` |
 
-* **Cabecera:** mide $14$ px de alto en el sprite ($42$ px en pantalla a $\times 3$), para que el nombre vaya a $32$ px, el tamaño normal del texto. Es una franja lisa, sin degradado, porque se estira a lo ancho.
-* **Cuerpo:** cuero oscuro liso (`#2e222f`), porque es el centro del *9-slice*.
-* **Tamaño del sprite:** unos $36 \times 30$, con esquinas de $4$ px, como el *tooltip* base.
+* **Marco (lo que pide este prompt):**
+  * Cuerpo casi negro y liso (`#2e222f`).
+  * Borde fino de hierro con un filo interior de $1$ px del color de la rareza: la familia de las celdas del inventario, pero más limpia.
+  * Esquinas con un remate mínimo.
+  * Es un *9-slice*: todo el detalle va en las esquinas y el centro es plano.
+  * Se dibuja una vez y el script hace las cuatro rarezas.
+* **Separador:** una pieza aparte, una línea fina de hierro con un remate pequeño en cada extremo, que se estira a lo ancho.
 
 ```text
-Item tooltip frame for a dark-fantasy RPG, the same style as the attached panels: simple,
-clean and readable, high-definition painted illustration with crisp, hard edges (no soft
-glow, no blur), seen straight from the front, designed to be redrawn as small pixel art and
-stretched as a 9-slice panel.
-Draw FOUR copies of the same wide rectangular tooltip in a row:
-- A thin plain forged-iron border (#3e3546, #625565, #7f708a) with one small rivet in each
-  top corner; no other ornament.
-- A dark leather body (#2e222f), completely plain and flat.
-- Across the top, a flat HEADER band about a third of the body's height, painted in a dark
-  rarity colour, with a one-pixel line in the light rarity colour under it, separating it
-  from the body. The header has room for one line of light text.
-The four copies differ only in the header and line colours:
-1) COMMON: header #3e3546, line #c7dcd0; 2) MAGIC: header #323353, line #4d9be6;
-3) RARE: header #4c3e24, line #f9c22b; 4) UNIQUE: header #6e2727, line #fb6b1d.
+Item tooltip frame for a dark-fantasy RPG, clean, minimal and highly readable, in the
+forged-iron style of the attached panels, high-definition painted illustration with crisp,
+hard edges (no soft glow, no blur), seen straight from the front, designed to be redrawn as
+small pixel art and stretched as a 9-slice panel: the detail sits only in the four corners,
+the straight edges are plain, and the inside is completely flat.
+1) FOUR TOOLTIP FRAMES in a row, identical in shape: a near-black flat body (#2e222f), a
+   thin dark iron border (#3e3546, #625565) with a one-pixel inner edge in the rarity colour,
+   and small, discreet squared corner caps (no spikes, no gems, no filigree). Rarity
+   colours: 1) bone white #c7dcd0; 2) blue #4d9be6; 3) yellow #f9c22b; 4) orange #fb6b1d.
+   The frames are empty inside: no text, no icon.
+2) ONE SEPARATOR below them: a thin horizontal iron line (#625565) with a tiny squared cap
+   at each end, meant to divide sections of text.
 Lighting from the upper left. Plain flat neutral mid-grey background, no text, no numbers,
 no watermark.
-Spacing rule: leave a wide empty gap of plain background between the four tooltips; they
+Spacing rule: leave a wide empty gap of plain background between neighbouring pieces; they
 may not touch or overlap.
 ```
 
-Se adjuntan la hoja de paneles del M2 (`docs/art/referencias/ui/img/ui_m2/ui_m2_paneles.jpeg`) y la del M4 (`docs/art/referencias/ui/img/ui_m4/ui_m4_inventario.jpeg`), para que el hierro, el cuero y los colores de rareza sean los mismos.
+Se adjuntan la hoja de paneles del M2 (`docs/art/referencias/ui/img/ui_m2/ui_m2_paneles.jpeg`) y la del M4 (`docs/art/referencias/ui/img/ui_m4/ui_m4_inventario.jpeg`), para que el hierro y los colores sean los mismos. Si se quiere, también la hoja de *cards* de la inspiración, como guía de limpieza y proporciones.
 
 **Al guardarla:** `docs/art/referencias/ui/img/ui_m4/ui_m4_tooltip.png`. Avísame con "referencia del tooltip lista".
 
