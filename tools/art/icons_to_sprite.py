@@ -28,6 +28,11 @@ ICONS = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7d
          "#91db69"]
 SOUL = ["#0b5e65", "#0b8a8f", "#0eaf9b", "#30e1b9", "#8ff8e2"]
 EMBERS = ["#fb6b1d", "#f9c22b"]
+IRON = ["#2e222f", "#3e3546", "#625565", "#7f708a", "#9babb2", "#c7dcd0"]
+LOOT = [c for c in ICONS if c != "#4c3e24"] + ["#e6904e"]
+# Equipment bases in sheet order (docs/art/referencias/icons/iconos_m4.md).
+EQUIPMENT = ["espada", "escudo", "yelmo", "coraza", "guanteletes", "grebas", "amuleto",
+             "anillo"]
 BLOOD = ["#2e222f", "#6e2727", "#ae2334", "#e83b3b", "#f68181"]
 
 SHEETS = {
@@ -70,6 +75,34 @@ SHEETS = {
         "file": "iconos_m3/iconos_m3_nodos.jpeg",
         "names": ["nodo_impacto_sismico", "nodo_piel_de_hierro", "nodo_tecnica_resuelta"],
         "size": 32, "fit": 30, "colors": ICONS + EMBERS, "reach": 14, "brightness": 1.3,
+    },
+    # M4 equipment bases, one sheet per iLvl tier (different shapes, rarity left to the frame).
+    # The painted iron is dark and grainy: a median filter calms the texture, a strong
+    # brightness lift keeps the icons off the dark cell, and without the olive the shadows
+    # of iron and leather fall on mauve and rust instead of mud.
+    "equipo_t1": {
+        "file": "iconos_m4/iconos_m4_equipo_t1.jpeg",
+        "names": [f"{n}_t1" for n in EQUIPMENT],
+        "size": 32, "fit": 30, "colors": LOOT, "reach": 8, "brightness": 1.7, "median": 5,
+        "despeckle": 2, "rotate": {"espada_t1": -45},
+        # Plain iron pieces: one cool iron ramp (plus leather), so warm greys do not speckle.
+        "only": {n: IRON + ["#694f62", "#6e2727"] for n in ("yelmo_t1", "coraza_t1")},
+    },
+    "equipo_t2": {
+        "file": "iconos_m4/iconos_m4_equipo_t2.jpeg",
+        "names": [f"{n}_t2" for n in EQUIPMENT],
+        "size": 32, "fit": 30, "colors": LOOT + ["#0eaf9b", "#30e1b9"], "reach": 3,
+        "brightness": 1.7, "median": 5, "despeckle": 2, "rotate": {"espada_t2": -45},
+        # Steel field and bronze cross only, so the cross reads against the plate.
+        "only": {"escudo_t2": IRON + ["#9e4539", "#cd683d", "#e6904e", "#f79617"]},
+    },
+    # M4 Area Chest, closed and open (gold light spilling out). Its wood needs the olive, and
+    # a milder lift keeps the skull lock readable against the planks.
+    "cofre": {
+        "file": "iconos_m4/iconos_m4_cofre.jpeg",
+        "names": ["cofre_cerrado", "cofre_abierto"],
+        "size": 32, "fit": 31, "colors": ICONS + EMBERS + ["#e6904e", "#fbff86"], "reach": 8,
+        "brightness": 1.2, "median": 5, "despeckle": 2,
     },
     # Interface pieces: each one resized to an exact sprite size (h None keeps the aspect),
     # on a tight canvas, so the 9-slice margins are the drawn border.
@@ -199,6 +232,46 @@ def _snap_open(col, alpha, colors):
     return grid
 
 
+def _despeckle(grid, passes=1):
+    """Merge lone pixels into their surroundings, so shading reads as clusters, not speckle.
+
+    An opaque pixel that shares its colour with none of its 4 neighbours takes the colour most
+    of its 8 neighbours have, when at least 5 of them agree. Silhouette edges stay as drawn.
+    """
+    h, w = len(grid), len(grid[0])
+    for _ in range(passes):
+        out = [row[:] for row in grid]
+        for y in range(h):
+            for x in range(w):
+                c = grid[y][x]
+                if c == ".":
+                    continue
+                near4 = [grid[j][i] for j, i in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1))
+                         if 0 <= j < h and 0 <= i < w]
+                if c in near4:
+                    continue
+                near8 = [grid[j][i] for j in range(y - 1, y + 2) for i in range(x - 1, x + 2)
+                         if (j, i) != (y, x) and 0 <= j < h and 0 <= i < w]
+                if "." in near8:
+                    continue
+                best = max(set(near8), key=near8.count)
+                if near8.count(best) >= 5:
+                    out[y][x] = best
+        grid = out
+    return grid
+
+
+def _rotated(img, m, degrees):
+    """The sheet and one object's mask rotated about the object's centre (counter-clockwise)."""
+    ys, xs = np.nonzero(m)
+    centre = (float(xs.mean()), float(ys.mean()))
+    grey = tuple(int(v) for v in np.asarray(img)[0, 0])
+    rot = img.rotate(degrees, resample=Image.BICUBIC, center=centre, fillcolor=grey)
+    mk = Image.fromarray(np.uint8(m * 255)).rotate(degrees, resample=Image.BILINEAR,
+                                                   center=centre)
+    return rot, np.asarray(mk) > 127
+
+
 def _centre(grid, size):
     """Put a grid in the middle of an empty size x size canvas."""
     out = [["."] * size for _ in range(size)]
@@ -287,6 +360,8 @@ def build(name):
     """Every icon of a sheet as (name, grid)."""
     cfg = SHEETS[name]
     img = Image.open(REF / cfg["file"]).convert("RGB")
+    if cfg.get("median"):
+        img = img.filter(ImageFilter.MedianFilter(cfg["median"]))
     img = ImageEnhance.Contrast(img).enhance(cfg.get("contrast", 1.15))
     mask_src = np.asarray(img).astype(float)
     img = ImageEnhance.Brightness(img).enhance(cfg.get("brightness", 1.0))
@@ -313,10 +388,14 @@ def build(name):
                 continue
             icons.append((label, grid))
             continue
+        src = img
+        if label in cfg.get("rotate", {}):
+            src, m = _rotated(img, m, cfg["rotate"][label])
         ys, xs = np.nonzero(m)
         scale = cfg["fit"] / max(xs.max() + 1 - xs.min(), ys.max() + 1 - ys.min())
-        col, alpha, _, _ = _downscale(img, m, scale=scale)
-        icons.append((label, _centre(_snap_open(col, alpha, colors), cfg["size"])))
+        col, alpha, _, _ = _downscale(src, m, scale=scale)
+        grid = _despeckle(_snap_open(col, alpha, colors), cfg.get("despeckle", 0))
+        icons.append((label, _centre(grid, cfg["size"])))
     grids = dict(icons)
     for label, (source, recolor) in cfg.get("derive", {}).items():
         grids[label] = [[recolor.get(c, c) for c in row] for row in grids[source]]
