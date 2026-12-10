@@ -131,7 +131,7 @@ func test_v4_fixture_loads_with_items_rarities_and_run() -> void:
 	var migrator: SaveMigrator = SaveMigrator.new()
 	var migrated: Dictionary = migrator.migrate(_fixture_v4())
 	assert_str(migrator.last_error).is_empty()
-	assert_int(int(migrated["version"])).is_equal(5)
+	assert_int(int(migrated["version"])).is_equal(SaveMigrator.CURRENT_VERSION)
 	var session: GameSession = GameSession.from_snapshot(SimFixtures.data(), migrated)
 	var inventory: InventoryState = session.account.inventory
 	assert_int(inventory.items.size()).is_equal(3)
@@ -163,3 +163,64 @@ func test_unique_item_round_trips() -> void:
 func test_unique_without_id_loads_as_rare() -> void:
 	var item: Item = Item.from_dict({"uid": 2, "rarity": Item.Rarity.UNIQUE})
 	assert_int(item.rarity).is_equal(Item.Rarity.RARE)
+
+
+func _fixture_v5() -> Dictionary:
+	return JSON.parse_string(
+		FileAccess.get_file_as_string("res://tests/fixtures/saves/save_v5.json")
+	)
+
+
+func test_v5_account_gets_a_keep_all_filter_and_no_materials() -> void:
+	var migrated: Dictionary = SaveMigrator.migrate_v5_to_v6(_fixture_v5())
+	var account: Dictionary = migrated["account"]
+	assert_dict(account["materials"]).is_empty()
+	var filter: LootFilterState = LootFilterState.from_dict(account["loot_filter"])
+	assert_dict(filter.min_rarity).is_empty()
+	assert_bool(filter.ilvl_rule_enabled).is_false()
+	assert_array(filter.wanted_affixes).is_empty()
+	assert_int(filter.min_tier).is_equal(LootFilterState.WORST_TIER)
+	# Nothing else of the account changes.
+	assert_int(int(account["max_zone_reached"])).is_equal(88)
+	assert_int((account["inventory"]["items"] as Array).size()).is_equal(3)
+
+
+func test_v5_migration_keeps_an_existing_filter() -> void:
+	var data: Dictionary = _fixture_v5()
+	data["account"]["loot_filter"] = {"min_tier": 8}
+	data["account"]["materials"] = {"forge_dust": 4}
+	var migrated: Dictionary = SaveMigrator.migrate_v5_to_v6(data)
+	assert_dict(migrated["account"]["loot_filter"]).is_equal({"min_tier": 8})
+	assert_dict(migrated["account"]["materials"]).is_equal({"forge_dust": 4})
+
+
+func test_v5_migration_does_not_mutate_input() -> void:
+	var data: Dictionary = _fixture_v5()
+	SaveMigrator.migrate_v5_to_v6(data)
+	assert_bool((data["account"] as Dictionary).has("loot_filter")).is_false()
+
+
+func test_v5_fixture_loads_and_round_trips_the_filter() -> void:
+	var migrator: SaveMigrator = SaveMigrator.new()
+	var migrated: Dictionary = migrator.migrate(_fixture_v5())
+	assert_str(migrator.last_error).is_empty()
+	assert_int(int(migrated["version"])).is_equal(6)
+	var session: GameSession = GameSession.from_snapshot(SimFixtures.data(), migrated)
+	var account: AccountState = session.account
+	assert_int(account.inventory.items.size()).is_equal(3)
+	account.loot_filter.min_rarity[&"ring"] = Item.Rarity.RARE
+	account.loot_filter.ilvl_rule_enabled = true
+	account.loot_filter.ilvl_margin = 7
+	account.loot_filter.wanted_affixes.append(&"critical_chance")
+	account.loot_filter.min_tier = 9
+	account.add_material(&"forge_dust", 5)
+	var restored: AccountState = AccountState.from_dict(
+		JSON.parse_string(JSON.stringify(account.to_dict()))
+	)
+	assert_str(JSON.stringify(restored.to_dict(), "", true)).is_equal(
+		JSON.stringify(account.to_dict(), "", true)
+	)
+	assert_int(restored.loot_filter.min_rarity_of(&"ring")).is_equal(Item.Rarity.RARE)
+	assert_int(restored.loot_filter.min_rarity_of(&"weapon")).is_equal(Item.Rarity.COMMON)
+	assert_int(restored.loot_filter.ilvl_margin).is_equal(7)
+	assert_int(restored.material(&"forge_dust")).is_equal(5)

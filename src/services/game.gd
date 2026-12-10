@@ -55,7 +55,7 @@ func equip(uid: int, slot: StringName) -> bool:
 	return _running and session.equipment.equip(uid, slot)
 
 
-## Dismantles the stash item [param uid] into gold.
+## Dismantles the stash item [param uid] into forge materials.
 func dismantle(uid: int) -> bool:
 	return _running and session.loot.dismantle(uid)
 
@@ -64,6 +64,30 @@ func dismantle(uid: int) -> bool:
 func set_auto_equip(enabled: bool) -> void:
 	if _running:
 		session.account.inventory.auto_equip = enabled
+
+
+## Loot Filter: keeps only items of [param item_type] of [param rarity] or better.
+func set_filter_min_rarity(item_type: StringName, rarity: int) -> void:
+	if _running:
+		session.account.loot_filter.set_min_rarity(item_type, rarity)
+
+
+## Loot Filter: turns the item level rule on or off, with its zone [param margin].
+func set_filter_ilvl_rule(enabled: bool, margin: int) -> void:
+	if _running:
+		session.account.loot_filter.set_ilvl_rule(enabled, margin)
+
+
+## Loot Filter: adds or removes [param affix_id] from the wanted affixes.
+func set_filter_affix_wanted(affix_id: StringName, wanted: bool) -> void:
+	if _running:
+		session.account.loot_filter.set_affix_wanted(affix_id, wanted)
+
+
+## Loot Filter: worst Tier (1–10) a wanted affix may have.
+func set_filter_min_tier(tier: int) -> void:
+	if _running:
+		session.account.loot_filter.set_min_tier(tier)
 
 
 ## Manual attack on the current enemy.

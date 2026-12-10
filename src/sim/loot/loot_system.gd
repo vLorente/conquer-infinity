@@ -8,12 +8,14 @@ extends RefCounted
 ## (rarity and affixes) is done by [ItemGenerator]. Drops use the "loot" stream and
 ## the shop the "gambling" stream.
 ##
-## New items go to the stash and, with auto-equip on, replace worse equipped items.
-## When the stash is full, the new item (or the item it replaced) is dismantled into
-## gold.
+## Drops and chest items first pass the Loot Filter (GDD Loot §7.1): those it rejects
+## are dismantled at once. Shop purchases skip the filter. Kept items go to the stash
+## and, with auto-equip on, replace worse equipped items. When the stash is full, the
+## new item (or the item it replaced) is dismantled. Dismantling gives forge
+## materials, never gold (GDD Loot §7.2).
 
-## An item was added to the inventory ([param kept] false: it was dismantled
-## because the stash was full).
+## An item was received ([param kept] false: the Loot Filter rejected it or the stash
+## was full, and it was dismantled).
 signal item_received(item: Item, kept: bool)
 ## An item was equipped automatically.
 signal item_auto_equipped(item: Item)
@@ -107,16 +109,17 @@ func gamble(item_type: StringName) -> Item:
 	var item: Item = _generator.generate(
 		_rng.stream(RngStreams.GAMBLING), item_type, _run.highest_zone, _generator.gamble_weights()
 	)
-	_receive(item)
+	_receive(item, false)
 	return item
 
 
-## Dismantles an unequipped item into gold. Returns false for equipped or unknown.
+## Dismantles an unequipped item into forge materials. Returns false for equipped or
+## unknown items.
 func dismantle(uid: int) -> bool:
 	var item: Item = _account.inventory.items.get(uid)
 	if item == null or not _account.inventory.remove(uid):
 		return false
-	_run.gold.add_in_place(_generator.dismantle_gold(item))
+	_salvage(item)
 	return true
 
 
@@ -138,10 +141,16 @@ func _roll_drops(zone: int, rolls: int, chance: float, items_per_drop: int) -> v
 			continue
 		for _j: int in items_per_drop:
 			var item_type: StringName = _generator.random_item_type(rng)
-			_receive(_generator.generate(rng, item_type, zone, _generator.drop_weights()))
+			_receive(_generator.generate(rng, item_type, zone, _generator.drop_weights()), true)
 
 
-func _receive(item: Item) -> void:
+## Adds [param item] to the inventory; [param filtered] items must pass the Loot
+## Filter first.
+func _receive(item: Item, filtered: bool) -> void:
+	if filtered and not LootFilter.keeps(item, _account.loot_filter, _account.max_zone_reached):
+		_salvage(item)
+		item_received.emit(item, false)
+		return
 	var inventory: InventoryState = _account.inventory
 	var before: Array[int] = []
 	before.assign(inventory.equipped.values())
@@ -159,3 +168,7 @@ func _receive(item: Item) -> void:
 		kept = spare != uid
 		dismantle(spare)
 	item_received.emit(item, kept)
+
+
+func _salvage(item: Item) -> void:
+	_account.add_material(_generator.dismantle_material(item), _generator.dismantle_amount(item))

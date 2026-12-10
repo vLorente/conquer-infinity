@@ -85,10 +85,10 @@ loot,gamble_weight_magic,35,Weight of Magic in the Gambling Shop
 loot,gamble_weight_rare,13,Weight of Rare in the Gambling Shop
 loot,gamble_weight_unique,2,Weight of Unique in the Gambling Shop
 loot,stash_capacity,100,Items kept in the stash; extra drops are dismantled
-loot,dismantle_gold_common,0.05,Gold from dismantling a Common item (fraction of its gambling cost)
-loot,dismantle_gold_magic,0.1,Gold from dismantling a Magic item (fraction of its gambling cost)
-loot,dismantle_gold_rare,0.2,Gold from dismantling a Rare item (fraction of its gambling cost)
-loot,dismantle_gold_unique,0.4,Gold from dismantling a Unique item (fraction of its gambling cost)
+loot,dismantle_dust_common,1,Forge Dust from dismantling a Common item
+loot,dismantle_dust_magic,3,Forge Dust from dismantling a Magic item
+loot,dismantle_essence_rare,1,Crystal Essence from dismantling a Rare item
+loot,dismantle_shard_unique,1,Relic Shard from dismantling a Unique item
 loot,affix_value_mult,0.5,Global multiplier on rolled affix values (balance knob over affixes.csv)
 unique,unique_hammer_damage_per_stack,0.02,Compulsive Hammer Edge: more damage per stack (each click on a boss adds one)
 unique,unique_hammer_duration_sec,3,Compulsive Hammer Edge: stack duration; every boss click renews it

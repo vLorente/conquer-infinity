@@ -95,6 +95,21 @@ UI_STASH,Stash,Alijo
 UI_STASH_COUNT,Stash ({count}/{capacity}),Alijo ({count}/{capacity})
 UI_EQUIP_IN,Equip ({slot}),Equipar ({slot})
 UI_DISMANTLE,Dismantle,Desmantelar
+UI_LOOT_FILTER,Loot Filter,Filtro de Botín
+UI_FILTER_MIN_RARITY,Minimum rarity kept,Rareza mínima conservada
+UI_FILTER_ILVL_RULE,Only items this many zones below your max zone or closer:,Solo objetos a estas zonas o menos de tu zona máxima:
+UI_FILTER_WANTED_AFFIXES,Wanted affixes (keep only items with one of them),Afijos deseados (solo se conservan objetos con alguno)
+UI_FILTER_MIN_TIER,Minimum Tier of the wanted affix,Tier mínimo del afijo deseado
+UI_TIER,T{tier},T{tier}
+UI_MATERIALS,Forge Dust {dust} · Crystal Essence {essence} · Relic Shard {shard},Polvo de Forja {dust} · Esencia Cristalina {essence} · Esquirla de Reliquia {shard}
+AFFIX_NAME_ADDED_PHYSICAL,Added physical damage,Daño físico añadido
+AFFIX_NAME_INCREASED_PHYSICAL,Increased physical damage,Daño físico aumentado
+AFFIX_NAME_ATTACK_SPEED,Attack speed,Velocidad de ataque
+AFFIX_NAME_CLICK_AUTHORITY,DPS added to clicks,DPS añadido al clic
+AFFIX_NAME_MAX_RAGE,Maximum Rage,Ira máxima
+AFFIX_NAME_BLEED_DAMAGE,Bleed damage,Daño de Sangrado
+AFFIX_NAME_CRITICAL_CHANCE,Critical strike chance,Probabilidad crítica
+AFFIX_NAME_CRITICAL_MULTIPLIER,Critical multiplier,Multiplicador crítico
 UI_ITEM_HEADER,"{name} [{rarity}, iLvl {ilvl}]","{name} [{rarity}, iLvl {ilvl}]"
 RARITY_COMMON,Common,Común
 RARITY_MAGIC,Magic,Mágico
