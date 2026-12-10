@@ -45,12 +45,14 @@ const ENEMY_ONE_SHOTS: Array[StringName] = [&"attack", &"hit", &"death"]
 ## Hit sparks land around the enemy's chest, cycling through these offsets.
 const HIT_OFFSETS: Array[Vector2] = [Vector2(-6, -4), Vector2(4, 2), Vector2(-2, 5), Vector2(6, -6)]
 
-const IMPACT: SpriteFrames = preload("res://assets/vfx/impacto.aseprite")
-const CRITICAL: SpriteFrames = preload("res://assets/vfx/critico.aseprite")
-const DEATH_EMBERS: SpriteFrames = preload("res://assets/vfx/muerte_ascuas.aseprite")
-const COIN: SpriteFrames = preload("res://assets/vfx/moneda.aseprite")
-const XP_ORB: SpriteFrames = preload("res://assets/vfx/orbe_xp.aseprite")
-const DISSOLVE_NOISE: Texture2D = preload("res://assets/vfx/ruido_disolucion.aseprite")
+# Aseprite sources are loaded at run time, not preloaded: CI has no Aseprite to import them,
+# and a failed preload would stop this script (and its tests) from compiling.
+const IMPACT: String = "res://assets/vfx/impacto.aseprite"
+const CRITICAL: String = "res://assets/vfx/critico.aseprite"
+const DEATH_EMBERS: String = "res://assets/vfx/muerte_ascuas.aseprite"
+const COIN: String = "res://assets/vfx/moneda.aseprite"
+const XP_ORB: String = "res://assets/vfx/orbe_xp.aseprite"
+const DISSOLVE_NOISE: String = "res://assets/vfx/ruido_disolucion.aseprite"
 const DISSOLVE_SHADER: Shader = preload("res://src/ui/fx/dissolve.gdshader")
 
 var _session: GameSession
@@ -231,7 +233,7 @@ func _on_damage_dealt(damage: BigNumber, critical: bool, from_click: bool) -> vo
 	var centre: Vector2 = _enemy_centre()
 	_hit_count += 1
 	var spark: Vector2 = centre + HIT_OFFSETS[_hit_count % HIT_OFFSETS.size()]
-	_play_effect(CRITICAL if critical else IMPACT, spark)
+	_play_effect(load(CRITICAL if critical else IMPACT), spark)
 	var variation: StringName = &"DamageNormal"
 	if critical:
 		variation = &"DamageCritical"
@@ -252,9 +254,9 @@ func _on_enemy_killed(_zone: int, _index: int) -> void:
 	_effects.add_child(corpse)
 	corpse.play(&"death")
 	var centre: Vector2 = _enemy_centre()
-	_play_effect(DEATH_EMBERS, centre)
-	_drop(COIN, centre + Vector2(-6, 0), Vector2(-10, -18))
-	_drop(XP_ORB, centre + Vector2(6, 0), Vector2(10, -22))
+	_play_effect(load(DEATH_EMBERS), centre)
+	_drop(load(COIN), centre + Vector2(-6, 0), Vector2(-10, -18))
+	_drop(load(XP_ORB), centre + Vector2(6, 0), Vector2(10, -22))
 	_skin = ""
 	_walk_left = WALK_SEC
 	_mid_parallax.autoscroll = Vector2(MID_SCROLL_PX_SEC, 0)
@@ -292,7 +294,7 @@ func _play_hero(animation: StringName) -> void:
 func _dissolve(corpse: AnimatedSprite2D) -> void:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = DISSOLVE_SHADER
-	material.set_shader_parameter(&"noise", DISSOLVE_NOISE)
+	material.set_shader_parameter(&"noise", load(DISSOLVE_NOISE))
 	material.set_shader_parameter(&"progress", DISSOLVE_FROM)
 	corpse.material = material
 	var tween: Tween = corpse.create_tween()

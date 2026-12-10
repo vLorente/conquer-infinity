@@ -60,4 +60,4 @@ func test_every_roster_sprite_exists() -> void:
 			paths.append(EnemyRoster.boss_path(zone))
 		paths.append(EnemyRoster.background_path(zone, "far"))
 	for path: String in paths:
-		assert_bool(ResourceLoader.exists(path)).override_failure_message(path).is_true()
+		assert_bool(FileAccess.file_exists(path)).override_failure_message(path).is_true()
