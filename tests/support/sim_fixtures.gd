@@ -6,6 +6,7 @@ const BALANCE_PATH: String = "res://data/generated/balance_params.tres"
 const NODES_PATH: String = "res://data/generated/passive_nodes.tres"
 const BASES_PATH: String = "res://data/generated/item_bases.tres"
 const AFFIXES_PATH: String = "res://data/generated/affixes.tres"
+const UNIQUES_PATH: String = "res://data/generated/uniques.tres"
 ## Gear lag of the M2/M3 placeholder model, used by [method session] so tests in
 ## deep zones start with gear that matches them.
 const GEAR_LAG_ZONES: int = 3
@@ -36,9 +37,14 @@ static func affixes() -> Array[AffixDef]:
 	return DataRegistry.load_affixes(AFFIXES_PATH)
 
 
+## Unique items from the generated table.
+static func uniques() -> Dictionary[StringName, UniqueDef]:
+	return DataRegistry.load_uniques(UNIQUES_PATH)
+
+
 ## Game data with [param overrides] applied to the balance params.
 static func data(overrides: Dictionary = {}) -> GameData:
-	return GameData.new(params(overrides), nodes(), bases(), affixes())
+	return GameData.new(params(overrides), nodes(), bases(), affixes(), uniques())
 
 
 ## A run with one rank of Battle Rhythm, so the automatic attack is active.

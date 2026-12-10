@@ -78,12 +78,34 @@ loot,boss_farm_drop_mult,3,Area Boss drop chance after its first victory in the 
 loot,boss_chest_items,2,Items in an Area Chest
 loot,rarity_weight_common,60,Weight of Common in drops
 loot,rarity_weight_magic,30,Weight of Magic in drops
-loot,rarity_weight_rare,10,Weight of Rare in drops
+loot,rarity_weight_rare,9,Weight of Rare in drops
+loot,rarity_weight_unique,1,Weight of Unique in drops
 loot,gamble_weight_common,50,Weight of Common in the Gambling Shop
 loot,gamble_weight_magic,35,Weight of Magic in the Gambling Shop
-loot,gamble_weight_rare,15,Weight of Rare in the Gambling Shop
+loot,gamble_weight_rare,13,Weight of Rare in the Gambling Shop
+loot,gamble_weight_unique,2,Weight of Unique in the Gambling Shop
 loot,stash_capacity,100,Items kept in the stash; extra drops are dismantled
 loot,dismantle_gold_common,0.05,Gold from dismantling a Common item (fraction of its gambling cost)
 loot,dismantle_gold_magic,0.1,Gold from dismantling a Magic item (fraction of its gambling cost)
 loot,dismantle_gold_rare,0.2,Gold from dismantling a Rare item (fraction of its gambling cost)
+loot,dismantle_gold_unique,0.4,Gold from dismantling a Unique item (fraction of its gambling cost)
 loot,affix_value_mult,0.5,Global multiplier on rolled affix values (balance knob over affixes.csv)
+unique,unique_hammer_damage_per_stack,0.02,Compulsive Hammer Edge: more damage per stack (each click on a boss adds one)
+unique,unique_hammer_duration_sec,3,Compulsive Hammer Edge: stack duration; every boss click renews it
+unique,unique_hammer_max_stacks,100,Compulsive Hammer Edge: maximum stacks
+unique,unique_titan_attacks_per_sec,1,Titan's Skullbreaker: fixed attacks per second; excess speed becomes damage
+unique,unique_aegis_damage_share,0.35,Black Thorn Aegis: flat damage = share x weapon damage at its iLvl x (armour / set armour at its iLvl)
+unique,unique_fury_max_rage,25,Blind Fury Helm: extra maximum Rage
+unique,unique_fury_shockwave_interval_sec,1,Blind Fury Helm: seconds between shockwaves during Frenzy
+unique,unique_fury_shockwave_damage,0.5,Blind Fury Helm: shockwave damage as a share of the hit damage
+unique,unique_ascetic_damage_mult,1.8,Ascetic Mantle: damage multiplier when no jewellery has attack speed
+unique,unique_claws_bleed_stacks,2,Dried Blood Claws: extra maximum Bleed stacks
+unique,unique_claws_damage_vs_bleeding,0.25,Dried Blood Claws: more hit and click damage against bleeding enemies
+unique,unique_frenzied_clicks,10,Frenzied Click Gauntlets: boss clicks needed inside the window
+unique,unique_frenzied_window_sec,2,Frenzied Click Gauntlets: window for the clicks
+unique,unique_frenzied_dps_mult,3,Frenzied Click Gauntlets: explosion damage as a multiple of the passive DPS
+unique,unique_charge_duration_sec,3,Relentless Charge Greaves: attack speed bonus duration after entering a zone
+unique,unique_charge_attack_speed,1,Relentless Charge Greaves: attack speed bonus (1 = +100%)
+unique,unique_executioner_life_fraction,0.3,Executioner Talisman: Area Boss life share below which the bonus applies
+unique,unique_executioner_damage,1,Executioner Talisman: more damage against those bosses (1 = +100%)
+unique,unique_loop_rage_refund,0.3,Eternal Loop Seal: share of maximum Rage recovered when Frenzy ends

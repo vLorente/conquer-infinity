@@ -9,6 +9,7 @@ const BALANCE_PARAMS_PATH: String = GENERATED_DIR + "/balance_params.tres"
 const PASSIVE_NODES_PATH: String = GENERATED_DIR + "/passive_nodes.tres"
 const ITEM_BASES_PATH: String = GENERATED_DIR + "/item_bases.tres"
 const AFFIXES_PATH: String = GENERATED_DIR + "/affixes.tres"
+const UNIQUES_PATH: String = GENERATED_DIR + "/uniques.tres"
 
 ## Numeric balance parameters of the vertical slice.
 var balance: BalanceParams
@@ -18,6 +19,8 @@ var passive_nodes: Dictionary[StringName, PassiveNodeDef] = {}
 var item_bases: Dictionary[StringName, ItemBaseDef] = {}
 ## Every affix Tier.
 var affixes: Array[AffixDef] = []
+## Unique items keyed by id.
+var uniques: Dictionary[StringName, UniqueDef] = {}
 
 
 func _ready() -> void:
@@ -25,6 +28,7 @@ func _ready() -> void:
 	passive_nodes = load_passive_nodes(PASSIVE_NODES_PATH)
 	item_bases = load_item_bases(ITEM_BASES_PATH)
 	affixes = load_affixes(AFFIXES_PATH)
+	uniques = load_uniques(UNIQUES_PATH)
 
 
 ## Loads the BalanceParams resource at [param path]. Logs an error when missing.
@@ -65,6 +69,16 @@ static func load_affixes(path: String) -> Array[AffixDef]:
 	if resource != null:
 		push_error("DataRegistry: %s is not an AffixTable resource" % path)
 	return []
+
+
+## Loads the Unique table at [param path].
+static func load_uniques(path: String) -> Dictionary[StringName, UniqueDef]:
+	var resource: Resource = _load_generated(path)
+	if resource is UniqueTable:
+		return (resource as UniqueTable).build_uniques()
+	if resource != null:
+		push_error("DataRegistry: %s is not a UniqueTable resource" % path)
+	return {}
 
 
 static func _load_generated(path: String) -> Resource:

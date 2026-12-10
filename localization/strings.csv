@@ -99,6 +99,7 @@ UI_ITEM_HEADER,"{name} [{rarity}, iLvl {ilvl}]","{name} [{rarity}, iLvl {ilvl}]"
 RARITY_COMMON,Common,Común
 RARITY_MAGIC,Magic,Mágico
 RARITY_RARE,Rare,Raro
+RARITY_UNIQUE,Unique,Único
 SLOT_WEAPON,Weapon,Arma
 SLOT_OFFHAND,Off-hand,Mano secundaria
 SLOT_HELMET,Helmet,Casco
@@ -119,3 +120,23 @@ ITEM_TYPE_RING,Ring,Anillo
 UI_SLOT_LINE,{slot}: {item},{slot}: {item}
 UI_EMPTY_SLOT,—,—
 UI_ITEM_SEPARATOR, · , · 
+ITEM_UNIQUE_COMPULSIVE_HAMMER_EDGE_NAME,Compulsive Hammer's Edge,Filo del Martillo Compulsivo
+ITEM_UNIQUE_COMPULSIVE_HAMMER_EDGE_DESC,Each click on a boss grants {stack}% more damage for {duration} s (up to {max} stacks; every click renews them).,Cada clic sobre un jefe da un {stack}% más de daño durante {duration} s (hasta {max} cargas; cada clic las renueva).
+ITEM_UNIQUE_TITAN_SKULLBREAKER_NAME,Titan's Skullbreaker,Quebrantacráneos del Titán
+ITEM_UNIQUE_TITAN_SKULLBREAKER_DESC,"Your attack speed is fixed at {rate} attacks per second. All excess attack speed, Frenzy included, becomes hit damage.","Tu velocidad de ataque queda fijada en {rate} ataques por segundo. Todo el exceso de velocidad, Frenesí incluido, se convierte en daño de golpe."
+ITEM_UNIQUE_BLACK_THORN_AEGIS_NAME,Aegis of Black Thorns,Égida de Espinas Negras
+ITEM_UNIQUE_BLACK_THORN_AEGIS_DESC,"Hits and clicks gain flat damage equal to {share}% of this shield's weapon damage, scaled by your Armour against a normal set.","Golpes y clics ganan daño plano igual al {share}% del daño de arma de este escudo, escalado por tu Armadura frente a un set normal."
+ITEM_UNIQUE_BLIND_FURY_HELM_NAME,Helm of Blind Fury,Yelmo de la Furia Ciega
+ITEM_UNIQUE_BLIND_FURY_HELM_DESC,"+{rage} maximum Rage. During Frenzy, release a shockwave every {interval} s for {damage}% of your hit damage.","+{rage} de Ira máxima. Durante el Frenesí, lanzas una onda de choque cada {interval} s con el {damage}% de tu daño de golpe."
+ITEM_UNIQUE_ASCETIC_MANTLE_NAME,Mantle of the Ascetic,Manto del Asceta
+ITEM_UNIQUE_ASCETIC_MANTLE_DESC,"If no equipped jewellery has attack speed, your hit and click damage is multiplied by {mult}.","Si ninguna joya equipada tiene velocidad de ataque, tu daño de golpe y de clic se multiplica por {mult}."
+ITEM_UNIQUE_DRIED_BLOOD_CLAWS_NAME,Claws of Dried Blood,Garras de Sangre Seca
+ITEM_UNIQUE_DRIED_BLOOD_CLAWS_DESC,+{stacks} maximum Bleed stacks. Hits and clicks deal {damage}% more damage to bleeding enemies.,+{stacks} al límite de cargas de Sangrado. Golpes y clics hacen un {damage}% más de daño a enemigos que sangran.
+ITEM_UNIQUE_FRENZIED_CLICK_GAUNTLETS_NAME,Gauntlets of the Frenzied Click,Guanteletes del Clic Frenético
+ITEM_UNIQUE_FRENZIED_CLICK_GAUNTLETS_DESC,Every {clicks} clicks on a boss within {window} s cause an explosion for {dps}% of your passive DPS.,Cada {clicks} clics sobre un jefe en menos de {window} s provocan una explosión del {dps}% de tu DPS pasivo.
+ITEM_UNIQUE_RELENTLESS_CHARGE_GREAVES_NAME,Greaves of the Relentless Charge,Grebas de la Carga Implacable
+ITEM_UNIQUE_RELENTLESS_CHARGE_GREAVES_DESC,"After entering a zone, +{speed}% attack speed for {duration} s.","Al entrar en una zona, +{speed}% de velocidad de ataque durante {duration} s."
+ITEM_UNIQUE_EXECUTIONER_TALISMAN_NAME,Executioner's Talisman,Talismán del Verdugo
+ITEM_UNIQUE_EXECUTIONER_TALISMAN_DESC,+{damage}% more damage against Area Bosses below {life}% life.,+{damage}% más de daño contra Jefes de Área por debajo del {life}% de vida.
+ITEM_UNIQUE_ETERNAL_LOOP_SEAL_NAME,Seal of the Eternal Loop,Sello del Bucle Eterno
+ITEM_UNIQUE_ETERNAL_LOOP_SEAL_DESC,"When Frenzy ends, recover {refund}% of your maximum Rage.",Al terminar el Frenesí recuperas el {refund}% de tu Ira máxima.
