@@ -1,6 +1,6 @@
 # Referencias — Prompt de contexto para Gemini
 
-> **Uso:** se pega **al empezar cada sesión** de Gemini, antes de pedir cualquier imagen. Explica el juego, el estilo y las reglas que tiene que cumplir toda referencia. Después se pega el prompt de cada asset (`docs/art/referencias/<asset>.md`). Va en inglés porque los modelos de imagen lo siguen mejor.
+> **Uso:** se pega **al empezar cada sesión** de Gemini, antes de pedir cualquier imagen. Explica el juego, el estilo y las reglas que tiene que cumplir toda referencia. Después se pega el prompt de cada asset (`docs/art/referencias/<categoría>/<asset>.md`, con las mismas carpetas que `assets/`: `characters/`, `backgrounds/bioma_N/`, `enemies/bioma_N/`, `bosses/`, `icons/`, `vfx/` y `ui/`). Va en inglés porque los modelos de imagen lo siguen mejor.
 >
 > **Fuentes:** `docs/art/00_direccion_de_arte.md` (tono, luz, paleta, ficha del Guerrero), `docs/art/README.md` (animaciones por tipo) y `docs/art/m2_combate_de_oleadas.md` (Bioma I y enemigos). Si cambian esos documentos, este prompt se actualiza.
 
@@ -80,11 +80,32 @@ OUTPUT RULES FOR EVERY IMAGE (unless I say otherwise)
   in later images of that subject.
 ```
 
+## Región del Bioma II
+
+Para las referencias del Bioma II (`docs/art/m3_jefes_y_defensa.md` §1 y §2: fondos, enemigos, minijefes y los Jefes de Área de las zonas $150$ y $200$), se pega el mismo prompt de arriba, pero cambiando el bloque `CURRENT REGION` por este:
+
+```text
+CURRENT REGION: BIOME II, "THE DROWNED FOREST" (zones 101-200)
+A forest flooded long ago by a great tide, now at night: rotten crooked trunks standing in
+still black water, tangled roots, low mist, mud and shallow pools, and small clusters of
+bioluminescent turquoise mushrooms and fireflies. Its creatures are the drowned and the
+things that grew in the water: a bloated drowned villager dripping black water, a long
+low amphibious lurker with crocodile jaws, the tall corpse of a pilgrim overgrown by a
+giant glowing mushroom, and a giant swamp horsefly. The scenery is cold, dark blue-green
+and desaturated; turquoise glow (#0eaf9b, #30e1b9, #8ff8e2) is the accent colour of the
+whole region, used only on eyes, gills, fungi and other glowing details. In this region
+the key light is cold and pale (blue-grey), still from the upper left.
+Extra palette families for this region:
+- cold blue-greens (water, moss, swamp skin): #313638, #374e4a, #547e64, #92a984, #b2ba90
+- night blues (sky, deep water): #323353, #484a77
+- turquoise glow: #0eaf9b, #30e1b9, #8ff8e2
+```
+
 ## Cómo añadir las imágenes al proyecto
 
 Cada `<asset>.md` explica al final sus nombres de archivo. La regla general es esta:
 
 1. **Exporta** la imagen refinada en **PNG**, con la resolución original y sin pixelizar.
-2. **Guárdala** en la carpeta propia del asset, `docs/art/referencias/img/<asset>/` (créala si no existe), con el nombre `<asset>_base.png` (pose base) y, si las hay, `<asset>_poses_<animación>.png` (una hoja por animación, por ejemplo `guerrero_poses_attack.png`). El `<asset>` es el mismo nombre del `.md` y del `.aseprite`, por ejemplo `lobo_ceniciento`. Las variantes llevan un sufijo: `_a`, `_b`... También vale JPEG, sin recomprimirlo.
+2. **Guárdala** en la carpeta propia del asset, `img/<asset>/`, junto a su `.md` (por ejemplo `docs/art/referencias/enemies/bioma_1/img/lobo_ceniciento/`; créala si no existe), con el nombre `<asset>_base.png` (pose base) y, si las hay, `<asset>_poses_<animación>.png` (una hoja por animación, por ejemplo `guerrero_poses_attack.png`). El `<asset>` es el mismo nombre del `.md` y del `.aseprite`, por ejemplo `lobo_ceniciento`. Las variantes llevan un sufijo: `_a`, `_b`... También vale JPEG, sin recomprimirlo.
 3. **No hace falta tocar Git ni Godot.** Los PNG van por Git LFS y Godot ignora la carpeta (`.gdignore`).
 4. **Avísame** en Claude Code ("referencia de `<asset>` lista") con la ruta o arrastrando la imagen al chat. Desde ahí sigo con la silueta y el idle.

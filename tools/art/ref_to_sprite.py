@@ -21,14 +21,32 @@ import numpy as np
 from PIL import Image, ImageEnhance, ImageFilter
 
 REPO = Path(__file__).resolve().parents[2]
-# References live in one folder per asset: docs/art/referencias/img/<asset>/.
-REF = REPO / "docs" / "art" / "referencias" / "img"
+REF_ROOT = REPO / "docs" / "art" / "referencias"
+
+
+class _References:
+    """References live in one folder per asset, next to its document and grouped like
+    assets/: docs/art/referencias/<category>/img/<asset>/. REF / "<asset>" (or
+    REF / "<asset>/<file>") finds that folder without knowing the category.
+    """
+
+    def __truediv__(self, rel):
+        asset, *rest = Path(rel).parts
+        found = sorted(REF_ROOT.glob(f"**/img/{asset}"))
+        if len(found) != 1:
+            raise SystemExit(f"reference folder img/{asset}: found {len(found)}, expected 1")
+        return found[0].joinpath(*rest)
+
+
+REF = _References()
 PALETTE = REPO / "assets" / "palettes" / "resurrect-64.hex"
 
 # Palette subsets a figure may snap to ("all" means the whole Resurrect 64 palette).
 FUR = ["#2e222f", "#3e3546", "#45293f", "#694f62", "#625565", "#7f708a", "#966c6c", "#ab947a",
        "#6e2727", "#9e4539", "#fb6b1d", "#f9c22b"]
 EMBER, EMBER_HOT, EMBER_DIM = "#fb6b1d", "#f9c22b", "#9e4539"
+# Biome II accent: bioluminescent turquoise (eyes, gills, fungi).
+GLOW, GLOW_HOT, GLOW_DIM = "#30e1b9", "#8ff8e2", "#0eaf9b"
 # The Warrior: neutral and violet steel greys, crimson, leather and wood browns, skin.
 STEEL_CRIMSON = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
                  "#6e2727", "#7a3045", "#ae2334", "#b33831", "#694f62", "#966c6c", "#ab947a",
@@ -62,7 +80,488 @@ CARRION = ["#2e222f", "#3e3546", "#45293f", "#625565", "#694f62", "#7f708a", "#9
 BEARER = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
           "#ab947a", "#966c6c", "#694f62", "#4c3e24", "#6e2727", "#7a3045", "#6b3e75",
           "#905ea9", "#a884f3", "#eaaded"]
+# Biome II. The Drowned: grey-blue swollen skin, rotten clothes, waterweed, black water.
+DROWNED = ["#2e222f", "#313638", "#3e3546", "#374e4a", "#547e64", "#92a984", "#b2ba90",
+           "#625565", "#7f708a", "#9babb2", "#c7dcd0", "#4c3e24", "#676633", "#694f62",
+           "#323353"]
+# The Mire Lurker: wet dark green skin, pale belly, ivory teeth, red-brown mouth.
+LURKER = ["#2e222f", "#313638", "#374e4a", "#547e64", "#92a984", "#b2ba90", "#676633",
+          "#a2a947", "#4c3e24", "#3e3546", "#7a3045", "#966c6c", "#c7dcd0"]
+# The Swamp Horsefly: dark hairy thorax, glowing abdomen, bronze eyes, grey wings.
+HORSEFLY = ["#2e222f", "#313638", "#3e3546", "#374e4a", "#0b5e65", "#547e64", "#676633",
+            "#a2a947", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0", "#4c3e24"]
+# The Drowned Ferryman: soaked green cloak, old bone, wooden pole, rusty lantern, cold
+# pale-blue flame (kept off the turquoise of the spores).
+FERRYMAN = ["#2e222f", "#313638", "#374e4a", "#547e64", "#3e3546", "#625565", "#694f62",
+            "#966c6c", "#ab947a", "#c7dcd0", "#4c3e24", "#9e4539", "#484a77", "#4d9be6",
+            "#8fd3ff"]
+# The Mire Colossus: dark wet mud, pale roots, moss, embedded stones, glowing fungi.
+COLOSSUS = ["#2e222f", "#3e3546", "#45293f", "#4c3e24", "#694f62", "#966c6c", "#ab947a",
+            "#374e4a", "#547e64", "#676633", "#625565", "#7f708a", "#9babb2"]
+# The Rotten Druid: moss mantle, furs and leaves, grey bark, stag skull, glowing fungi.
+DRUID = ["#2e222f", "#313638", "#374e4a", "#547e64", "#4c3e24", "#676633", "#45293f",
+         "#694f62", "#966c6c", "#ab947a", "#c7dcd0"]
+# The Spore Bearer: rotten pilgrim's robe, grey skin and mycelium, violet-brown cap, shelf
+# fungi on the back; the glowing gills come from the glow snap.
+SPORE = ["#2e222f", "#313638", "#4c3e24", "#694f62", "#966c6c", "#ab947a", "#7f708a",
+         "#c7dcd0", "#45293f", "#6b3e75", "#905ea9"]
+# The Hive Queen: dark green chitin, pale egg-laden abdomen, bronze eyes, grey stinger.
+QUEEN = ["#2e222f", "#313638", "#374e4a", "#547e64", "#92a984", "#b2ba90", "#676633",
+         "#a2a947", "#45293f", "#7f708a", "#9babb2", "#c7dcd0"]
+# The Carrion Lord: ash-grey skin, bone crown and femur club, rags, dried blood, ember eyes.
+CARRION_LORD = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#966c6c",
+                "#ab947a", "#c7dcd0", "#4c3e24", "#694f62", "#6e2727", "#ae2334"]
+# The Mire Mother: dark wet green skin, pale belly, mud and weed, pink-violet mouth; the glowing
+# eggs and eyes come from the glow snap.
+MIRE_MOTHER = ["#2e222f", "#313638", "#374e4a", "#547e64", "#92a984", "#b2ba90", "#4c3e24",
+               "#676633", "#45293f", "#753c54", "#a24b6f"]
+# The Hollow Marshal: bone rider and horse, dark steel, crimson cloak and caparison, leather,
+# ember eyes and ribs.
+MARSHAL = ["#2e222f", "#3e3546", "#45293f", "#625565", "#7f708a", "#9babb2", "#c7dcd0",
+           "#484a77", "#966c6c", "#ab947a", "#6e2727", "#ae2334", "#e83b3b", "#4c3e24",
+           "#694f62"]
+# The Drowned King: green-grey skin, weed mantle, blackened bronze armour, coral crown, roots,
+# rusty trident; the glowing eyes come from the glow snap.
+KING = ["#2e222f", "#313638", "#374e4a", "#547e64", "#92a984", "#676633", "#4c3e24",
+        "#a2a947", "#753c54", "#cf657f", "#ed8099", "#45293f", "#694f62", "#9e4539",
+        "#cd683d", "#7f708a"]
 ASSETS = {
+    "rey_ahogado": {
+        "size": 128,
+        "ground_row": 122,
+        "colors": KING,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.2,
+        # The eyes' cold glow spills around the face: not part of the figure.
+        "cut_halo": True,
+        "base": {"file": "rey_ahogado_base.jpeg", "scale": 0.055, "x": 24,
+                 "shadow_band": (1900, 2000), "shadow_diff": 320},
+        "sheets": {
+            # Lift, wind-up, hold, thrust, impact, recovery, back to base, then the hit
+            # flinch. The thrust's trident lies across the hold pose's legs: its warm pixels
+            # go to the thrust, and the hold pose is not used.
+            "a": {"file": "rey_ahogado_poses_attack.jpeg", "scale": 0.16, "neutral": False,
+                  "cut_halo": 120, "shadow_band": (1040, 1090), "shadow_diff": 320,
+                  "split_warm": [(1150, (925, 830, 1160, 1040))],
+                  "count": 8, "anchor": "mid"},
+            # Trident raised, swept back, held high, lowered: a loop.
+            "c": {"file": "rey_ahogado_poses_channel.jpeg", "scale": 0.11, "neutral": False,
+                  "cut_halo": 120, "shadow_band": (1180, 1230), "shadow_diff": 320,
+                  "count": 4, "anchor": "mid"},
+            # Struck, staggering, kneeling, crown slipping, slumped, collapsed, the heap with
+            # the trident planted.
+            "d": {"file": "rey_ahogado_poses_death.jpeg", "scale": 0.155, "neutral": False,
+                  "cut_halo": 120, "shadow_band": (960, 1010), "shadow_diff": 320,
+                  "count": 7, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 70, ""), ("base", 0, 1, 70, ""),
+                      ("base", 0, 1, 70, ""), ("base", 0, 0, 0, ""), ("base", 0, 0, 0, "")],
+             [260, 200, 200, 240, 200, 220]),
+            ("attack", [("a0", 0, 0, 0, ""), ("a1", 0, 0, 0, ""), ("a1", 0, -1, 0, "")]
+             + [(f"a{i}", 0, 0, 0, "") for i in range(3, 7)] + [("base", 0, 0, 0, "")],
+             [220, 200, 300, 90, 200, 180, 160, 160]),
+            ("hit", [("a7", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [150, 190]),
+            ("channel", [(f"c{i}", 0, 0, 0, "") for i in range(4)], [220, 200, 260, 200]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(7)] + [("d6", 0, 0, 0, "")],
+             [140, 180, 180, 200, 220, 260, 300, 900]),
+        ],
+    },
+    "mariscal_hueco": {
+        "size": 128,
+        "ground_row": 122,
+        "colors": MARSHAL,
+        "embers": True,
+        # The crimson cloak must not snap to ember.
+        "strict_embers": True,
+        "eye": True,
+        "eye_base": True,
+        "despeckle": True,
+        "brightness": 1.2,
+        "base": {"file": "mariscal_hueco_base.jpeg", "scale": 0.06, "x": 15,
+                 "shadow_band": (1820, 1960), "shadow_diff": 320},
+        "sheets": {
+            # Sword raised, rearing, hold, charge and cut, follow-through, landing, back to
+            # base, then the hit flinch.
+            "a": {"file": "mariscal_hueco_poses_attack.jpeg", "scale": 0.26,
+                  "neutral": False, "shadow_band": (880, 935), "shadow_diff": 320,
+                  "count": 8, "anchor": "mid"},
+            # Sword held up, the horse stamping, the sword and eyes blazing, back: a loop.
+            # The raised sword may touch the top edge.
+            "c": {"file": "mariscal_hueco_poses_channel.jpeg", "scale": 0.135,
+                  "neutral": False, "shadow_band": (1215, 1270), "shadow_diff": 320,
+                  "count": 4, "anchor": "mid"},
+            # Struck, the horse buckling, falling, rider thrown, collapsing, bones, the heap.
+            "d": {"file": "mariscal_hueco_poses_death.jpeg", "scale": 0.22,
+                  "neutral": False, "shadow_band": (870, 960), "shadow_diff": 320,
+                  "count": 7, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 80, ""), ("base", 0, 1, 80, ""),
+                      ("base", 0, 1, 80, "flicker"), ("base", 0, 0, 0, ""),
+                      ("base", 0, 0, 0, "")],
+             [260, 200, 200, 240, 200, 220]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(7)] + [("base", 0, 0, 0, "")],
+             [200, 220, 300, 90, 200, 180, 160, 160]),
+            ("hit", [("a7", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [150, 190]),
+            ("channel", [(f"c{i}", 0, 0, 0, "") for i in range(4)], [220, 200, 260, 200]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(7)] + [("d6", 0, 0, 0, "dim")],
+             [140, 180, 180, 200, 220, 260, 300, 900]),
+        ],
+    },
+    "madre_del_cieno": {
+        "size": 128,
+        "ground_row": 122,
+        "colors": MIRE_MOTHER,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.2,
+        "cut_halo": True,
+        "base": {"file": "madre_del_cieno_base.jpeg", "scale": 0.0627, "x": 6,
+                 "shadow_band": (1380, 1520), "shadow_diff": 320},
+        "sheets": {
+            # Crouch, rear up, hold, slam (tail flung up), flattened, push up, back to base,
+            # then the hit flinch (drawn facing right). The slam's tail reaches over the next
+            # pose's head.
+            "a": {"file": "madre_del_cieno_poses_attack.jpeg", "scale": 0.31,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (800, 870),
+                  "shadow_diff": 320, "split": [([(0, 1560), (680, 1430)],)], "flip": (7,),
+                  "count": 8, "anchor": "mid"},
+            # Pressed flat, throat swelling, throat at its widest, sinking back: a loop.
+            "c": {"file": "madre_del_cieno_poses_channel.jpeg", "scale": 0.168,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (830, 890),
+                  "shadow_diff": 320, "count": 4, "anchor": "mid"},
+            # Struck, deflating, slumping, sinking, mud rising, a mound, the last mound.
+            "d": {"file": "madre_del_cieno_poses_death.jpeg", "scale": 0.3,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (810, 870),
+                  "shadow_diff": 320, "count": 7, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 90, ""), ("base", 0, 1, 90, ""),
+                      ("base", 0, 1, 90, ""), ("base", 0, 0, 0, ""), ("base", 0, 0, 0, "")],
+             [280, 220, 220, 260, 200, 240]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(7)] + [("base", 0, 0, 0, "")],
+             [220, 220, 320, 90, 220, 180, 160, 160]),
+            ("hit", [("a7", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [150, 190]),
+            ("channel", [(f"c{i}", 0, 0, 0, "") for i in range(4)], [240, 220, 280, 220]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(7)] + [("d6", 0, 0, 0, "")],
+             [140, 180, 180, 200, 220, 260, 300, 900]),
+        ],
+    },
+    "senor_de_la_carrona": {
+        "size": 128,
+        "ground_row": 122,
+        "colors": CARRION_LORD,
+        "embers": True,
+        "eye": True,
+        "eye_base": True,
+        "eye_core": 0.35,
+        "despeckle": True,
+        "brightness": 1.1,
+        "base": {"file": "senor_de_la_carrona_base.jpeg", "scale": 0.057, "x": 20,
+                 "shadow_band": (1830, 1925), "shadow_diff": 320, "fill": True,
+                 "fill_max": 60},
+        "sheets": {
+            # Lift, wind-up, hold, slam, impact, recovery, back to base, then the hit flinch.
+            # The femur of poses 4, 5 and 7 lies over the back foot of the pose before.
+            "a": {"file": "senor_de_la_carrona_poses_attack.jpeg", "scale": 0.177,
+                  "neutral": False, "shadow_band": (1000, 1060), "shadow_diff": 200,
+                  "fill": True, "fill_max": 60,
+                  "split_warm": [([(0, 1200), (500, 1122)], (990, 930, 1150, 1075)),
+                                 (1475, (1390, 920, 1550, 1075)),
+                                 (2190, (2080, 860, 2240, 1040))],
+                  "count": 8, "anchor": "mid"},
+            # Arms spread, inhale, peak, exhale: a loop.
+            "c": {"file": "senor_de_la_carrona_poses_channel.jpeg", "scale": 0.107,
+                  "neutral": False, "shadow_band": (1160, 1215), "shadow_diff": 200,
+                  "fill": True, "fill_max": 60, "count": 4, "anchor": "mid"},
+            # Struck, leaning on the club, kneeling, falling, face down, sagging, the heap.
+            "d": {"file": "senor_de_la_carrona_poses_death.jpeg", "scale": 0.19,
+                  "neutral": False, "shadow_band": (880, 1010), "shadow_diff": 200,
+                  "fill": True, "fill_max": 60, "count": 7, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 70, ""), ("base", 0, 1, 70, ""),
+                      ("base", 0, 1, 70, "flicker"), ("base", 0, 0, 0, ""),
+                      ("base", 0, 0, 0, "")],
+             [260, 200, 200, 240, 200, 220]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(7)] + [("base", 0, 0, 0, "")],
+             [220, 220, 320, 90, 200, 180, 160, 160]),
+            ("hit", [("a7", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [150, 190]),
+            ("channel", [(f"c{i}", 0, 0, 0, "") for i in range(4)], [220, 200, 260, 200]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(7)] + [("d6", 0, 0, 0, "dim")],
+             [140, 180, 180, 180, 200, 240, 300, 900]),
+        ],
+    },
+    "reina_de_la_colmena": {
+        "size": 96,
+        "ground_row": 90,
+        "colors": QUEEN,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.2,
+        # Long: the base sits to the right so the forward stab keeps inside the canvas.
+        "base": {"file": "reina_de_la_colmena_base.jpeg", "scale": 0.032, "x": 28,
+                 "shadow_band": (1830, 1900), "shadow_diff": 320},
+        "sheets": {
+            # Rear up, stinger cocked, strike, hold, recovery, upright, then the hit flinch.
+            # The abdomen tip stays put: anchor on the rightmost column.
+            "a": {"file": "reina_de_la_colmena_poses_attack.jpeg", "scale": 0.14,
+                  "neutral": False, "shadow_band": (860, 905), "shadow_diff": 320,
+                  "count": 7, "anchor": "right"},
+            # Struck, legs buckling, tipping over, deflating, curled, still.
+            "d": {"file": "reina_de_la_colmena_poses_death.jpeg", "scale": 0.14,
+                  "neutral": False, "shadow_band": (860, 940), "shadow_diff": 400,
+                  "count": 6, "anchor": "mid"},
+        },
+        # Second appearance (zone 180): violet eggs, purple chitin, pink abdomen.
+        "variant": {"#0eaf9b": "#6b3e75", "#30e1b9": "#905ea9", "#8ff8e2": "#a884f3",
+                    "#374e4a": "#45293f", "#547e64": "#6b3e75", "#92a984": "#a24b6f",
+                    "#b2ba90": "#cf657f"},
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 60, ""), ("base", 0, 1, 60, ""),
+                      ("base", 0, 0, 0, "")],
+             [240, 200, 240, 200]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(6)],
+             [220, 200, 90, 180, 140, 160]),
+            ("hit", [("a6", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [140, 180]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(6)],
+             [140, 160, 160, 180, 220, 800]),
+        ],
+    },
+    "portador_de_esporas": {
+        "size": 64,
+        "ground_row": 59,
+        "colors": SPORE,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.2,
+        # The gills' glow and the drifting spores are not part of the figure.
+        "cut_halo": True,
+        "base": {"file": "portador_de_esporas_base.jpeg", "scale": 0.029, "x": 16,
+                 "shadow_band": (1900, 1975), "shadow_diff": 320},
+        "sheets": {
+            # Cap thrown back, lurch, spore burst, follow-through, upright, hit flinch.
+            "a": {"file": "portador_de_esporas_poses_attack.jpeg", "scale": 0.066,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (1030, 1080),
+                  "shadow_diff": 320, "anchor": "mid"},
+            # Struck, sagging, kneeling, slumping, the wilted heap.
+            "d": {"file": "portador_de_esporas_poses_death.jpeg", "scale": 0.052,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (1150, 1205),
+                  "shadow_diff": 320, "count": 5, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 36, ""), ("base", 0, 1, 36, ""),
+                      ("base", 0, 0, 0, "")],
+             [260, 220, 260, 220]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(5)], [220, 120, 200, 140, 140]),
+            ("hit", [("a5", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [130, 170]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(5)], [130, 150, 160, 200, 700]),
+        ],
+    },
+    "druida_podrido": {
+        "size": 96,
+        "ground_row": 90,
+        "colors": DRUID,
+        "glow": True,
+        # The staff mushrooms' soft glow is not part of the figure. The pose sheets draw the
+        # mushrooms smaller and fainter: a tighter cut keeps them.
+        "cut_halo": True,
+        "despeckle": True,
+        "brightness": 1.3,
+        "base": {"file": "druida_podrido_base.jpeg", "scale": 0.035, "x": 14,
+                 "shadow_band": (1820, 1960), "shadow_diff": 320},
+        "sheets": {
+            # Staff raised, plunged, roots bursting, roots at their peak, pulling it out,
+            # upright, then the hit flinch.
+            "a": {"file": "druida_podrido_poses_attack.jpeg", "scale": 0.11,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (960, 1015),
+                  "shadow_diff": 320,
+                  "count": 7, "anchor": "mid"},
+            # Struck, kneeling, slumping, fallen, two heaps with the staff still standing.
+            "d": {"file": "druida_podrido_poses_death.jpeg", "scale": 0.081,
+                  "neutral": False, "cut_halo": 120, "shadow_band": (1070, 1135),
+                  "shadow_diff": 320,
+                  "count": 6, "anchor": "mid"},
+        },
+        # Second appearance (zone 190): violet fungi, grey-violet mantle, darker skull.
+        "variant": {"#0eaf9b": "#6b3e75", "#30e1b9": "#905ea9", "#8ff8e2": "#a884f3",
+                    "#374e4a": "#3e3546", "#547e64": "#625565", "#c7dcd0": "#9babb2",
+                    "#ab947a": "#7f708a"},
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 50, ""), ("base", 0, 1, 50, ""),
+                      ("base", 0, 0, 0, "")],
+             [260, 220, 260, 220]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(6)],
+             [220, 120, 140, 220, 160, 160]),
+            ("hit", [("a6", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [140, 180]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(6)],
+             [140, 160, 160, 180, 220, 800]),
+        ],
+    },
+    "coloso_del_cieno": {
+        "size": 96,
+        "ground_row": 90,
+        "colors": COLOSSUS,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.35,
+        "base": {"file": "coloso_del_cieno_base.jpeg", "scale": 0.045, "x": 8, "y_cut": 1505,
+                 "shadow_band": (1420, 1505), "shadow_diff": 320},
+        "sheets": {
+            # Rear up, fists high, slam (the mud splash touches the pose before), follow-
+            # through, push up, hunched, then the hit flinch.
+            "a": {"file": "coloso_del_cieno_poses_attack.jpeg", "scale": 0.136,
+                  "neutral": False, "shadow_band": (930, 1000), "shadow_diff": 320,
+                  "split": [([(0, 835), (900, 775)],)], "count": 7, "anchor": "mid"},
+            # Struck, slumping, on its knees, melting, two heaps with the stump.
+            "d": {"file": "coloso_del_cieno_poses_death.jpeg", "scale": 0.125,
+                  "neutral": False, "shadow_band": (950, 1010), "shadow_diff": 320,
+                  "count": 6, "anchor": "mid"},
+        },
+        # Second appearance (zone 170): violet fungi, colder mud, near-black moss.
+        "variant": {"#0eaf9b": "#6b3e75", "#30e1b9": "#905ea9", "#8ff8e2": "#a884f3",
+                    "#4c3e24": "#313638", "#694f62": "#374e4a", "#547e64": "#374e4a"},
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 56, ""), ("base", 0, 1, 56, ""),
+                      ("base", 0, 0, 0, "")],
+             [280, 240, 280, 240]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(6)],
+             [220, 260, 90, 200, 140, 160]),
+            ("hit", [("a6", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [140, 180]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(6)],
+             [140, 160, 160, 180, 220, 800]),
+        ],
+    },
+    "barquero_ahogado": {
+        "size": 96,
+        "ground_row": 90,
+        "colors": FERRYMAN,
+        "despeckle": True,
+        "brightness": 1.25,
+        # The lantern's soft halo is not part of the figure.
+        "cut_halo": True,
+        "base": {"file": "barquero_ahogado_base.jpeg", "scale": 0.058, "x": 6, "y_cut": 1400,
+                 "shadow_band": (1330, 1400), "shadow_diff": 320},
+        "sheets": {
+            # Lantern to the chest, raised, flame burst, peak, lowered, upright, hit flinch.
+            # Every lantern hangs close to the previous pose's pole: cut between them.
+            "a": {"file": "barquero_ahogado_poses_attack.jpeg", "scale": 0.11,
+                  "neutral": False, "shadow_band": (1000, 1070), "shadow_diff": 320,
+                  "split": [(377,), (766,), (1262,), (1717,), (2090,), (2482,)],
+                  "count": 7, "anchor": "mid"},
+            # Struck, sagging, kneeling, the cloak sinking, two empty heaps with the pole.
+            "d": {"file": "barquero_ahogado_poses_death.jpeg", "scale": 0.1,
+                  "neutral": False, "shadow_band": (1000, 1110), "shadow_diff": 320,
+                  "count": 6, "anchor": "mid"},
+        },
+        # Second appearance (zone 160): spectral violet flame, darker cloak, greyer bone.
+        "variant": {"#4d9be6": "#905ea9", "#8fd3ff": "#a884f3", "#c7dcd0": "#eaaded",
+                    "#374e4a": "#3e3546", "#547e64": "#625565", "#ab947a": "#7f708a"},
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 60, ""), ("base", 0, 1, 60, ""),
+                      ("base", 0, 0, 0, "")],
+             [260, 220, 260, 220]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(6)],
+             [220, 200, 120, 200, 140, 160]),
+            ("hit", [("a6", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [140, 180]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(6)],
+             [140, 160, 160, 180, 220, 800]),
+        ],
+    },
+    "moscardon_del_pantano": {
+        "size": 64,
+        "ground_row": 59,
+        "colors": HORSEFLY,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.3,
+        # A flier: its legs hang about 8 px above the ground row; no shadow is drawn.
+        "base": {"file": "moscardon_del_pantano_base.jpeg", "width": 44, "x": 10,
+                 "bottom": 51},
+        "sheets": {
+            # Wing-beat cycle; every pose has its legs on the same reference row.
+            "i": {"file": "moscardon_del_pantano_poses_idle.jpeg", "scale": 0.06,
+                  "neutral": False, "shadow_band": None, "anchor": "mid",
+                  "poses": [(None, 984, -8)] * 4},
+            # Pull back, charge, stab, pull back, hover, then the hit flinch.
+            "a": {"file": "moscardon_del_pantano_poses_attack.jpeg", "scale": 0.085,
+                  "neutral": False, "shadow_band": None, "anchor": "mid",
+                  "poses": [(None, 870, -8)] * 6},
+            # Struck and spiralling in the air, then three poses on the ground.
+            "d": {"file": "moscardon_del_pantano_poses_death.jpeg", "scale": 0.075,
+                  "neutral": False, "shadow_band": (1000, 1090), "shadow_diff": 320,
+                  "count": 5, "anchor": "mid",
+                  "poses": [(None, None, -18), (None, None, -8), (None, None, 0),
+                            (None, None, 0), (None, None, 0)]},
+        },
+        "frames": [
+            ("idle", [(f"i{i}", 0, 0, 0, "") for i in range(4)], [90, 70, 90, 70]),
+            # The charge and the stab dart forward and down.
+            ("attack", [("a0", 2, -2, 0, ""), ("a1", -4, 2, 0, ""), ("a2", -8, 5, 0, ""),
+                        ("a3", -3, 2, 0, ""), ("a4", 0, 0, 0, "")], [180, 90, 140, 110, 130]),
+            ("hit", [("a5", 0, 0, 0, ""), ("i1", 0, 0, 0, "")], [130, 170]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(5)], [120, 130, 130, 180, 700]),
+        ],
+    },
+    "acechador_del_cieno": {
+        "size": 64,
+        "ground_row": 59,
+        "colors": LURKER,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.2,
+        "base": {"file": "acechador_del_cieno_base.jpeg", "scale": 0.031, "x": 3,
+                 "shadow_band": (1250, 1420), "shadow_diff": 320},
+        "sheets": {
+            # Coil, lunge (jaws wide), bite shut, recover, stalk, then the hit flinch.
+            "a": {"file": "acechador_del_cieno_poses_attack.jpeg", "scale": 0.1,
+                  "neutral": False, "shadow_band": (740, 840), "shadow_diff": 320,
+                  "anchor": "mid"},
+            # Arched, rolling, belly up, slack, still.
+            "d": {"file": "acechador_del_cieno_poses_death.jpeg", "scale": 0.075,
+                  "neutral": False, "shadow_band": (780, 900), "shadow_diff": 320,
+                  "count": 5, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 50, ""), ("base", 0, 1, 50, ""),
+                      ("base", 0, 0, 0, "")],
+             [240, 200, 240, 200]),
+            # The lunge and the bite reach forward (left).
+            ("attack", [("a0", 2, 0, 0, ""), ("a1", -6, 0, 0, ""), ("a2", -8, 0, 0, ""),
+                        ("a3", -3, 0, 0, ""), ("a4", 0, 0, 0, "")], [200, 90, 140, 130, 140]),
+            ("hit", [("a5", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [130, 170]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(5)], [120, 140, 150, 180, 700]),
+        ],
+    },
+    "ahogado": {
+        "size": 64,
+        "ground_row": 59,
+        "colors": DROWNED,
+        "glow": True,
+        "despeckle": True,
+        "brightness": 1.3,
+        # The reference's vignette reaches the mask below the feet: cut it at the soles.
+        "base": {"file": "ahogado_base.jpeg", "scale": 0.0315, "x": 16, "y_cut": 1505,
+                 "shadow_band": (1440, 1505), "shadow_diff": 200},
+        "sheets": {
+            # Arm back, lunge swipe, spit, follow-through, recovery, then the hit flinch.
+            "a": {"file": "ahogado_poses_attack.jpeg", "scale": 0.061, "neutral": False,
+                  "shadow_band": (1040, 1100), "shadow_diff": 200, "anchor": "mid"},
+            # Spit, sagging, on hands and knees, slumped in a puddle, the empty puddle.
+            "d": {"file": "ahogado_poses_death.jpeg", "scale": 0.061, "neutral": False,
+                  "shadow_band": (1000, 1060), "shadow_diff": 200, "count": 5, "anchor": "mid"},
+        },
+        "frames": [
+            ("idle", [("base", 0, 0, 0, ""), ("base", 0, 1, 40, ""), ("base", 0, 1, 40, ""),
+                      ("base", 0, 0, 0, "")],
+             [260, 220, 260, 220]),
+            ("attack", [(f"a{i}", 0, 0, 0, "") for i in range(5)], [220, 100, 200, 140, 140]),
+            ("hit", [("a5", 0, 0, 0, ""), ("base", 0, 0, 0, "")], [130, 170]),
+            ("death", [(f"d{i}", 0, 0, 0, "") for i in range(5)], [130, 150, 160, 200, 700]),
+        ],
+    },
     "lobo_ceniciento": {
         "size": 64,
         "ground_row": 59,
@@ -466,6 +965,19 @@ def _mask(a, shadow_band=None, neutral=True, shadow_diff=90):
     return np.asarray(img) > 0
 
 
+def _cut_halo(a, m, limit=170):
+    """Drop a light's soft halo from a mask: cool pixels a little brighter than the background.
+
+    Bone and wood are warm and the lamp itself is far brighter, so both stay. limit is how far
+    from the background grey a pixel may be and still count as halo.
+    """
+    bg = np.median(np.concatenate([a[:20].reshape(-1, 3), a[:, :20].reshape(-1, 3)]), 0)
+    diff = np.abs(a - bg).sum(2)
+    halo = (a[..., 2] > a[..., 0] + 4) & (a.mean(2) > bg.mean() - 4) & (diff < limit)
+    img = Image.fromarray(np.uint8((m & ~halo) * 255))
+    return np.asarray(img.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))) > 0
+
+
 def _fill_mask_holes(m, q=4, max_cells=None):
     """Close background-grey holes enclosed by the figure (grey steel), on a 1/q grid.
 
@@ -591,6 +1103,36 @@ def _split(figures, x, thin=None):
     return out
 
 
+def _split_warm(figures, a, col, box, warm=22):
+    """Split the figure spanning column col where a warm prop (a bone club) lies over the next
+    figure's foot: above the box the cut is at col (or a list of (first row, column) steps);
+    inside box (x0, y0, x1, y1) warm pixels go to the right figure and the rest to the left.
+    """
+    x0, y0, x1, y1 = box
+    hot = (a[..., 0] - a[..., 2]) > warm
+    steps = col if isinstance(col, list) else [(0, col)]
+    out = []
+    for f in figures:
+        xs = np.where(f.any(0))[0]
+        if not xs.min() < steps[-1][1] < xs.max():
+            out.append(f)
+            continue
+        left, right = f.copy(), f.copy()
+        for k, (r0, c) in enumerate(steps):
+            r1 = steps[k + 1][0] if k + 1 < len(steps) else y0
+            left[r0:r1, c:] = False
+            right[r0:r1, :c] = False
+        left[y0:, x0:] = False
+        right[y0:, :x0] = False
+        inbox = np.zeros(f.shape, bool)
+        inbox[y0:y1, x0:x1] = True
+        move = right & inbox & ~hot
+        left |= move
+        right &= ~move
+        out += [left, right]
+    return out
+
+
 def _boost_eye(img, raw, scale, strict=False, size=0.7, low=180, core=0.0):
     """Grow glowing orange eye pixels to about one sprite pixel so they survive the downscale.
 
@@ -674,8 +1216,9 @@ def _palette(colors):
     return colors
 
 
-def _snap(col, alpha, colors, embers, strict=False):
-    """Nearest palette colour per pixel (CIELAB); embers restored from warm pixels if asked."""
+def _snap(col, alpha, colors, embers, strict=False, glow=False):
+    """Nearest palette colour per pixel (CIELAB); embers restored from warm pixels if asked,
+    and with glow, the turquoise glow from cyan pixels."""
     alpha = _fill_holes(alpha)
     hexes = _palette(colors)
     pal = _lab(np.array([_rgb(h) for h in hexes]))
@@ -693,6 +1236,10 @@ def _snap(col, alpha, colors, embers, strict=False):
                 grid[y][x] = EMBER
             elif embers and r > 150 and g > 120 and b < 70:
                 grid[y][x] = EMBER_HOT
+            elif glow and g > 200 and b > 190 and min(g, b) > r + 45:
+                grid[y][x] = GLOW_HOT
+            elif glow and g > 140 and b > 110 and min(g, b) > r + 55:
+                grid[y][x] = GLOW
             else:
                 grid[y][x] = hexes[int(((pal - lab[y, x]) ** 2).sum(1).argmin())]
     return grid
@@ -726,6 +1273,11 @@ def _mid(grid):
     """Mean opaque column of a placed figure."""
     cols = [x for row in grid for x, c in enumerate(row) if c != "."]
     return sum(cols) / len(cols)
+
+
+def _right(grid):
+    """Rightmost opaque column of a placed figure."""
+    return max(x for row in grid for x, c in enumerate(row) if c != ".")
 
 
 def _calm(grid, box, keep=()):
@@ -798,7 +1350,7 @@ def build(name):
 
     def snap(col, alpha):
         return _snap(col, alpha, cfg["colors"], cfg.get("embers", False),
-                     cfg.get("strict_embers", False))
+                     cfg.get("strict_embers", False), cfg.get("glow", False))
 
     def tone(img):
         img = ImageEnhance.Brightness(img).enhance(cfg.get("brightness", 1.0))
@@ -811,6 +1363,8 @@ def build(name):
     m = _mask(a, band, False, base_cfg.get("shadow_diff", 90)) if band else _mask(a)
     if base_cfg.get("fill"):
         m = _fill_mask_holes(m, max_cells=base_cfg.get("fill_max"))
+    if cfg.get("cut_halo"):
+        m = _cut_halo(a, m)
     m[base_cfg.get("y_cut", len(m)):] = False
     base_img = tone(img)
     if cfg.get("eye_base"):
@@ -835,9 +1389,14 @@ def build(name):
                    sheet.get("shadow_diff", 90))
         if sheet.get("fill"):
             sm = _fill_mask_holes(sm, max_cells=sheet.get("fill_max"))
+        halo = sheet.get("cut_halo", cfg.get("cut_halo"))
+        if halo:
+            sm = _cut_halo(a, sm, 170 if halo is True else halo)
         figures = _components(sm)
         for cut in sheet.get("split", []):
             figures = _split(figures, *cut)
+        for col, box in sheet.get("split_warm", []):
+            figures = _split_warm(figures, a, col, box)
         for (px, py), (tx, ty) in sheet.get("join", []):
             # A loose piece (a raised banner cut off from its bearer) joins a named figure.
             i = next(k for k, f in enumerate(figures) if f[py, px])
@@ -861,6 +1420,9 @@ def build(name):
                 ground_y = np.where(figures[i])[0].max() + 1
             top = ground + 1 - round((ground_y - y0) * s) + down
             grid = snap(col, alpha)
+            if i in sheet.get("flip", ()):
+                # A pose the reference drew facing the wrong way.
+                grid = [row[::-1] for row in grid]
             if x is None:
                 placed = _place(grid, size, 0, top + len(alpha) - 1)
                 anchor = sheet.get("anchor", "foot")
@@ -871,6 +1433,8 @@ def build(name):
                     x = _foot(poses["base"], ground, right) - foot
                 elif eye is not None and base_eye is not None:
                     x = round(base_eye - eye)
+                elif anchor == "right":
+                    x = _right(poses["base"]) - _right(placed)
                 else:
                     x = round(base_mid - _mid(placed))
             poses[f"{key}{i}"] = _place(grid, size, x, top + len(alpha) - 1)

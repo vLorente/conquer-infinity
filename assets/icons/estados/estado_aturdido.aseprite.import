@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://drwk8c44f328o"
+path="res://.godot/imported/estado_aturdido.aseprite-69213e1fbdb7b5f250f06c10bd03601c.res"
+
+[deps]
+
+source_file="res://assets/icons/estados/estado_aturdido.aseprite"
+dest_files=["res://.godot/imported/estado_aturdido.aseprite-69213e1fbdb7b5f250f06c10bd03601c.res"]
+
+[params]
+

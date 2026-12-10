@@ -19,7 +19,7 @@
 
 ## 2. Guerrero
 
-**Hecho** (#8, #9; rehecho en #11): `idle`, `attack`, `click`, `hit`, `death`, `walk`, `block` y `victory` en `assets/characters/warrior.aseprite`, lienzo de $80 \times 80$ con el cuerpo de $\sim 48$ px y los pies en la fila $75$. Sale de las referencias de `referencias/guerrero.md` con `tools/art/ref_to_sprite.py guerrero`. Falta colocarlo en la escena con el encuadre del §1.
+**Hecho** (#8, #9; rehecho en #11): `idle`, `attack`, `click`, `hit`, `death`, `walk`, `block` y `victory` en `assets/characters/warrior.aseprite`, lienzo de $80 \times 80$ con el cuerpo de $\sim 48$ px y los pies en la fila $75$. Sale de las referencias de `referencias/characters/guerrero.md` con `tools/art/ref_to_sprite.py guerrero`. Falta colocarlo en la escena con el encuadre del §1.
 
 ## 3. Bioma I — *Las Marcas de Ceniza* (zonas $1$–$100$)
 
