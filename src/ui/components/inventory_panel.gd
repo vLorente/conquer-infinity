@@ -9,11 +9,13 @@ const RARITY_KEYS: Dictionary[int, String] = {
 	Item.Rarity.COMMON: "RARITY_COMMON",
 	Item.Rarity.MAGIC: "RARITY_MAGIC",
 	Item.Rarity.RARE: "RARITY_RARE",
+	Item.Rarity.UNIQUE: "RARITY_UNIQUE",
 }
 const RARITY_COLORS: Dictionary[int, Color] = {
 	Item.Rarity.COMMON: Color(0.9, 0.9, 0.9),
 	Item.Rarity.MAGIC: Color(0.45, 0.6, 1.0),
 	Item.Rarity.RARE: Color(1.0, 0.85, 0.3),
+	Item.Rarity.UNIQUE: Color(1.0, 0.55, 0.15),
 }
 
 var _style: NumberStyle
@@ -125,14 +127,23 @@ func _stash_row(session: GameSession, item: Item) -> HBoxContainer:
 	return row
 
 
-## One-line text for [param item]: name, rarity, item level and affixes.
+## One-line text for [param item]: name, rarity, item level, Unique effect and
+## affixes.
 func describe(session: GameSession, item: Item) -> String:
-	var base_key: String = "ITEM_BASE_%s" % String(item.base_id).to_upper()
+	var name_key: String = "ITEM_BASE_%s" % String(item.base_id).to_upper()
+	var unique: UniqueDef = DataRegistry.uniques.get(item.unique_id)
+	if item.is_unique() and unique != null:
+		name_key = unique.name_key()
 	var parts: PackedStringArray = [
 		tr("UI_ITEM_HEADER").format(
-			{"name": tr(base_key), "rarity": tr(RARITY_KEYS[item.rarity]), "ilvl": item.ilvl}
+			{"name": tr(name_key), "rarity": tr(RARITY_KEYS[item.rarity]), "ilvl": item.ilvl}
 		)
 	]
+	if item.is_unique() and unique != null:
+		var values: Dictionary = unique.description_values(DataRegistry.balance)
+		for key: String in values:
+			values[key] = String.num(float(values[key]), 1)
+		parts.append(tr(unique.desc_key()).format(values))
 	for affix: Dictionary in item.affixes:
 		var value: String
 		if StringName(affix["stat"]) == &"added_damage":
