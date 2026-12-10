@@ -137,6 +137,8 @@ func tooltip_panel() -> PanelContainer:
 		var body: Label = Label.new()
 		body.text = line
 		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# A wrapping label needs its width up front, or it measures one word per line.
+		body.custom_minimum_size = Vector2(TOOLTIP_WIDTH, 0)
 		box.add_child(body)
 	return _tooltip
 
@@ -145,14 +147,23 @@ func _show_tooltip() -> void:
 	var panel: PanelContainer = tooltip_panel()
 	if panel == null:
 		return
-	panel.reset_size()
+	panel.modulate.a = 0.0
+	panel.visible = true
+	# The wrapped lines only settle their height after a layout pass: place it then.
+	_place_tooltip.call_deferred()
+
+
+func _place_tooltip() -> void:
+	if _tooltip == null or not _tooltip.visible:
+		return
+	_tooltip.reset_size()
 	var at: Vector2 = global_position + Vector2(size.x + TOOLTIP_GAP, 0)
 	var screen: Vector2 = get_viewport_rect().size
-	if at.x + panel.size.x > screen.x:
-		at.x = global_position.x - TOOLTIP_GAP - panel.size.x
-	at.y = clampf(at.y, 0.0, maxf(screen.y - panel.size.y, 0.0))
-	panel.global_position = at
-	panel.visible = true
+	if at.x + _tooltip.size.x > screen.x:
+		at.x = global_position.x - TOOLTIP_GAP - _tooltip.size.x
+	at.y = clampf(at.y, 0.0, maxf(screen.y - _tooltip.size.y, 0.0))
+	_tooltip.global_position = at
+	_tooltip.modulate.a = 1.0
 
 
 func _hide_tooltip() -> void:

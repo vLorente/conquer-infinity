@@ -453,14 +453,9 @@ func _on_damage_dealt(damage: BigNumber, critical: bool, from_click: bool) -> vo
 
 
 func _on_enemy_killed(_zone: int, _index: int) -> void:
-	var corpse: AnimatedSprite2D = AnimatedSprite2D.new()
-	corpse.sprite_frames = _enemy.sprite_frames
-	corpse.centered = false
-	corpse.offset = _enemy.offset
-	corpse.position = _enemy.position
-	corpse.animation_finished.connect(_dissolve.bind(corpse))
-	_effects.add_child(corpse)
-	corpse.play(&"death")
+	# A kill can land before the first enemy is staged (the first tick after loading).
+	if _enemy.sprite_frames != null:
+		_leave_corpse()
 	var centre: Vector2 = _enemy_centre()
 	_play_effect(DEATH_EMBERS, centre)
 	_drop(COIN, centre + Vector2(-6, 0), Vector2(-10, -18))
@@ -470,6 +465,18 @@ func _on_enemy_killed(_zone: int, _index: int) -> void:
 	_mid_parallax.autoscroll = Vector2(MID_SCROLL_PX_SEC, 0)
 	_ground_parallax.autoscroll = Vector2(GROUND_SCROLL_PX_SEC, 0)
 	_hero.play(&"walk")
+
+
+## The dying enemy plays its death where it stood, then dissolves.
+func _leave_corpse() -> void:
+	var corpse: AnimatedSprite2D = AnimatedSprite2D.new()
+	corpse.sprite_frames = _enemy.sprite_frames
+	corpse.centered = false
+	corpse.offset = _enemy.offset
+	corpse.position = _enemy.position
+	corpse.animation_finished.connect(_dissolve.bind(corpse))
+	_effects.add_child(corpse)
+	corpse.play(&"death")
 
 
 func _on_boss_defeated(_zone: int) -> void:
