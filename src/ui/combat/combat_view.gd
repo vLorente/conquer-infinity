@@ -9,7 +9,8 @@ extends Control
 ##
 ## It stages the fight from the session: the enemy of the moment ([EnemyRoster]), the biome
 ## backgrounds, the Warrior's and the enemy's animations, hit and death effects and damage
-## numbers. It only presents; it never touches game state.
+## numbers, the Area Boss barrier, and the Warrior's Frenzy, Rage embers and Bleed. It only
+## presents; it never touches game state.
 
 ## Native resolution of the combat stage, in art pixels (docs/art/m2 §1).
 const NATIVE_SIZE: Vector2 = Vector2(480, 270)
@@ -44,6 +45,12 @@ const HERO_ONE_SHOTS: Array[StringName] = [
 const ENEMY_ONE_SHOTS: Array[StringName] = [&"attack", &"hit", &"death"]
 ## Hit sparks land around the enemy's chest, cycling through these offsets.
 const HIT_OFFSETS: Array[Vector2] = [Vector2(-6, -4), Vector2(4, 2), Vector2(-2, 5), Vector2(6, -6)]
+## Rage embers light up at these shares of the Rage bar (docs/art/m3 §3).
+const EMBER_THRESHOLDS: Array[float] = [0.25, 0.5, 0.75]
+## Bleed drips hang this far apart over the enemy, one per stack.
+const DRIP_SPACING_PX: float = 9.0
+## Bleed numbers show the bleed's damage per second, once per this many seconds.
+const BLEED_NUMBER_SEC: float = 1.0
 
 # Where Aseprite is missing (CI), Aseprite Wizard imports these from their bake files.
 const IMPACT: SpriteFrames = preload("res://assets/vfx/impacto.aseprite")
@@ -52,6 +59,10 @@ const DEATH_EMBERS: SpriteFrames = preload("res://assets/vfx/muerte_ascuas.asepr
 const COIN: SpriteFrames = preload("res://assets/vfx/moneda.aseprite")
 const XP_ORB: SpriteFrames = preload("res://assets/vfx/orbe_xp.aseprite")
 const DISSOLVE_NOISE: Texture2D = preload("res://assets/vfx/ruido_disolucion.aseprite")
+const CRUSHING_BLOW: SpriteFrames = preload("res://assets/vfx/golpe_aplastante.aseprite")
+const FRENZY_AURA: SpriteFrames = preload("res://assets/vfx/frenesi.aseprite")
+const RAGE_EMBERS: SpriteFrames = preload("res://assets/vfx/ira.aseprite")
+const BLEED_DRIP: SpriteFrames = preload("res://assets/vfx/sangrado.aseprite")
 const DISSOLVE_SHADER: Shader = preload("res://src/ui/fx/dissolve.gdshader")
 
 var _session: GameSession
@@ -66,6 +77,12 @@ var _hit_count: int = 0
 var _numbers: DamageNumbers = DamageNumbers.new()
 var _enemy: AnimatedSprite2D = AnimatedSprite2D.new()
 var _effects: Node2D = Node2D.new()
+var _trail: FrenzyTrail = FrenzyTrail.new()
+var _aura: AnimatedSprite2D = AnimatedSprite2D.new()
+var _embers: AnimatedSprite2D = AnimatedSprite2D.new()
+var _dome: AnimatedSprite2D = null
+var _drips: Array[AnimatedSprite2D] = []
+var _bleed_number_left: float = 0.0
 
 @onready var _stage: SubViewportContainer = $Stage
 @onready var _viewport: SubViewport = $Stage/Viewport
@@ -85,6 +102,7 @@ func _ready() -> void:
 	_hero.animation_finished.connect(_on_hero_finished)
 	_enemy.centered = false
 	_enemy.animation_finished.connect(_on_enemy_finished)
+	_stage_hero_effects()
 	_viewport.add_child(_enemy)
 	_viewport.add_child(_effects)
 	add_child(_numbers)
@@ -92,6 +110,15 @@ func _ready() -> void:
 	Game.session_started.connect(_on_session_started)
 	if Game.is_running():
 		bind(Game.session)
+
+
+## Rage ember level (0 to 3) for a Rage bar [param fraction] filled.
+static func ember_level(fraction: float) -> int:
+	var level: int = 0
+	for threshold: float in EMBER_THRESHOLDS:
+		if fraction >= threshold:
+			level += 1
+	return level
 
 
 ## Returns how many screen pixels one art pixel covers for a given UI-to-screen scale.
@@ -115,6 +142,9 @@ func _process(delta: float) -> void:
 	_sync_biome()
 	_sync_enemy()
 	_watch_boss_swing()
+	_sync_barrier()
+	_sync_warrior()
+	_sync_bleed(delta)
 	_advance_walk(delta)
 
 
@@ -214,6 +244,95 @@ func _watch_boss_swing() -> void:
 			_enemy.play(base)
 
 
+## Raises the barrier dome while an Area Boss channels, and shatters it when it breaks.
+func _sync_barrier() -> void:
+	var fight: BossFight = _session.combat.boss()
+	var up: bool = fight != null and fight.is_barrier_up()
+	if up and _dome == null:
+		var kind: String = EnemyRoster.barrier_kind(_session.run.zone)
+		_dome = AnimatedSprite2D.new()
+		_dome.sprite_frames = load("res://assets/vfx/barrera_%s.aseprite" % kind)
+		# Drawn on the boss's own 128 px canvas, so it shares the boss's placement.
+		_dome.centered = false
+		_dome.offset = _enemy.offset
+		_dome.position = _enemy.position
+		_effects.add_child(_dome)
+		_dome.play(_dome.sprite_frames.get_animation_names()[0])
+	elif not up and _dome != null:
+		if fight != null and fight.phase == BossFight.Phase.BROKEN:
+			var kind: String = EnemyRoster.barrier_kind(_session.run.zone)
+			var shatter: AnimatedSprite2D = _play_effect(
+				load("res://assets/vfx/rotura_%s.aseprite" % kind), _dome.position
+			)
+			shatter.centered = false
+			shatter.offset = _dome.offset
+		_dome.queue_free()
+		_dome = null
+
+
+## Frenzy aura and afterimages, and the Rage embers below Frenzy.
+func _sync_warrior() -> void:
+	var attack: AttackState = _session.combat.attack_state()
+	var frenzied: bool = attack.is_frenzied()
+	_aura.visible = frenzied
+	if _trail.active != frenzied:
+		_trail.active = frenzied
+	var max_rage: float = _session.stats.max_rage(_session.run)
+	var fraction: float = 0.0 if max_rage <= 0.0 else attack.displayed_rage(max_rage) / max_rage
+	var level: int = 0 if frenzied else ember_level(fraction)
+	_embers.visible = level > 0
+	if level > 0:
+		var animation: StringName = StringName("ira_%d" % level)
+		if _embers.animation != animation:
+			_embers.play(animation)
+
+
+## One drip per Bleed stack over the enemy, and a Bleed number every second.
+func _sync_bleed(delta: float) -> void:
+	var attack: AttackState = _session.combat.attack_state()
+	var stacks: int = attack.bleed_stacks() if _enemy.animation != &"death" else 0
+	while _drips.size() < stacks:
+		var drip: AnimatedSprite2D = AnimatedSprite2D.new()
+		drip.sprite_frames = BLEED_DRIP
+		_effects.add_child(drip)
+		drip.play(BLEED_DRIP.get_animation_names()[0])
+		_drips.append(drip)
+	while _drips.size() > stacks:
+		_drips.pop_back().queue_free()
+	var feet: Vector2 = _feet.get(_skin, Vector2(-32, -60))
+	for i: int in _drips.size():
+		var spread: float = (i - (_drips.size() - 1) * 0.5) * DRIP_SPACING_PX
+		_drips[i].position = _enemy.position + Vector2(spread, feet.y * 0.8)
+	if stacks == 0:
+		_bleed_number_left = BLEED_NUMBER_SEC
+		return
+	_bleed_number_left -= delta
+	if _bleed_number_left > 0.0:
+		return
+	_bleed_number_left += BLEED_NUMBER_SEC
+	var text: String = BigNumberFormatter.format(
+		attack.bleed_total(), BigNumberFormatter.Notation.SUFFIX, _style
+	)
+	_numbers.spawn(text, &"DamageBleed", _art_to_local(_enemy_centre() + Vector2(10, -10)))
+
+
+## Frenzy afterimages and aura behind the Warrior, the Rage embers on top.
+func _stage_hero_effects() -> void:
+	_trail.target = _hero
+	_viewport.add_child(_trail)
+	_viewport.move_child(_trail, _hero.get_index())
+	for overlay: AnimatedSprite2D in [_aura, _embers]:
+		overlay.centered = false
+		overlay.position = _hero.position
+		overlay.offset = _hero.offset
+		overlay.visible = false
+		_viewport.add_child(overlay)
+	_viewport.move_child(_aura, _hero.get_index())
+	_aura.sprite_frames = FRENZY_AURA
+	_aura.play(FRENZY_AURA.get_animation_names()[0])
+	_embers.sprite_frames = RAGE_EMBERS
+
+
 func _advance_walk(delta: float) -> void:
 	if _walk_left <= 0.0:
 		return
@@ -232,7 +351,10 @@ func _on_damage_dealt(damage: BigNumber, critical: bool, from_click: bool) -> vo
 	var centre: Vector2 = _enemy_centre()
 	_hit_count += 1
 	var spark: Vector2 = centre + HIT_OFFSETS[_hit_count % HIT_OFFSETS.size()]
-	_play_effect(CRITICAL if critical else IMPACT, spark)
+	if from_click and _session.combat.boss() != null:
+		_play_effect(CRUSHING_BLOW, centre)
+	else:
+		_play_effect(CRITICAL if critical else IMPACT, spark)
 	var variation: StringName = &"DamageNormal"
 	if critical:
 		variation = &"DamageCritical"

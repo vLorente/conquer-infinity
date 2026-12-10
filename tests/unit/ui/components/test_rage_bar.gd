@@ -46,3 +46,11 @@ func test_refresh_never_changes_the_session() -> void:
 	_bar.refresh(_session)
 	assert_float(_session.combat.attack_state().rage).is_equal(rage)
 	assert_str(JSON.stringify(_session.snapshot())).is_equal(snapshot)
+
+
+func test_bar_lights_up_during_frenzy() -> void:
+	_bar.refresh(_session)
+	assert_str(String(_progress().theme_type_variation)).is_equal("BarRage")
+	_session.combat.attack_state().gain_rage(100.0, 100.0, 4.0)
+	_bar.refresh(_session)
+	assert_str(String(_progress().theme_type_variation)).is_equal("BarRageFull")

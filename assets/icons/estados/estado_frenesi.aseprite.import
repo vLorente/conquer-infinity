@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://yxidxlluk01u"
 path="res://.godot/imported/estado_frenesi.aseprite-2144a1b016e55fbd2af8bba848314160.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/estado_frenesi.aseprite-2144a1b016e55fbd2af8b
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3

@@ -117,6 +117,7 @@ show_percentage = false
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
+theme_type_variation = &"BossButton"
 text = "UI_CHALLENGE_BOSS"
 
 [node name="DefeatLabel" type="Label" parent="Layout/Left/CombatScroll/CombatMargin/Combat"]
