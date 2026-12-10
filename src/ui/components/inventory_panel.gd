@@ -1,7 +1,8 @@
 class_name InventoryPanel
 extends VBoxContainer
-## Placeholder inventory UI (M4a): equipped items, stash, Gambling Shop and the
-## auto-equip toggle. Reads the Game session and sends commands to the Game
+## Placeholder inventory UI (M4a): equipped items, stash, Gambling Shop, the
+## auto-equip toggle, the Loot Filter button and the forge materials (M4b). Reads
+## the Game session and sends commands to the Game
 ## autoload; it never mutates game state itself.
 
 const REFRESH_INTERVAL_SEC: float = 0.5
@@ -28,6 +29,8 @@ var _stash_title: Label
 var _gamble_cost: Label
 var _gamble_buttons: Dictionary[StringName, Button] = {}
 var _auto_equip: CheckButton
+var _materials: Label
+var _filter_panel: LootFilterPanel
 
 
 func _ready() -> void:
@@ -52,6 +55,14 @@ func _ready() -> void:
 	_auto_equip.text = "UI_AUTO_EQUIP"
 	_auto_equip.toggled.connect(Game.set_auto_equip)
 	add_child(_auto_equip)
+	var filter_button: Button = Button.new()
+	filter_button.text = "UI_LOOT_FILTER"
+	add_child(filter_button)
+	_filter_panel = LootFilterPanel.new()
+	add_child(_filter_panel)
+	filter_button.pressed.connect(_filter_panel.open)
+	_materials = Label.new()
+	add_child(_materials)
 	_stash_title = _add_title("UI_STASH")
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -75,6 +86,16 @@ func _process(delta: float) -> void:
 	for button: Button in _gamble_buttons.values():
 		button.disabled = session.run.gold.lt(cost)
 	_auto_equip.set_pressed_no_signal(session.account.inventory.auto_equip)
+	_materials.text = (
+		tr("UI_MATERIALS")
+		. format(
+			{
+				"dust": session.account.material(&"forge_dust"),
+				"essence": session.account.material(&"crystal_essence"),
+				"shard": session.account.material(&"relic_shard"),
+			}
+		)
+	)
 	var inventory: InventoryState = session.account.inventory
 	if inventory != _shown_inventory or inventory.revision != _shown_revision:
 		_shown_inventory = inventory
