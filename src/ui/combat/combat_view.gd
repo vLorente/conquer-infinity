@@ -252,13 +252,20 @@ func _sync_barrier() -> void:
 		var kind: String = EnemyRoster.barrier_kind(_session.run.zone)
 		_dome = AnimatedSprite2D.new()
 		_dome.sprite_frames = load("res://assets/vfx/barrera_%s.aseprite" % kind)
-		_dome.position = _enemy_centre()
+		# Drawn on the boss's own 128 px canvas, so it shares the boss's placement.
+		_dome.centered = false
+		_dome.offset = _enemy.offset
+		_dome.position = _enemy.position
 		_effects.add_child(_dome)
 		_dome.play(_dome.sprite_frames.get_animation_names()[0])
 	elif not up and _dome != null:
 		if fight != null and fight.phase == BossFight.Phase.BROKEN:
 			var kind: String = EnemyRoster.barrier_kind(_session.run.zone)
-			_play_effect(load("res://assets/vfx/rotura_%s.aseprite" % kind), _dome.position)
+			var shatter: AnimatedSprite2D = _play_effect(
+				load("res://assets/vfx/rotura_%s.aseprite" % kind), _dome.position
+			)
+			shatter.centered = false
+			shatter.offset = _dome.offset
 		_dome.queue_free()
 		_dome = null
 
