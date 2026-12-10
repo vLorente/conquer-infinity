@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://cqlvbf6wn4pck"
 path="res://.godot/imported/nodo_robo_de_vida.aseprite-490ec2cc1bbb1b7bffbd1b38233ace10.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/nodo_robo_de_vida.aseprite-490ec2cc1bbb1b7bff
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3

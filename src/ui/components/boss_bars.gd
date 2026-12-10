@@ -7,8 +7,6 @@ extends VBoxContainer
 ## changes game state.
 
 const BAR_HEIGHT: float = 33.0
-## The barrier fill strip sits at this offset inside its frame (both imported at x3).
-const FILL_OFFSET: Vector2 = Vector2(9, 9)
 ## Width of one fill segment, separator included.
 const SEGMENT_PX: float = 15.0
 const FRAME: Texture2D = preload("res://assets/ui/barra_barrera_marco.aseprite")
@@ -17,9 +15,7 @@ const FILL_RUNIC: Texture2D = preload("res://assets/ui/barra_barrera_runica_rell
 const FILL_CRYSTALS: Texture2D = preload("res://assets/ui/barra_barrera_cristales_relleno.aseprite")
 
 var _timer: ProgressBar
-var _barrier: Control
-var _fill_clip: Control
-var _fill: TextureRect
+var _barrier: SegmentBar = SegmentBar.new(FRAME, FILL_CHANNEL, SEGMENT_PX)
 
 
 func _init() -> void:
@@ -30,18 +26,7 @@ func _init() -> void:
 	_timer.step = 0.0
 	_timer.custom_minimum_size = Vector2(0, BAR_HEIGHT)
 	add_child(_timer)
-	_barrier = Control.new()
-	_barrier.custom_minimum_size = FRAME.get_size()
 	_barrier.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var frame: TextureRect = TextureRect.new()
-	frame.texture = FRAME
-	_barrier.add_child(frame)
-	_fill_clip = Control.new()
-	_fill_clip.clip_contents = true
-	_fill_clip.position = FILL_OFFSET
-	_barrier.add_child(_fill_clip)
-	_fill = TextureRect.new()
-	_fill_clip.add_child(_fill)
 	add_child(_barrier)
 	visible = false
 
@@ -72,7 +57,6 @@ func refresh(session: GameSession) -> void:
 	_barrier.visible = fight.is_barrier_up()
 	if not _barrier.visible:
 		return
-	_fill.texture = fill_for(EnemyRoster.barrier_kind(session.run.zone))
+	_barrier.set_fill(fill_for(EnemyRoster.barrier_kind(session.run.zone)))
 	var total: int = DataRegistry.balance.get_int(&"boss_phase_clicks")
-	var lit: int = lit_segments(fight.phase_clicks, total)
-	_fill_clip.size = Vector2(lit * SEGMENT_PX, _fill.texture.get_height())
+	_barrier.set_lit(lit_segments(fight.phase_clicks, total))
