@@ -1,8 +1,6 @@
 extends GdUnitTestSuite
 ## Tests for the integer art scale of CombatView (src/ui/combat/combat_view.gd).
 
-const NO_ART: String = "no Aseprite on this machine to import the art"
-
 
 func test_reference_resolution_is_x4() -> void:
 	assert_int(CombatView.integer_scale_for(1.0)).is_equal(4)
@@ -24,16 +22,6 @@ func test_never_below_x1() -> void:
 	assert_int(CombatView.integer_scale_for(0.1)).is_equal(1)
 
 
-## True when the Aseprite art could not be imported (CI runners have no Aseprite): the
-## staging tests then have nothing to stage and are skipped.
-static func art_missing() -> bool:
-	var config: ConfigFile = ConfigFile.new()
-	if config.load("res://assets/characters/warrior.aseprite.import") != OK:
-		return true
-	var imported: String = config.get_value("remap", "path", "")
-	return imported.is_empty() or not FileAccess.file_exists(imported)
-
-
 func _staged_view(session: GameSession) -> CombatView:
 	var view: CombatView = auto_free(
 		(load("res://src/ui/combat/combat_view.tscn") as PackedScene).instantiate()
@@ -47,8 +35,7 @@ func _enemy_of(view: CombatView) -> AnimatedSprite2D:
 	return view.get_node("Stage/Viewport").get_child(-2) as AnimatedSprite2D
 
 
-# gdlint: ignore=unused-argument
-func test_stages_the_wave_enemy(do_skip := art_missing(), skip_reason := NO_ART) -> void:
+func test_stages_the_wave_enemy() -> void:
 	var session: GameSession = SimFixtures.session()
 	var view: CombatView = _staged_view(session)
 	await await_idle_frame()
@@ -57,8 +44,7 @@ func test_stages_the_wave_enemy(do_skip := art_missing(), skip_reason := NO_ART)
 	assert_str(String(enemy.animation)).is_equal("idle")
 
 
-# gdlint: ignore=unused-argument
-func test_kill_leaves_a_body(do_skip := art_missing(), skip_reason := NO_ART) -> void:
+func test_kill_leaves_a_body() -> void:
 	var session: GameSession = SimFixtures.session()
 	var view: CombatView = _staged_view(session)
 	await await_idle_frame()
@@ -74,8 +60,7 @@ func test_kill_leaves_a_body(do_skip := art_missing(), skip_reason := NO_ART) ->
 	assert_str(String(_enemy_of(view).animation)).is_equal("idle")
 
 
-# gdlint: ignore=unused-argument
-func test_zone_101_is_biome_two(do_skip := art_missing(), skip_reason := NO_ART) -> void:
+func test_zone_101_is_biome_two() -> void:
 	var session: GameSession = SimFixtures.session()
 	session.run.zone = 101
 	var view: CombatView = _staged_view(session)

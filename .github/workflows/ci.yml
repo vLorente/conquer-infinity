@@ -45,6 +45,8 @@ jobs:
           fi
       - name: Run gdUnit4 tests
         run: bash tools/ci/run_tests.sh
+      - name: Check the art is in the exported pack
+        run: bash tools/ci/check_packed_art.sh
       - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v4

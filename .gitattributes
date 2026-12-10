@@ -30,3 +30,6 @@
 
 # Third-party addons stay in plain Git (no LFS dependency)
 addons/** !filter !diff !merge
+
+# Aseprite Wizard bake files: imported art used where Aseprite is missing (CI)
+*.ase_bake.res binary
