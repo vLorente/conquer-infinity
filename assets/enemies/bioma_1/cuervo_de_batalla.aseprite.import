@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://cynhvq6g7w74d"
+path="res://.godot/imported/cuervo_de_batalla.aseprite-69bd513805a92d796a9e619752739c15.res"
+
+[deps]
+
+source_file="res://assets/enemies/bioma_1/cuervo_de_batalla.aseprite"
+dest_files=["res://.godot/imported/cuervo_de_batalla.aseprite-69bd513805a92d796a9e619752739c15.res"]
+
+[params]
+

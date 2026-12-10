@@ -13,7 +13,7 @@
 | **Datos de juego** | Se editan en **hojas de cálculo** $\rightarrow$ se exportan a **CSV** $\rightarrow$ un **importador** genera *Resources* tipados de Godot. |
 | **Guardado** | **JSON versionado** con migraciones. |
 | **Tests** | **gdUnit4** (6.2.3, compatible con Godot 4.7.1). |
-| **Arte** | **Interfaz primero + placeholders**; el estilo visual definitivo se decide tras validar la diversión de la *slice*. |
+| **Arte** | **Pixel art 2D lateral, tono "oscuro con color"**, con Aseprite (licencia) + Aseprite Wizard + plugin Aseprite AI Artist en Claude Code; ver `docs/art/00_direccion_de_arte.md`. La interfaz se construye primero con *placeholders*; el arte de cada hito está en `docs/art/` (épica #10). |
 | **Repositorio y CI** | **GitHub + GitHub Actions**, **Git LFS** para binarios propios (los addons de terceros quedan fuera de LFS). |
 | **Desarrollo asistido** | Repositorio preparado para **Claude Code** con agente configurado (CLAUDE.md, skills, subagentes y hooks). |
 | **Plataforma** | PC: Windows (principal) y Linux; Steam + itch.io (`gdd/08_progreso_offline_y_plataforma.md` §3). |

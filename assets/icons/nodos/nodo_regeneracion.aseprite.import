@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://rwsg2nsimo36"
+path="res://.godot/imported/nodo_regeneracion.aseprite-b813a28b8fcb6be9195007f00c7107d1.res"
+
+[deps]
+
+source_file="res://assets/icons/nodos/nodo_regeneracion.aseprite"
+dest_files=["res://.godot/imported/nodo_regeneracion.aseprite-b813a28b8fcb6be9195007f00c7107d1.res"]
+
+[params]
+
