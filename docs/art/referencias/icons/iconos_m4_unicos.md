@@ -92,6 +92,58 @@ may not touch or overlap anywhere.
 
 Se adjunta la primera hoja de Únicos (`iconos_m4_unicos.jpeg`) para que el estilo siga siendo el mismo. Guarda el resultado como `docs/art/referencias/icons/img/iconos_m4/iconos_m4_unicos_2.png`.
 
+## Prompt 3: yelmo y grebas (anchos y claros)
+
+Tras nueve rondas del crítico, el yelmo y la greba se quedan en 5–6 de 10. Las dos son **siluetas estrechas y de acero oscuro** que se funden con el fondo rojo oscuro de la celda de Único. Aclarar el acero en el pixel art no basta: la forma tiene que venir ancha y clara desde la referencia.
+
+```text
+Sheet of two unique legendary armour icons for a dark-fantasy RPG inventory, the same style
+as the attached sheet, high-definition painted illustration, each a single bold object
+centred in its own square cell, designed to stay readable when shrunk to 32x32 pixels: very
+few big shapes, flat colour areas, thick dark outline, no fine detail, no texture noise.
+Both objects are made of LIGHT, bright polished steel (pale silver-grey, never dark iron),
+so they stand out on a dark red background. Each object is WIDE and fills its cell edge to
+edge: no thin or narrow silhouettes.
+Layout: 2 columns, 1 row, both icons the same size.
+1) HELM: a closed great helm seen straight from the front, wide and squat, as wide as it is
+   tall, two thick curved horns spreading out to the sides, a dark eye slit, and one big
+   jagged crack running down the face, glowing bright red (#e83b3b, #ae2334) inside, the
+   crack two or three times thicker than a line.
+2) GREAVE: ONE plate boot seen from the front-three-quarter view, a broad shin plate as wide
+   as the boot is long, a big curled ram's horn in bright blue (#4d9be6, #8fd3ff) covering
+   the whole knee guard, wide blue bands at the ankle and toe, a pointed steel toe cap.
+Lighting: single light from the upper left. Plain flat neutral mid-grey background, no
+frames, no text, no watermark.
+Spacing rule: leave a wide empty gap of plain background between the two icons; they may
+not touch or overlap anywhere.
+```
+
+Se adjunta la primera hoja de Únicos (`iconos_m4_unicos.jpeg`) para que el estilo siga siendo el mismo. Guarda el resultado como `docs/art/referencias/icons/img/iconos_m4/iconos_m4_unicos_3.png` (o `.jpeg`).
+
+## Prompt 4: grebas rediseñadas para 32 px
+
+Después de trece rondas la greba sigue en 5–6. A $32 \times 32$, la rodilla tiene unos 8 px, y en ese espacio no cabe una cabeza de carnero con cara y dos cuernos: se convierte en una mancha o en ruido. Por eso el rediseño parte de lo que cabe en el icono. Lleva un **único cuerno de carnero azul, grueso y enorme**, que nace en la rodillera y se enrosca hacia delante y hacia abajo, sin cara. La bota se ve de perfil, es ancha y de acero claro.
+
+Presupuesto a 32 px: la bota ocupa unos 22 px de alto y 20 de ancho, y el cuerno unos 10 × 10 px con un trazo de 3 px. Cada forma tiene que medir al menos 3 px de grosor.
+
+```text
+Single unique legendary armour icon for a dark-fantasy RPG inventory, the same style as the
+attached sheet, high-definition painted illustration, one bold object centred in a square
+cell, designed to stay readable when shrunk to 32x32 pixels: very few big shapes, flat
+colour areas, thick dark outline, no fine detail, no texture noise, no small ornaments.
+GREAVE: ONE plate boot in pure side view, toe pointing right, made of LIGHT bright polished
+steel (pale silver-grey, never dark iron), WIDE and chunky: the shin plate is as wide as
+the foot is long, with a big rounded steel toe cap. From the knee guard grows ONE single
+huge ram's horn in bright blue (#4d9be6, light #8fd3ff, shade #4d65b4): a thick ribbed
+horn that curls forward and down in one full spiral in front of the knee, as big as the
+whole upper half of the boot, its thickness a third of the shin's width. No ram face, no
+head, no eyes: only the horn. One wide blue band at the ankle. Nothing else.
+Lighting: single light from the upper left. Plain flat neutral mid-grey background, no
+frame, no text, no watermark.
+```
+
+Se adjunta la hoja anterior (`iconos_m4_unicos_3.jpeg`) para que el acero y la luz sigan siendo los mismos. Guarda el resultado como `docs/art/referencias/icons/img/iconos_m4/iconos_m4_unicos_4.png` (o `.jpeg`).
+
 ## Cómo añadir la imagen al proyecto
 
 1. **Exporta** desde Gemini la versión refinada en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no la pixelices.

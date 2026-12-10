@@ -35,9 +35,20 @@ LOOT = [c for c in ICONS if c != "#4c3e24"] + ["#e6904e"]
 EQUIPMENT = ["espada", "escudo", "yelmo", "coraza", "guanteletes", "grebas", "amuleto",
              "anillo"]
 BLOOD = ["#2e222f", "#6e2727", "#ae2334", "#e83b3b", "#f68181"]
+LEATHER = ["#45293f", "#694f62"]
 # Rarity edge and tinted background (docs/art/referencias/ui/ui_m4.md).
 RARITY = {"comun": ("#c7dcd0", "#3e3546"), "magica": ("#4d9be6", "#323353"),
           "rara": ("#f9c22b", "#4c3e24"), "unica": ("#fb6b1d", "#6e2727")}
+
+def _pattern(x0, y0, rows, colours=None):
+    """Paint entries from rows of keys: L/B/D are light, mid and dark blue, W/S/M/K the steel
+    ramp, h the outline and o the background; '.' leaves the pixel as it is."""
+    colours = colours or {"L": "#8fd3ff", "B": "#4d9be6", "D": "#4d65b4", "h": "#2e222f",
+                          "W": "#c7dcd0", "S": "#9babb2", "M": "#7f708a", "K": "#625565",
+                          "o": "."}
+    return [(x0 + x, y0 + y, colours[k]) for y, row in enumerate(rows)
+            for x, k in enumerate(row) if k != "."]
+
 
 SHEETS = {
     "recursos": {
@@ -99,6 +110,90 @@ SHEETS = {
         "brightness": 1.7, "median": 5, "despeckle": 2, "rotate": {"espada_t2": -45},
         # Steel field and bronze cross only, so the cross reads against the plate.
         "only": {"escudo_t2": IRON + ["#9e4539", "#cd683d", "#e6904e", "#f79617"]},
+    },
+    # M4 slice Uniques (docs/art/referencias/icons/iconos_m4_unicos.md): own shapes, one
+    # thematic accent each, so the accents join the loot materials.
+    "unicos": {
+        "file": "iconos_m4/iconos_m4_unicos.jpeg",
+        "names": ["filo_martillo_compulsivo", "quebrantacraneos_titan", "egida_espinas_negras",
+                  "yelmo_furia_ciega", "manto_asceta", "garras_sangre_seca",
+                  "guanteletes_clic_frenetico", "grebas_carga_implacable", "talisman_verdugo",
+                  "sello_bucle_eterno"],
+        "size": 32, "fit": 30, "colors": LOOT + ["#fb6b1d", "#6b3e75", "#905ea9", "#30e1b9",
+                                                 "#8ff8e2", "#4d9be6", "#8fd3ff", "#239063",
+                                                 "#1ebc73", "#4c3e24"],
+        # Redrawn from later sheets: shield and claws (unicos_2), helm (unicos_3), boots
+        # (unicos_4).
+        "skip": ("egida_espinas_negras", "yelmo_furia_ciega", "garras_sangre_seca",
+                 "grebas_carga_implacable"),
+        # The mace head nearly touches the shield's spikes: a short reach keeps them apart.
+        "reach": 3, "brightness": 1.5, "median": 5, "despeckle": 2,
+        # Accents shrink to a few pixels at 32 px: each one grows by a pixel inside the shape.
+        "grow": {"filo_martillo_compulsivo": ["#fb6b1d", "#f79617"],
+                 "guanteletes_clic_frenetico": ["#30e1b9", "#8ff8e2"]},
+        # Cool iron plus each Unique's own accent, so the steel does not drift to brown.
+        "only": {
+            "filo_martillo_compulsivo": IRON + LEATHER + ["#6e2727", "#fb6b1d", "#f79617"],
+            # Grey stone head, so the skulls are the only bone-white.
+            "quebrantacraneos_titan": ["#2e222f", "#3e3546", "#625565", "#7f708a", "#c7dcd0"]
+            + LEATHER + ["#4c3e24", "#9e4539"],
+            "manto_asceta": IRON + ["#694f62", "#9e4539", "#cd683d", "#e6904e"],
+            "guanteletes_clic_frenetico": IRON + LEATHER + ["#30e1b9", "#8ff8e2"],
+            "talisman_verdugo": ["#2e222f", "#4c3e24", "#9e4539", "#f79617", "#f9c22b",
+                                 "#fbb954"],
+            "sello_bucle_eterno": ["#2e222f", "#165a4c", "#239063", "#1ebc73", "#91db69",
+                                   "#92a984", "#b2ba90"],
+        },
+        # The pendant's cord is one dark pixel on the dark cell: light leather, 2 px thick.
+        "cord": {"talisman_verdugo": (14, "#4c3e24", "#ab947a", "#694f62")},
+    },
+    # Shield, claws and boots redrawn front-on with big accents (the first sheet lost them).
+    "unicos_2": {
+        "file": "iconos_m4/iconos_m4_unicos_2.jpeg",
+        "names": ["egida_espinas_negras", "garras_sangre_seca", "grebas_carga_implacable"],
+        "size": 32, "fit": 30, "colors": LOOT, "reach": 8, "brightness": 1.4, "median": 5,
+        # The muted blue, violet and blood would snap to grey: push their saturation first.
+        "despeckle": 2, "saturation": 1.8,
+        # The painted shield shades like a sphere at 32 px: its face is redrawn flat, with a
+        # lit rim and a boss, inside the downscaled thorns.
+        "disc": {"egida_espinas_negras": 11},
+        # The claws' blood darkens to near black: lift it one step below the knuckles.
+        "recolor_below": {"garras_sangre_seca": (16, {"#6e2727": "#ae2334",
+                                                      "#45293f": "#6e2727"})},
+        "only": {"egida_espinas_negras": IRON + ["#45293f", "#6b3e75", "#905ea9"],
+                 "garras_sangre_seca": IRON + LEATHER + ["#6e2727", "#ae2334"]},
+        # Redrawn from unicos_4.
+        "skip": ("grebas_carga_implacable",),
+    },
+    # Helm and boot redrawn wide and in light steel: the dark, narrow ones sank into the cell.
+    "unicos_3": {
+        "file": "iconos_m4/iconos_m4_unicos_3.jpeg",
+        "names": ["yelmo_furia_ciega", "grebas_carga_implacable"],
+        "size": 32, "fit": 30, "colors": LOOT, "reach": 8, "median": 5, "despeckle": 2,
+        "saturation": 1.5,
+        # Redrawn from unicos_4.
+        "skip": ("grebas_carga_implacable",),
+        "only": {"yelmo_furia_ciega": IRON + ["#966c6c", "#ab947a", "#ae2334", "#e83b3b"]},
+    },
+    # The boot redesigned for 32 px: a wide side view and one thick blue horn, no ram face.
+    "unicos_4": {
+        "file": "iconos_m4/iconos_m4_unicos_4.jpeg",
+        "names": ["grebas_carga_implacable"],
+        "size": 32, "fit": 30, "colors": LOOT, "reach": 8, "median": 5, "despeckle": 2,
+        "saturation": 1.5,
+        "only": {"grebas_carga_implacable": IRON + LEATHER + ["#4d65b4", "#4d9be6",
+                                                              "#8fd3ff"]},
+        # Downscaled, the horn is a blue cap on the shaft. Redrawn as a curl standing out past
+        # the knee's outline, with its eye open to the background, in front of a steel shaft.
+        "paint": {"grebas_carga_implacable": _pattern(3, 2, ["..hhhh..WWSSMK..",
+                                                              ".hLLLBh.WSSSMK..",
+                                                              "hLBBhBDhWSSSMK..",
+                                                              "hBhohDDhWSSMMK..",
+                                                              "hBhohhhhWSSMMK..",
+                                                              "hDBhLho.WSSMMK..",
+                                                              ".hDDhoo.WSMMKK..",
+                                                              "..hh...WSSMMKK..",
+                                                              "...hWSSSMMMKK..."])},
     },
     # M4 Area Chest, closed and open (gold light spilling out). Its wood needs the olive, and
     # a milder lift keeps the skull lock readable against the planks.
@@ -273,6 +368,67 @@ def _despeckle(grid, passes=1):
                     out[y][x] = best
         grid = out
     return grid
+
+
+def _grow(grid, accents, outline="#2e222f"):
+    """Spread each accent pixel to its 4 neighbours inside the shape (not onto the outline),
+    each taking the colour of the accent it grew from."""
+    h, w = len(grid), len(grid[0])
+    out = [row[:] for row in grid]
+    for y in range(h):
+        for x in range(w):
+            if grid[y][x] not in accents:
+                continue
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= ny < h and 0 <= nx < w and grid[ny][nx] not in (".", outline) \
+                        and grid[ny][nx] not in accents:
+                    out[ny][nx] = grid[y][x]
+    return out
+
+
+def _cord(grid, y_end, old, light, shade):
+    """Above row y_end, recolour a thin cord to light and back it with a shade pixel to its
+    right, so it reads 2 px thick."""
+    out = [row[:] for row in grid]
+    for y in range(y_end):
+        for x, c in enumerate(grid[y]):
+            if c != old:
+                continue
+            out[y][x] = light
+            if x + 1 < len(grid[y]) and grid[y][x + 1] == ".":
+                out[y][x + 1] = shade
+    return out
+
+
+def _disc(grid, radius):
+    """A flat round shield face, centred on the icon: dark outline, a rim lit from the upper
+    left, a black-iron face and a domed boss. Pixels beyond radius (thorns) are kept."""
+    h, w = len(grid), len(grid[0])
+    pts = [(y, x) for y in range(h) for x in range(w) if grid[y][x] != "."]
+    cy = sum(p[0] for p in pts) / len(pts)
+    cx = sum(p[1] for p in pts) / len(pts)
+    out = [row[:] for row in grid]
+    for y in range(h):
+        for x in range(w):
+            dy, dx = y + 0.5 - cy - 0.5, x + 0.5 - cx - 0.5
+            d = (dy * dy + dx * dx) ** 0.5
+            lit = dx + dy < 0
+            if d > radius:
+                continue
+            if d > radius - 1:
+                c = "#2e222f"
+            elif d > radius - 3:
+                c = "#9babb2" if lit else "#625565"
+            elif d > radius - 4:
+                c = "#2e222f"
+            elif d > 3.5:
+                c = "#45293f" if not lit else "#3e3546"
+            elif d > 2.5:
+                c = "#2e222f"
+            else:
+                c = "#c7dcd0" if dx + dy < -1.5 else "#7f708a" if lit else "#625565"
+            out[y][x] = c
+    return out
 
 
 def _rotated(img, m, degrees):
@@ -453,6 +609,8 @@ def build(name):
     img = ImageEnhance.Contrast(img).enhance(cfg.get("contrast", 1.15))
     mask_src = np.asarray(img).astype(float)
     img = ImageEnhance.Brightness(img).enhance(cfg.get("brightness", 1.0))
+    if cfg.get("saturation"):
+        img = ImageEnhance.Color(img).enhance(cfg["saturation"])
     objects = _groups(_mask(mask_src), reach=cfg.get("reach", 6))
     if len(objects) != len(cfg["names"]):
         raise SystemExit(f"{name}: found {len(objects)} objects, expected {len(cfg['names'])}")
@@ -483,7 +641,20 @@ def build(name):
         scale = cfg["fit"] / max(xs.max() + 1 - xs.min(), ys.max() + 1 - ys.min())
         col, alpha, _, _ = _downscale(src, m, scale=scale)
         grid = _despeckle(_snap_open(col, alpha, colors), cfg.get("despeckle", 0))
-        icons.append((label, _centre(grid, cfg["size"])))
+        grid = _centre(grid, cfg["size"])
+        if label in cfg.get("grow", {}):
+            grid = _grow(grid, cfg["grow"][label])
+        if label in cfg.get("disc", {}):
+            grid = _disc(grid, cfg["disc"][label])
+        if label in cfg.get("cord", {}):
+            grid = _cord(grid, *cfg["cord"][label])
+        if label in cfg.get("recolor_below", {}):
+            y0, recolor = cfg["recolor_below"][label]
+            grid = [[recolor.get(c, c) if y >= y0 else c for c in row]
+                    for y, row in enumerate(grid)]
+        for x, y, colour in cfg.get("paint", {}).get(label, ()):
+            grid[y][x] = colour
+        icons.append((label, grid))
     grids = dict(icons)
     for label, (source, recolor) in cfg.get("derive", {}).items():
         grids[label] = [[recolor.get(c, c) for c in row] for row in grids[source]]
@@ -494,7 +665,8 @@ def build(name):
             for rarity, (edge, fill) in RARITY.items():
                 out.append((f"{prefix}_{rarity}", build_piece[prefix](grids[source], edge, fill)))
         return out
-    return [(label, grids[label]) for label, _ in icons]
+    skip = cfg.get("skip", ())
+    return [(label, grids[label]) for label, _ in icons if label not in skip]
 
 
 def _slot(grid, shape="#2e222f", lip="#45293f", inset=1):
