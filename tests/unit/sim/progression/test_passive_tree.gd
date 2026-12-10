@@ -116,5 +116,38 @@ func test_template_stops_when_out_of_xp() -> void:
 
 
 func test_nodes_of_class_lists_warrior_nodes() -> void:
-	assert_int(_tree.nodes_of_class(&"warrior").size()).is_equal(4)
+	assert_int(_tree.nodes_of_class(&"warrior").size()).is_equal(11)
 	assert_int(_tree.nodes_of_class(&"ranger").size()).is_equal(0)
+
+
+func test_notable_needs_points_in_its_branch_minors() -> void:
+	_state.xp = BigNumber.from_float(1e12)
+	var notable: StringName = &"warrior_seismic_impact"
+	assert_bool(_tree.is_unlocked(_state, notable)).is_false()
+	_state.ranks[&"warrior_butchers_eye"] = 3
+	_state.ranks[BRUTE] = 10  # other branch: does not count
+	assert_int(_tree.branch_points(_state, &"warrior", &"carnage")).is_equal(3)
+	assert_bool(_tree.is_unlocked(_state, notable)).is_false()
+	_state.ranks[&"warrior_open_wounds"] = 2
+	assert_bool(_tree.is_unlocked(_state, notable)).is_true()
+	assert_bool(_tree.assign(_state, notable)).is_true()
+	assert_bool(_tree.can_assign(_state, notable)).is_false()
+
+
+func test_keystone_needs_points_in_might() -> void:
+	var keystone: StringName = &"warrior_resolute_technique"
+	_state.ranks[&"warrior_butchers_eye"] = 10
+	assert_bool(_tree.is_unlocked(_state, keystone)).is_false()
+	_state.ranks[RHYTHM] = 5
+	assert_bool(_tree.is_unlocked(_state, keystone)).is_true()
+
+
+func test_notables_do_not_count_as_branch_points() -> void:
+	_state.ranks[&"warrior_seismic_impact"] = 1
+	assert_int(_tree.branch_points(_state, &"warrior", &"carnage")).is_equal(0)
+
+
+func test_has_effect_reports_ranked_flags() -> void:
+	assert_bool(_tree.has_effect(_state, &"resolute_technique")).is_false()
+	_state.ranks[&"warrior_resolute_technique"] = 1
+	assert_bool(_tree.has_effect(_state, &"resolute_technique")).is_true()

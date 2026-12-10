@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="UniqueTable" format=3]
+
+[ext_resource type="Script" path="res://src/defs/unique_table.gd" id="1_dyc7o"]
+
+[resource]
+script = ExtResource("1_dyc7o")
+rows = Array[Dictionary]([{
+"affix_ids": Array[String](["added_physical", "increased_physical", "click_authority", "critical_chance"]),
+"base_id": "warrior_sword",
+"effect_id": "compulsive_hammer_edge",
+"id": "compulsive_hammer_edge",
+"item_type": "weapon"
+}, {
+"affix_ids": Array[String](["added_physical", "increased_physical", "attack_speed", "critical_multiplier"]),
+"base_id": "warrior_sword",
+"effect_id": "titan_skullbreaker",
+"id": "titan_skullbreaker",
+"item_type": "weapon"
+}, {
+"affix_ids": Array[String](["increased_physical", "max_rage", "click_authority", "critical_chance"]),
+"base_id": "warrior_shield",
+"effect_id": "black_thorn_aegis",
+"id": "black_thorn_aegis",
+"item_type": "offhand"
+}, {
+"affix_ids": Array[String](["max_rage", "increased_physical", "attack_speed", "critical_multiplier"]),
+"base_id": "iron_helmet",
+"effect_id": "blind_fury_helm",
+"id": "blind_fury_helm",
+"item_type": "helmet"
+}, {
+"affix_ids": Array[String](["added_physical", "increased_physical", "critical_chance", "critical_multiplier"]),
+"base_id": "iron_chestplate",
+"effect_id": "ascetic_mantle",
+"id": "ascetic_mantle",
+"item_type": "chest"
+}, {
+"affix_ids": Array[String](["bleed_damage", "increased_physical", "critical_chance", "critical_multiplier"]),
+"base_id": "iron_gauntlets",
+"effect_id": "dried_blood_claws",
+"id": "dried_blood_claws",
+"item_type": "gloves"
+}, {
+"affix_ids": Array[String](["added_physical", "increased_physical", "click_authority", "attack_speed"]),
+"base_id": "iron_gauntlets",
+"effect_id": "frenzied_click_gauntlets",
+"id": "frenzied_click_gauntlets",
+"item_type": "gloves"
+}, {
+"affix_ids": Array[String](["increased_physical", "max_rage", "attack_speed", "critical_chance"]),
+"base_id": "iron_greaves",
+"effect_id": "relentless_charge_greaves",
+"id": "relentless_charge_greaves",
+"item_type": "boots"
+}, {
+"affix_ids": Array[String](["added_physical", "bleed_damage", "critical_chance", "critical_multiplier"]),
+"base_id": "bone_amulet",
+"effect_id": "executioner_talisman",
+"id": "executioner_talisman",
+"item_type": "amulet"
+}, {
+"affix_ids": Array[String](["max_rage", "bleed_damage", "attack_speed", "critical_multiplier"]),
+"base_id": "iron_ring",
+"effect_id": "eternal_loop_seal",
+"id": "eternal_loop_seal",
+"item_type": "ring"
+}])

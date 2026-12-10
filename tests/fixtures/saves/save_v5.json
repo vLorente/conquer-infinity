@@ -1,0 +1,43 @@
+{
+	"version": 5,
+	"saved_at_unix": 1765400000.0,
+	"account": {
+		"max_zone_reached": 88,
+		"prestige_count": 0,
+		"defeated_boss_zones": [50],
+		"inventory": {
+			"items": [
+				{"uid": 1, "base_id": "warrior_sword", "item_type": "weapon", "ilvl": 85, "rarity": 2, "unique_id": "", "affixes": [
+					{"id": "added_physical", "kind": "prefix", "stat": "added_damage", "tier": 9, "value": 0.05},
+					{"id": "critical_chance", "kind": "suffix", "stat": "crit_chance", "tier": 10, "value": 0.01}
+				]},
+				{"uid": 2, "base_id": "iron_helmet", "item_type": "helmet", "ilvl": 80, "rarity": 0, "unique_id": "", "affixes": []},
+				{"uid": 3, "base_id": "iron_ring", "item_type": "ring", "ilvl": 70, "rarity": 1, "unique_id": "", "affixes": [
+					{"id": "max_rage", "kind": "prefix", "stat": "max_rage", "tier": 10, "value": 4.0}
+				]}
+			],
+			"equipped": {"weapon": 1, "helmet": 2, "ring_1": 3},
+			"next_uid": 4,
+			"auto_equip": true
+		}
+	},
+	"run": {
+		"zone": 88,
+		"kills_in_zone": 1,
+		"enemy_life": [1.5, 8],
+		"enemy_max_life": [2.0, 8],
+		"enemy_alive_sec": 0.4,
+		"life_fraction": 0.9,
+		"gold": [3.1, 9],
+		"xp": [7.0, 8],
+		"ranks": {"warrior_brute_force": 10, "warrior_battle_rhythm": 10},
+		"total_ranks": 20,
+		"auto_advance": true,
+		"highest_zone": 89,
+		"elapsed_sec": 2400.0,
+		"boss_chests_claimed": [50]
+	},
+	"rng": {
+		"master_seed": "424242"
+	}
+}

@@ -1,7 +1,8 @@
 class_name InventoryPanel
 extends VBoxContainer
-## Placeholder inventory UI (M4a): equipped items, stash, Gambling Shop and the
-## auto-equip toggle. Reads the Game session and sends commands to the Game
+## Placeholder inventory UI (M4a): equipped items, stash, Gambling Shop, the
+## auto-equip toggle, the Loot Filter button and the forge materials (M4b). Reads
+## the Game session and sends commands to the Game
 ## autoload; it never mutates game state itself.
 
 const REFRESH_INTERVAL_SEC: float = 0.5
@@ -9,11 +10,13 @@ const RARITY_KEYS: Dictionary[int, String] = {
 	Item.Rarity.COMMON: "RARITY_COMMON",
 	Item.Rarity.MAGIC: "RARITY_MAGIC",
 	Item.Rarity.RARE: "RARITY_RARE",
+	Item.Rarity.UNIQUE: "RARITY_UNIQUE",
 }
 const RARITY_COLORS: Dictionary[int, Color] = {
 	Item.Rarity.COMMON: Color(0.9, 0.9, 0.9),
 	Item.Rarity.MAGIC: Color(0.45, 0.6, 1.0),
 	Item.Rarity.RARE: Color(1.0, 0.85, 0.3),
+	Item.Rarity.UNIQUE: Color(1.0, 0.55, 0.15),
 }
 
 var _style: NumberStyle
@@ -26,6 +29,8 @@ var _stash_title: Label
 var _gamble_cost: Label
 var _gamble_buttons: Dictionary[StringName, Button] = {}
 var _auto_equip: CheckButton
+var _materials: Label
+var _filter_panel: LootFilterPanel
 
 
 func _ready() -> void:
@@ -50,6 +55,14 @@ func _ready() -> void:
 	_auto_equip.text = "UI_AUTO_EQUIP"
 	_auto_equip.toggled.connect(Game.set_auto_equip)
 	add_child(_auto_equip)
+	var filter_button: Button = Button.new()
+	filter_button.text = "UI_LOOT_FILTER"
+	add_child(filter_button)
+	_filter_panel = LootFilterPanel.new()
+	add_child(_filter_panel)
+	filter_button.pressed.connect(_filter_panel.open)
+	_materials = Label.new()
+	add_child(_materials)
 	_stash_title = _add_title("UI_STASH")
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -73,6 +86,16 @@ func _process(delta: float) -> void:
 	for button: Button in _gamble_buttons.values():
 		button.disabled = session.run.gold.lt(cost)
 	_auto_equip.set_pressed_no_signal(session.account.inventory.auto_equip)
+	_materials.text = (
+		tr("UI_MATERIALS")
+		. format(
+			{
+				"dust": session.account.material(&"forge_dust"),
+				"essence": session.account.material(&"crystal_essence"),
+				"shard": session.account.material(&"relic_shard"),
+			}
+		)
+	)
 	var inventory: InventoryState = session.account.inventory
 	if inventory != _shown_inventory or inventory.revision != _shown_revision:
 		_shown_inventory = inventory
@@ -125,19 +148,30 @@ func _stash_row(session: GameSession, item: Item) -> HBoxContainer:
 	return row
 
 
-## One-line text for [param item]: name, rarity, item level and affixes.
+## One-line text for [param item]: name, rarity, item level, Unique effect and
+## affixes.
 func describe(session: GameSession, item: Item) -> String:
-	var base_key: String = "ITEM_BASE_%s" % String(item.base_id).to_upper()
+	var name_key: String = "ITEM_BASE_%s" % String(item.base_id).to_upper()
+	var unique: UniqueDef = DataRegistry.uniques.get(item.unique_id)
+	if item.is_unique() and unique != null:
+		name_key = unique.name_key()
 	var parts: PackedStringArray = [
 		tr("UI_ITEM_HEADER").format(
-			{"name": tr(base_key), "rarity": tr(RARITY_KEYS[item.rarity]), "ilvl": item.ilvl}
+			{"name": tr(name_key), "rarity": tr(RARITY_KEYS[item.rarity]), "ilvl": item.ilvl}
 		)
 	]
+	if item.is_unique() and unique != null:
+		var values: Dictionary = unique.description_values(DataRegistry.balance)
+		for key: String in values:
+			values[key] = String.num(float(values[key]), 1)
+		parts.append(tr(unique.desc_key()).format(values))
 	for affix: Dictionary in item.affixes:
 		var value: String
 		if StringName(affix["stat"]) == &"added_damage":
 			var damage: BigNumber = session.curve.weapon_damage(item.ilvl)
 			value = _fmt(damage.mul_scalar_in_place(float(affix["value"])))
+		elif String(affix["stat"]) in AffixDef.FLAT_STATS:
+			value = String.num(float(affix["value"]), 1)
 		else:
 			value = String.num(float(affix["value"]) * 100.0, 1)
 		var key: String = "AFFIX_%s" % String(affix["id"]).to_upper()

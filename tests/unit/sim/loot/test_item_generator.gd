@@ -251,35 +251,30 @@ func test_starter_set_skips_types_without_bases() -> void:
 		assert_str(String(item.item_type)).is_not_equal("helmet")
 
 
-func test_dismantle_gold_by_rarity() -> void:
-	var keys: Array[StringName] = [
-		&"dismantle_gold_common", &"dismantle_gold_magic", &"dismantle_gold_rare"
+func test_dismantle_materials_by_rarity() -> void:
+	var expected: Array = [
+		[&"forge_dust", &"dismantle_dust_common"],
+		[&"forge_dust", &"dismantle_dust_magic"],
+		[&"crystal_essence", &"dismantle_essence_rare"],
+		[&"relic_shard", &"dismantle_shard_unique"],
 	]
-	for rarity: int in 3:
+	for rarity: int in 4:
 		var item: Item = Item.new()
 		item.ilvl = 25
 		item.rarity = rarity as Item.Rarity
-		var expected: float = _curve.gamble_cost(25).to_float() * _params.get_value(keys[rarity])
-		assert_float(_generator.dismantle_gold(item).to_float()).is_equal_approx(
-			expected, expected * 1e-9
+		assert_str(String(_generator.dismantle_material(item))).is_equal(
+			String(expected[rarity][0])
 		)
+		assert_int(_generator.dismantle_amount(item)).is_equal(_params.get_int(expected[rarity][1]))
 
 
-func test_dismantle_gold_grows_with_rarity() -> void:
-	var common: Item = Item.new()
-	common.ilvl = 10
-	var rare: Item = Item.new()
-	rare.ilvl = 10
-	rare.rarity = Item.Rarity.RARE
-	assert_bool(_generator.dismantle_gold(rare).gt(_generator.dismantle_gold(common))).is_true()
-
-
-func test_dismantle_gold_at_huge_item_level_is_finite_big_number() -> void:
-	var item: Item = Item.new()
-	item.ilvl = 5000
-	var gold: BigNumber = _generator.dismantle_gold(item)
-	assert_bool(gold.is_zero()).is_false()
-	assert_float(gold.log10()).is_greater(100.0)
+func test_dismantle_amount_does_not_depend_on_item_level() -> void:
+	var low: Item = Item.new()
+	low.rarity = Item.Rarity.MAGIC
+	var high: Item = Item.new()
+	high.rarity = Item.Rarity.MAGIC
+	high.ilvl = 5000
+	assert_int(_generator.dismantle_amount(high)).is_equal(_generator.dismantle_amount(low))
 
 
 func test_random_item_type_only_types_with_bases() -> void:
@@ -301,3 +296,75 @@ func test_random_item_type_covers_every_type_in_data() -> void:
 	for _i: int in 500:
 		seen[String(_generator.random_item_type(rng))] = true
 	assert_array(seen.keys()).contains_exactly_in_any_order(Array(ItemBaseDef.ITEM_TYPES))
+
+
+func _unique_generator() -> ItemGenerator:
+	return ItemGenerator.new(
+		_params, _curve, SimFixtures.bases(), SimFixtures.affixes(), SimFixtures.uniques()
+	)
+
+
+func test_unique_rarity_picks_a_unique_of_the_type() -> void:
+	var generator: ItemGenerator = _unique_generator()
+	var unique_only: PackedFloat32Array = [0.0, 0.0, 0.0, 1.0]
+	var rng: RandomNumberGenerator = _rng(3)
+	var seen: Dictionary[StringName, bool] = {}
+	for _i: int in 40:
+		var item: Item = generator.generate(rng, &"gloves", 30, unique_only)
+		assert_int(item.rarity).is_equal(Item.Rarity.UNIQUE)
+		assert_str(String(item.item_type)).is_equal("gloves")
+		assert_str(String(item.base_id)).is_equal("iron_gauntlets")
+		seen[item.unique_id] = true
+	assert_array(seen.keys()).contains_exactly_in_any_order(
+		[&"dried_blood_claws", &"frenzied_click_gauntlets"]
+	)
+
+
+func test_unique_without_definitions_falls_back_to_rare() -> void:
+	var item: Item = _generator.generate(_rng(), &"helmet", 30, [0.0, 0.0, 0.0, 1.0])
+	assert_int(item.rarity).is_equal(Item.Rarity.RARE)
+	assert_int(item.affixes.size()).is_equal(4)
+
+
+func test_unique_gets_its_fixed_affixes_at_the_best_value() -> void:
+	var item: Item = _unique_generator().create_unique(&"executioner_talisman", 30)
+	var ids: Array[String] = []
+	for affix: Dictionary in item.affixes:
+		ids.append(String(affix["id"]))
+		var best: AffixDef = null
+		for tier: AffixDef in SimFixtures.affixes():
+			if String(tier.id) == affix["id"] and tier.min_ilvl <= 30:
+				if best == null or tier.tier < best.tier:
+					best = tier
+		assert_int(int(affix["tier"])).is_equal(best.tier)
+		assert_float(float(affix["value"])).is_equal_approx(
+			best.max_value * _params.get_value(&"affix_value_mult"), 1e-9
+		)
+	assert_array(ids).contains_exactly(
+		["added_physical", "bleed_damage", "critical_chance", "critical_multiplier"]
+	)
+
+
+func test_create_unknown_unique_is_null() -> void:
+	assert_object(_unique_generator().create_unique(&"nope", 5)).is_null()
+
+
+func test_every_item_type_has_a_unique() -> void:
+	var generator: ItemGenerator = _unique_generator()
+	for item_type: String in ItemBaseDef.ITEM_TYPES:
+		assert_array(generator.uniques_of_type(StringName(item_type))).is_not_empty()
+
+
+func test_unique_weights_come_from_params() -> void:
+	assert_float(_generator.drop_weights()[3]).is_equal(_params.get_value(&"rarity_weight_unique"))
+	assert_float(_generator.gamble_weights()[3]).is_equal(
+		_params.get_value(&"gamble_weight_unique")
+	)
+
+
+func test_dismantling_a_unique_gives_a_relic_shard() -> void:
+	var item: Item = _unique_generator().create_unique(&"ascetic_mantle", 25)
+	assert_str(String(_generator.dismantle_material(item))).is_equal("relic_shard")
+	assert_int(_generator.dismantle_amount(item)).is_equal(
+		_params.get_int(&"dismantle_shard_unique")
+	)

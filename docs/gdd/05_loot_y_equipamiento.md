@@ -86,7 +86,7 @@ Los objetos aleatorios nacen con un máximo de **4 afijos exclusivamente ofensiv
 Los objetos Únicos poseen estadísticas base fijas y efectos especiales diseñados para cambiar las reglas de combate o crear sinergias entre clases y clics.
 
 ### 5.1. Arma Principal
-1. **Quebrantacráneos de Kaom (Maza):** Tu velocidad de ataque base se fija en $1,0\text{ ataques/seg}$, pero todo el exceso de velocidad de ataque se convierte en Multiplicador de Daño Físico y de Clic.
+1. **Quebrantacráneos del Titán (Maza):** Tu velocidad de ataque base se fija en $1,0\text{ ataques/seg}$, pero todo el exceso de velocidad de ataque se convierte en Multiplicador de Daño Físico y de Clic.
 2. **Susurro del Vacío (Daga):** Tus ataques básicos no infligen daño directo; en su lugar aplican $2$ cargas de Veneno y tus clics detonan un $15\%$ del veneno acumulado sin consumirlo.
 3. **Arco de los Mil Ecos (Arco):** Cada vez que un proyectil impacta en un jefe, tiene un $25\%$ de probabilidad de disparar una copia gratuita desde el lado opuesto.
 4. **Cetro de la Singularidad (Vara):** Tus hechizos pasivos tienen el doble de tiempo de reutilización, pero lanzan $3$ copias simultáneas en cascada.
@@ -165,6 +165,29 @@ Para facilitar la gestión del inventario durante el farmeo continuo (también d
 * **Auto-Desmantelamiento:** Todo objeto que caiga y no cumpla las reglas configuradas por el jugador se desmantela automáticamente al instante, convirtiéndose en materiales de forja (*Polvo*, *Esencias* o *Esquirlas*) o en oro.
 * **Criterios de Filtrado:** El jugador puede establecer reglas por rareza mínima, nivel de objeto (*Item Level*), ranura específica y presencia de afijos o *Tiers* mínimos deseados (vital a partir del nivel $3000$ para capturar bases Raras óptimas destinadas a la Forja Imperial).
 
+### 7.1. Reglas de la *Vertical Slice* (M4b)
+Un único filtro por cuenta (se conserva entre prestigios). Un objeto se **conserva** solo si cumple **todos** los criterios activos:
+
+| Criterio | Regla | Por defecto |
+| :--- | :--- | :--- |
+| **Rareza mínima por tipo** | Cada tipo de objeto (arma, escudo, casco, pechera, guantes, botas, amuleto, anillo) tiene su rareza mínima: Común, Mágico, Raro o Único. Los Únicos siguen las reglas como la rareza más alta. | Común en todos |
+| **iLvl** | `iLvl ≥ zona más alta de la cuenta − N`, con `N` elegido por el jugador. | Desactivado |
+| **Afijos deseados** | El jugador marca afijos; el objeto debe tener **al menos uno** de ellos con un *Tier* igual o mejor que el *Tier* mínimo elegido (T10, T9 o T8). Sin afijos marcados no se filtra por afijo (un Común nunca cumple si hay afijos marcados). | Ninguno marcado (Tier mínimo T10) |
+
+* **Alcance:** solo **drops y cofres** (también el farmeo agregado y el offline). Lo comprado en la Tienda de Apuestas siempre entra al Alijo.
+* **Auto-equipar:** el filtro decide primero; solo un objeto conservado puede equiparse automáticamente.
+* Los valores por defecto conservan todo: una cuenta nueva o migrada nunca pierde objetos sin haber configurado el filtro.
+
+### 7.2. Materiales de Desmantelado (M4b)
+Desde el M4b **desmantelar no da oro**: todo objeto desmantelado (por el filtro, con el botón o por Alijo lleno) da materiales de forja, que se guardan en la cuenta y **se conservan entre prestigios**. Hasta la Forja (M5) solo se acumulan.
+
+| Rareza | Material | Cantidad |
+| :--- | :--- | :--- |
+| Común | Polvo de Forja | $1$ |
+| Mágico | Polvo de Forja | $3$ |
+| Raro | Esencia Cristalina | $1$ |
+| Único | Esquirla de Reliquia | $1$ |
+
 ## 8. Valores de la *Vertical Slice* (M4a)
 
 Concreción del núcleo de loot para el Guerrero (zonas $1$–$200$). Los números viven en `data/source/*.csv` y en la hoja de balance.
@@ -184,20 +207,26 @@ Concreción del núcleo de loot para el Guerrero (zonas $1$–$200$). Los númer
 * **Equipo inicial:** toda cuenta nueva recibe un set **Común de iLvl 1** (arma, escudo y las 4 piezas defensivas). Los Comunes no tienen afijos ni implícito en la *slice*.
 
 ### 8.2. Rareza
-| Fuente | Común | Mágico | Raro |
-| :--- | :--- | :--- | :--- |
-| **Drops** | $60\%$ | $30\%$ | $10\%$ |
-| **Tienda de Apuestas** | $50\%$ | $35\%$ | $15\%$ |
+| Fuente | Común | Mágico | Raro | Único (M4b) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Drops** | $60\%$ | $30\%$ | $9\%$ | $1\%$ |
+| **Tienda de Apuestas** | $50\%$ | $35\%$ | $13\%$ | $2\%$ |
+
+Hasta el M4b el Raro tenía $10\%$ en drops y $15\%$ en la Tienda; el Único toma su peso del Raro.
 
 ### 8.3. Afijos de la *Slice* (Tiers T10–T8, iLvl $1$–$249$)
-Solo afijos que ya tienen efecto en el juego; críticos, Ira/Frenesí y Sangrado llegan con las mecánicas del Guerrero, antes de los Únicos (M4b).
+Solo afijos que ya tienen efecto en el juego. Los de crítico, Ira y Sangrado llegan con las mecánicas del Guerrero (M4b).
 
 | Afijo | Tipo | T10 | T9 | T8 |
 | :--- | :--- | :--- | :--- | :--- |
 | **Daño físico añadido** (fracción del daño de arma de su iLvl) | Prefijo | $4$–$8\%$ | $8$–$12\%$ | $12$–$16\%$ |
 | **`%` Daño físico aumentado** | Prefijo | $4$–$8\%$ | $8$–$12\%$ | $12$–$16\%$ |
+| **`+` Ira máxima** (M4b) | Prefijo | $5$–$10$ | $10$–$15$ | $15$–$20$ |
+| **`%` Daño de Sangrado** (M4b) | Prefijo | $8$–$16\%$ | $16$–$24\%$ | $24$–$32\%$ |
 | **`%` Velocidad de ataque** | Sufijo | $2$–$4\%$ | $4$–$6\%$ | $6$–$8\%$ |
 | **`%` del DPS añadido al clic** | Sufijo | $2$–$4\%$ | $4$–$6\%$ | $6$–$8\%$ |
+| **Probabilidad de crítico** (puntos, M4b) | Sufijo | $1$–$2$ | $2$–$3$ | $3$–$4$ |
+| **`%` Multiplicador crítico** (M4b) | Sufijo | $5$–$10\%$ | $10$–$15\%$ | $15$–$20\%$ |
 
 * El Tier se elige al azar entre los que permite el iLvl y el valor al azar dentro del Tier.
 * **Multiplicador global de afijos:** los valores tirados se multiplican por `affix_value_mult` ($0,5$ en la calibración actual), palanca de balance de la hoja.
@@ -206,7 +235,7 @@ Solo afijos que ya tienen efecto en el juego; críticos, Ira/Frenesí y Sangrado
 * **Drops:** `P_normal` $1,5\%$; Minijefe $\times 6,67$ (tope $50\%$); Jefe de Área: cofre de $2$ objetos garantizado en la 1.ª victoria de la *run*, después `P_normal` $\times 3$. Cada objeto cae con ranura al azar e `iLvl = zona`.
 * **Tienda de Apuestas:** `Coste = 35 · 1,18^(z_max − 1)` (tramo inicial) con `z_max` = zona más alta de la *run*; el objeto sale con `iLvl = z_max`.
 * **Alijo:** capacidad $100$. Si se llena, se desmantela el objeto nuevo (o el que reemplazó al equiparse).
-* **Desmantelar (M4a):** da oro igual a una fracción del coste de apuesta de su iLvl: Común $5\%$, Mágico $10\%$, Raro $20\%$. Los materiales de forja llegan con el Filtro de Botín y la Forja.
+* **Desmantelar:** en el M4a daba oro (Común $5\%$, Mágico $10\%$, Raro $20\%$, Único $40\%$ del coste de apuesta de su iLvl). Desde el M4b da materiales de forja en lugar de oro (§7.2).
 * **Equipar mejoras automáticamente** (opción del jugador, **desactivada por defecto**): compara el objeto nuevo con el equipado mediante `log(DPS potencial) + log(Vida efectiva frente a las oleadas)` y lo equipa si mejora.
 
 ### 8.5. Calibración (M4a)
@@ -220,3 +249,61 @@ Con el bot de los tests de balance (compra en la Tienda la ranura de menor iLvl,
 **Decisión:** se acepta la varianza por ahora. Los tests comprueban la **mediana** con márgenes amplios (zona $50$ en $12$–$18$ min, muro en las zonas $100$–$150$) y la recalibración fina queda para el M8 (playtest).
 
 La hoja de balance modela el equipo en la pestaña **Equipo** con valores medios: apuestas por zona ($1,43$), drops por zona ($0,16$), retraso medio del equipo (~$2,8$ zonas) y multiplicador medio de afijos al DPS (~$\times 1,40$), con un **ajuste medido** de $0,8$. Con él da zona $50$ en $14,4$ min y muro en la zona $100$ a los $37,4$ min: describe una partida media, no la dispersión de las partidas reales.
+
+### 8.6. Calibración (M4b, mecánicas del Guerrero)
+Sin cambios de parámetros respecto al M4a. Las mecánicas del Guerrero (Clases §2) sustituyen el $\times 1,25$ fijo de Ira/Frenesí por un DPS esperado base de **~$\times 1,34$** (Frenesí $\times 1,24$, críticos $\times 1,025$ y Sangrado ~$\times 1,06$). Los $4$ afijos nuevos, en cambio, diluyen el *pool*: la mitad de los afijos tirados ya no son de daño directo.
+
+**Bot de balance:** recuerda el iLvl al que compró cada tipo de objeto y no vuelve a comprarlo hasta superar ese nivel. Sin esa memoria, la joyería sin afijos útiles nunca se equipaba, el anillo seguía siendo la ranura de menor iLvl y el bot gastaba todo el oro en anillos.
+
+Resultado con $8$ semillas:
+* **Zona $50$:** entre $14,4$ y $17,9$ min (mediana ~$15,8$).
+* **Muro:** $7$ partidas en el Jefe $150$ a los $71$–$79$ min y $1$ en el Jefe $100$ a los $36$ min (mediana: zona $150$, el límite alto del objetivo).
+
+La varianza baja respecto al M4a. El muro queda en el borde alto del rango; la recalibración fina sigue reservada al M8.
+
+### 8.7. Únicos de la *Slice* (M4b)
+$10$ Únicos del catálogo (§5) con sinergia con el Guerrero, al menos uno por ranura. Lista cerrada: el arte (épica de arte, iconos de $32 \times 32$) parte de ella.
+
+**Reglas comunes:**
+* **Rareza Única:** pesos en §8.2. Cuando sale Único se elige uno al azar entre los de la ranura tirada; si la ranura no tiene ninguno, el objeto baja a Raro.
+* **Base:** cada Único usa la base de su ranura (§8.1) con su estadística base al iLvl del objeto (daño de arma, Armadura, Vida, Bloqueo).
+* **Afijos fijos:** $2$ prefijos + $2$ sufijos fijos por Único, siempre con el **valor máximo del Tier más alto** que permite su iLvl (multiplicado por `affix_value_mult`, como cualquier afijo).
+* **Desmantelar:** $40\%$ del coste de apuesta de su iLvl.
+* **Modelo agregado** (saltos y *offline*): los efectos permanentes entran en el DPS esperado. Los que dependen de los clics (Filo del Martillo Compulsivo, Guanteletes del Clic Frenético), del cambio de zona (Grebas) o de los jefes (Talismán) no cuentan, porque el modelo agregado solo farmea oleadas sin clics. Las Garras estiman la parte de golpes sobre enemigos que sangran a partir del tiempo medio de muerte: el agregado queda ~$1$ punto por encima de los golpes reales con un $5\%$ de crítico y ~$1,6$ puntos con un $25\%$, además del sesgo propio del Sangrado.
+
+| Único | Ranura (base) | Efecto en la *slice* | Prefijos | Sufijos |
+| :--- | :--- | :--- | :--- | :--- |
+| **Filo del Martillo Compulsivo** | Arma (Espada) | Cada clic sobre un jefe da $+2\%$ de daño total (más), acumulable hasta $100$ cargas. Cada clic renueva la duración de $3\text{ s}$ de todas las cargas. "Daño total": golpes, clics, Sangrado, ondas del Yelmo y explosiones de los Guanteletes. | Daño añadido, `%` Físico | `%` Clic, Prob. crítico |
+| **Quebrantacráneos del Titán** | Arma (Maza) | La velocidad de ataque queda fijada en $1,0\text{ ataques/s}$. Todo el exceso (afijos, nodos, Frenesí y Grebas) se convierte $1:1$ en multiplicador de daño: la velocidad de equipo y nodos multiplica golpes y clics (como dice el catálogo, §5.1); el Frenesí da $\times 2$ de daño en lugar de $\times 2$ de velocidad a golpes y ondas del Yelmo; la carga de las Grebas, solo a los golpes automáticos. | Daño añadido, `%` Físico | `%` Vel. ataque, Mult. crítico |
+| **Égida de Espinas Negras** | Mano secundaria (Escudo) | Daño plano añadido a golpes y clics $= 35\%$ del daño de arma del iLvl del escudo $\times$ (Armadura total / Armadura de un set completo al iLvl medio de las piezas con Armadura, ponderado por su parte de Armadura). Con un equipo normal equivale a $+35\%$ del daño de arma del escudo; un escudo viejo se queda atrás como cualquier pieza y los huecos sin pieza defensiva lo reducen. | `%` Físico, Ira máxima | `%` Clic, Prob. crítico |
+| **Yelmo de la Furia Ciega** | Casco | $+25$ de Ira máxima. Mientras dura el Frenesí, una onda de choque por segundo con el $50\%$ del daño de golpe (sin crítico ni Sangrado). El contador vuelve a empezar con cada Frenesí: solo cuentan los segundos enteros (un Frenesí de $5,8\text{ s}$ da $5$ ondas). | Ira máxima, `%` Físico | `%` Vel. ataque, Mult. crítico |
+| **Manto del Asceta** | Pechera | Si ninguna joya equipada (amuleto o anillos) tiene afijos de velocidad de ataque, el daño de golpe y de clic se multiplica por $1,8$ (más). | Daño añadido, `%` Físico | Prob. crítico, Mult. crítico |
+| **Garras de Sangre Seca** | Guantes | $+2$ al límite de cargas de Sangrado ($3 \to 5$). Los golpes y clics contra enemigos que sangran hacen un $25\%$ más de daño (el propio Sangrado no). | `%` Sangrado, `%` Físico | Prob. crítico, Mult. crítico |
+| **Guanteletes del Clic Frenético** | Guantes | Contra un jefe, cada $10$ clics en menos de $2\text{ s}$ provocan una explosión del $300\%$ del DPS pasivo. Durante la barrera los clics cuentan, pero la explosión no hace daño. | Daño añadido, `%` Físico | `%` Clic, `%` Vel. ataque |
+| **Grebas de la Carga Implacable** | Botas | Al entrar en una zona (avance, retirada, viaje o "Desafiar Jefe"), $+100\%$ de velocidad de ataque durante $3\text{ s}$. | `%` Físico, Ira máxima | `%` Vel. ataque, Prob. crítico |
+| **Talismán del Verdugo** | Amuleto | $+100\%$ de daño total (más) contra Jefes de Área por debajo del $30\%$ de su vida: golpes, clics, Sangrado, ondas del Yelmo y explosiones de los Guanteletes. El umbral se comprueba al principio de cada evento de combate. | Daño añadido, `%` Sangrado | Prob. crítico, Mult. crítico |
+| **Sello del Bucle Eterno** | Anillo | Al terminar el Frenesí recuperas el $30\%$ de la Ira máxima. | Ira máxima, `%` Sangrado | `%` Vel. ataque, Mult. crítico |
+
+* **Cambios respecto al catálogo (§5):** la Égida mide la Armadura relativa al set, porque la Armadura crece más deprisa que el daño de arma ($\times 1,18$ frente a $\times 1,15$ por zona) y el $35\%$ literal valdría ~$28$ veces el daño de arma en la zona $100$. La referencia es el iLvl medio del equipo defensivo y no el del escudo: con la del escudo, una Égida vieja crecía $\times 1,18$ por cada zona que subía el resto del equipo y rompía el muro (zonas $277$–$318$ en los tests de balance). La onda del Yelmo funciona durante el Frenesí, porque al llenar la Ira el Frenesí salta al instante. El Sello devuelve Ira al acabar el Frenesí, que es cuando se "consume" la Ira máxima.
+* **Coraza del Coloso Imparable** queda fuera de la *slice*: el Guerrero no tiene Evasión.
+
+### 8.8. Calibración (M4b, Únicos)
+Sin cambios de parámetros: el peso del Único sale del Raro (§8.2). Dos correcciones del combate activo que afectan a todos los personajes:
+
+* **Último golpe del Frenesí:** un golpe que coincide con el final del Frenesí cuenta dentro de él, y un Frenesí que empieza con un golpe no envejece en ese mismo instante. Antes se perdía un golpe por Frenesí (con el Quebrantacráneos del Titán, $1$ de cada $4$), y el DPS real quedaba hasta un $4\%$ por debajo del esperado.
+* **Égida de Espinas Negras:** referencia de Armadura al equipo defensivo (§8.7).
+
+Resultado con $8$ semillas:
+* **Zona $50$:** entre $13,4$ y $17,4$ min (mediana ~$15,4$).
+* **Muro:** $7$ partidas en el Jefe $150$ a los $68$–$72$ min y $1$ que llega a la zona $173$ a los $90$ min (mediana: zona $150$ a los ~$69$ min).
+
+Los Únicos apenas mueven la mediana: caen pocos ($1\%$ de los drops y $2\%$ de las apuestas) y la mayoría de sus efectos son situacionales.
+
+### 8.9. Calibración (M4b, Filtro de Botín)
+Sin cambios de parámetros. El bot de balance deja el filtro en sus valores por defecto (conserva todo): compra en la Tienda y equipa mejoras, así que el filtro no le aporta nada. El único efecto es que **desmantelar ya no da oro** (§7.2); solo afecta a los objetos que se desmantelan con el Alijo lleno.
+
+Resultado con $8$ semillas:
+* **Zona $50$:** sin cambios, entre $13,4$ y $17,4$ min (mediana ~$15,4$).
+* **Muro:** $6$ partidas en el Jefe $150$ a los $67$–$73$ min y $2$ que llegan a la zona $171$ a los $89$ min (mediana: zona $150$ a los ~$73$ min).
+
+El oro de desmantelar era marginal. Las diferencias en el muro vienen de que el oro disponible cambia el momento de las compras y, con él, la secuencia de objetos de cada semilla.

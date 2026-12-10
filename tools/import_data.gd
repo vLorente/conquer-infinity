@@ -15,6 +15,7 @@ const LOCALIZATION_FILE: String = "res://localization/strings.csv"
 func _init() -> void:
 	var errors: PackedStringArray = PackedStringArray()
 	var outputs: Dictionary[String, Resource] = {}
+	var uniques_path: String = ""
 	for path: String in _list_csv_files(SOURCE_DIR):
 		var file_name: String = path.get_file()
 		match file_name:
@@ -45,8 +46,17 @@ func _init() -> void:
 				errors.append_array(nodes_importer.errors)
 				if table != null:
 					outputs[PassiveNodesImporter.OUTPUT_FILE] = table
+			UniquesImporter.SOURCE_FILE:
+				uniques_path = path
 			_:
 				errors.append("%s: no importer registered for this file" % path)
+	# Uniques reference item bases and affixes, so they are imported last.
+	if not uniques_path.is_empty():
+		var uniques_importer: UniquesImporter = _uniques_importer(outputs)
+		var uniques: UniqueTable = uniques_importer.import_table(CsvTable.load_file(uniques_path))
+		errors.append_array(uniques_importer.errors)
+		if uniques != null:
+			outputs[UniquesImporter.OUTPUT_FILE] = uniques
 
 	if not errors.is_empty():
 		for error: String in errors:
@@ -65,6 +75,21 @@ func _init() -> void:
 		print("[import_data] wrote %s" % output_path)
 	print("[import_data] %d resource(s) generated." % outputs.size())
 	quit(0)
+
+
+## Importer of uniques.csv with the base and affix references of [param outputs].
+func _uniques_importer(outputs: Dictionary[String, Resource]) -> UniquesImporter:
+	var importer: UniquesImporter = UniquesImporter.new()
+	importer.translation_keys = _translation_keys()
+	var bases: ItemBaseTable = outputs.get(ItemBasesImporter.OUTPUT_FILE) as ItemBaseTable
+	if bases != null:
+		for row: Dictionary in bases.rows:
+			importer.base_types[String(row["id"])] = String(row["item_type"])
+	var affixes: AffixTable = outputs.get(AffixesImporter.OUTPUT_FILE) as AffixTable
+	if affixes != null:
+		for row: Dictionary in affixes.rows:
+			importer.affix_kinds[String(row["id"])] = String(row["kind"])
+	return importer
 
 
 ## Keys (first column) of the localization table, used to validate references.

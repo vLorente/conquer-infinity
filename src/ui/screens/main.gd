@@ -4,7 +4,7 @@ extends Control
 ## Reads the Game session every frame and sends commands to the Game autoload; it
 ## never mutates game state itself.
 
-const PERCENT_DECIMALS: int = 0
+const PERCENT_DECIMALS: int = 1
 ## The screen redraws its texts ten times per second instead of every frame.
 const REFRESH_INTERVAL_SEC: float = 0.1
 
@@ -12,6 +12,7 @@ var _style: NumberStyle
 var _since_refresh: float = REFRESH_INTERVAL_SEC
 ## Per node id: {"button": Button, "label": Label}.
 var _node_rows: Dictionary[StringName, Dictionary] = {}
+var _rage_bar: RageBar = RageBar.new()
 
 @onready var _zone_label: Label = %ZoneLabel
 @onready var _enemy_label: Label = %EnemyLabel
@@ -42,6 +43,7 @@ func _ready() -> void:
 	_challenge_boss.pressed.connect(_on_challenge_boss_pressed)
 	Game.session.combat.defeated.connect(_on_defeated)
 	Game.session.combat.boss_defeated.connect(_on_boss_defeated)
+	_player_life.add_sibling(_rage_bar)
 	_build_tree()
 	_save_blocked_label.visible = Game.is_save_blocked()
 
@@ -79,6 +81,15 @@ func _process(delta: float) -> void:
 				tr("UI_XP").format({"value": _fmt(run.xp)}),
 				tr("UI_DPS").format({"value": _fmt(session.stats.passive_dps(run))}),
 				tr("UI_CLICK_DAMAGE").format({"value": _fmt(session.stats.click_damage(run))}),
+				(
+					tr("UI_CRIT_STATS")
+					. format(
+						{
+							"chance": String.num(session.stats.crit_chance(run) * 100.0, 1),
+							"multiplier": String.num(session.stats.crit_multiplier(run), 2),
+						}
+					)
+				),
 				tr("UI_RUN_TIME").format({"value": _format_time(run.elapsed_sec)}),
 			]
 		)
@@ -90,6 +101,7 @@ func _process(delta: float) -> void:
 	_player_life_label.text = tr("UI_PLAYER_LIFE").format(
 		{"current": _fmt(player_max.mul_scalar(run.life_fraction)), "max": _fmt(player_max)}
 	)
+	_rage_bar.refresh(session)
 	_refresh_boss(session)
 	_level_label.text = tr("UI_LEVEL").format({"value": run.level()})
 	_rank_cost_label.text = tr("UI_RANK_COST").format(
