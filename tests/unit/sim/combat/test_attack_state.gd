@@ -71,3 +71,48 @@ func test_reset_clears_everything() -> void:
 	assert_bool(_attack.is_frenzied()).is_false()
 	assert_int(_attack.bleed_stacks()).is_equal(0)
 	assert_float(_attack.attack_timer).is_equal(0.0)
+
+
+func test_hammer_stacks_cap_and_expire_together() -> void:
+	var attack: AttackState = AttackState.new()
+	for _i: int in 5:
+		attack.add_hammer_stack(3, 3.0)
+	assert_int(attack.hammer_stacks).is_equal(3)
+	attack.advance_hammer(2.0)
+	attack.add_hammer_stack(3, 3.0)
+	assert_float(attack.hammer_left).is_equal(3.0)
+	attack.advance_hammer(3.0)
+	assert_int(attack.hammer_stacks).is_equal(0)
+
+
+func test_record_click_needs_the_clicks_inside_the_window() -> void:
+	var attack: AttackState = AttackState.new()
+	assert_bool(attack.record_click(0.0, 2.0, 3)).is_false()
+	assert_bool(attack.record_click(1.0, 2.0, 3)).is_false()
+	# The first click falls out of the window.
+	assert_bool(attack.record_click(2.5, 2.0, 3)).is_false()
+	assert_bool(attack.record_click(2.6, 2.0, 3)).is_true()
+	assert_int(attack.click_times.size()).is_equal(0)
+
+
+func test_charge_ends_and_shockwave_only_ages_in_frenzy() -> void:
+	var attack: AttackState = AttackState.new()
+	attack.charge_left = 1.0
+	attack.shockwave_timer = 1.0
+	assert_bool(attack.advance_unique_timers(0.5)).is_false()
+	assert_float(attack.shockwave_timer).is_equal(1.0)
+	assert_bool(attack.advance_unique_timers(0.5)).is_true()
+	attack.frenzy_left = 2.0
+	attack.advance_unique_timers(0.25)
+	assert_float(attack.shockwave_timer).is_equal(0.75)
+
+
+func test_reset_clears_the_unique_state() -> void:
+	var attack: AttackState = AttackState.new()
+	attack.add_hammer_stack(10, 3.0)
+	attack.charge_left = 2.0
+	attack.record_click(0.0, 2.0, 10)
+	attack.reset()
+	assert_int(attack.hammer_stacks).is_equal(0)
+	assert_float(attack.charge_left).is_equal(0.0)
+	assert_int(attack.click_times.size()).is_equal(0)
