@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://c2mr1t0tq4xob"
 path="res://.godot/imported/espada_t2.aseprite-0203991c175b898e3e81442d6a62bdbf.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/espada_t2.aseprite-0203991c175b898e3e81442d6a
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3

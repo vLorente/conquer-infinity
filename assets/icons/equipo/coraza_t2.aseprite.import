@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://bw3eg8j07hvbd"
 path="res://.godot/imported/coraza_t2.aseprite-13663e62b733440d153861d89847c14b.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/coraza_t2.aseprite-13663e62b733440d153861d898
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3

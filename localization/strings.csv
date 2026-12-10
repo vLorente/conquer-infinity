@@ -111,6 +111,7 @@ AFFIX_NAME_BLEED_DAMAGE,Bleed damage,Daño de Sangrado
 AFFIX_NAME_CRITICAL_CHANCE,Critical strike chance,Probabilidad crítica
 AFFIX_NAME_CRITICAL_MULTIPLIER,Critical multiplier,Multiplicador crítico
 UI_ITEM_HEADER,"{name} [{rarity}, iLvl {ilvl}]","{name} [{rarity}, iLvl {ilvl}]"
+UI_ITEM_RARITY_LEVEL,"{rarity}, iLvl {ilvl}","{rarity}, iLvl {ilvl}"
 RARITY_COMMON,Common,Común
 RARITY_MAGIC,Magic,Mágico
 RARITY_RARE,Rare,Raro
@@ -132,9 +133,6 @@ ITEM_TYPE_GLOVES,Gloves,Guantes
 ITEM_TYPE_BOOTS,Boots,Botas
 ITEM_TYPE_AMULET,Amulet,Amuleto
 ITEM_TYPE_RING,Ring,Anillo
-UI_SLOT_LINE,{slot}: {item},{slot}: {item}
-UI_EMPTY_SLOT,—,—
-UI_ITEM_SEPARATOR, · , · 
 ITEM_UNIQUE_COMPULSIVE_HAMMER_EDGE_NAME,Compulsive Hammer's Edge,Filo del Martillo Compulsivo
 ITEM_UNIQUE_COMPULSIVE_HAMMER_EDGE_DESC,Each click on a boss grants {stack}% more damage for {duration} s (up to {max} stacks; every click renews them).,Cada clic sobre un jefe da un {stack}% más de daño durante {duration} s (hasta {max} cargas; cada clic las renueva).
 ITEM_UNIQUE_TITAN_SKULLBREAKER_NAME,Titan's Skullbreaker,Quebrantacráneos del Titán

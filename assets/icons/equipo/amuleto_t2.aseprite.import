@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://bi4m4vhjxr4i5"
 path="res://.godot/imported/amuleto_t2.aseprite-7877afec2469efc991cce474267b50e9.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/amuleto_t2.aseprite-7877afec2469efc991cce4742
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3

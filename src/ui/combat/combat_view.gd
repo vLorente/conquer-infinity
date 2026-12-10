@@ -9,8 +9,8 @@ extends Control
 ##
 ## It stages the fight from the session: the enemy of the moment ([EnemyRoster]), the biome
 ## backgrounds, the Warrior's and the enemy's animations, hit and death effects and damage
-## numbers, the Area Boss barrier, and the Warrior's Frenzy, Rage embers and Bleed. It only
-## presents; it never touches game state.
+## numbers, the Area Boss barrier, the Warrior's Frenzy, Rage embers and Bleed, loot beams
+## and the Area Chest. It only presents; it never touches game state.
 
 ## Native resolution of the combat stage, in art pixels (docs/art/m2 §1).
 const NATIVE_SIZE: Vector2 = Vector2(480, 270)
@@ -51,6 +51,24 @@ const EMBER_THRESHOLDS: Array[float] = [0.25, 0.5, 0.75]
 const DRIP_SPACING_PX: float = 9.0
 ## Bleed numbers show the bleed's damage per second, once per this many seconds.
 const BLEED_NUMBER_SEC: float = 1.0
+## A loot beam stands over each kept drop for this long, then fades (docs/art/m4 §4).
+const BEAM_SEC: float = 1.6
+const BEAM_FADE_SEC: float = 0.4
+## Drops line up this far apart, starting just behind the enemy.
+const BEAM_SPACING_PX: float = 12.0
+const BEAM_FIRST_DX: float = -24.0
+const BEAM_SLOTS: int = 4
+## The Area Chest stands closed, opens, then stays open before fading.
+const CHEST_X: float = 330.0
+const CHEST_CLOSED_SEC: float = 0.4
+const CHEST_OPEN_SEC: float = 1.6
+const BEAM_FILE: String = "res://assets/vfx/haz_%s.aseprite"
+const BEAM_RARITY: Dictionary[int, String] = {
+	Item.Rarity.COMMON: "comun",
+	Item.Rarity.MAGIC: "magico",
+	Item.Rarity.RARE: "raro",
+	Item.Rarity.UNIQUE: "unico",
+}
 
 # Where Aseprite is missing (CI), Aseprite Wizard imports these from their bake files.
 const IMPACT: SpriteFrames = preload("res://assets/vfx/impacto.aseprite")
@@ -63,6 +81,9 @@ const CRUSHING_BLOW: SpriteFrames = preload("res://assets/vfx/golpe_aplastante.a
 const FRENZY_AURA: SpriteFrames = preload("res://assets/vfx/frenesi.aseprite")
 const RAGE_EMBERS: SpriteFrames = preload("res://assets/vfx/ira.aseprite")
 const BLEED_DRIP: SpriteFrames = preload("res://assets/vfx/sangrado.aseprite")
+const CHEST_CLOSED: Texture2D = preload("res://assets/icons/cofre/cofre_cerrado.aseprite")
+const CHEST_OPEN: Texture2D = preload("res://assets/icons/cofre/cofre_abierto.aseprite")
+const CHEST_OPENING: SpriteFrames = preload("res://assets/vfx/cofre_apertura.aseprite")
 const DISSOLVE_SHADER: Shader = preload("res://src/ui/fx/dissolve.gdshader")
 
 var _session: GameSession
@@ -83,6 +104,8 @@ var _embers: AnimatedSprite2D = AnimatedSprite2D.new()
 var _dome: AnimatedSprite2D = null
 var _drips: Array[AnimatedSprite2D] = []
 var _bleed_number_left: float = 0.0
+var _beam_count: int = 0
+var _chests_seen: int = 0
 
 @onready var _stage: SubViewportContainer = $Stage
 @onready var _viewport: SubViewport = $Stage/Viewport
@@ -145,6 +168,7 @@ func _process(delta: float) -> void:
 	_sync_barrier()
 	_sync_warrior()
 	_sync_bleed(delta)
+	_sync_chest()
 	_advance_walk(delta)
 
 
@@ -156,12 +180,15 @@ func bind(session: GameSession) -> void:
 		old.enemy_killed.disconnect(_on_enemy_killed)
 		old.boss_defeated.disconnect(_on_boss_defeated)
 		old.defeated.disconnect(_on_defeated)
+		_session.loot.item_received.disconnect(_on_item_received)
 	_session = session
 	var combat: WaveCombat = _session.combat
 	combat.damage_dealt.connect(_on_damage_dealt)
 	combat.enemy_killed.connect(_on_enemy_killed)
 	combat.boss_defeated.connect(_on_boss_defeated)
 	combat.defeated.connect(_on_defeated)
+	_session.loot.item_received.connect(_on_item_received)
+	_chests_seen = _session.run.boss_chests_claimed.size()
 	_skin = ""
 	_biome = 0
 
@@ -316,6 +343,66 @@ func _sync_bleed(delta: float) -> void:
 	_numbers.spawn(text, &"DamageBleed", _art_to_local(_enemy_centre() + Vector2(10, -10)))
 
 
+## A loot beam of the item's rarity over each kept drop.
+func _on_item_received(item: Item, kept: bool) -> void:
+	if not kept:
+		return
+	var beam: AnimatedSprite2D = AnimatedSprite2D.new()
+	var frames: SpriteFrames = load(BEAM_FILE % BEAM_RARITY.get(item.rarity, "comun"))
+	beam.sprite_frames = frames
+	beam.centered = false
+	var beam_size: Vector2 = frames.get_frame_texture(frames.get_animation_names()[0], 0).get_size()
+	beam.offset = Vector2(-beam_size.x / 2, -beam_size.y)
+	var slot: int = _beam_count % BEAM_SLOTS
+	_beam_count += 1
+	beam.position = Vector2(_enemy.position.x + BEAM_FIRST_DX + slot * BEAM_SPACING_PX, GROUND_Y)
+	_effects.add_child(beam)
+	beam.play(frames.get_animation_names()[0])
+	var tween: Tween = beam.create_tween()
+	tween.tween_interval(BEAM_SEC)
+	tween.tween_property(beam, "modulate:a", 0.0, BEAM_FADE_SEC)
+	tween.tween_callback(beam.queue_free)
+
+
+## The Area Chest of a boss's first victory: closed, opening, then open.
+func _sync_chest() -> void:
+	var claimed: int = _session.run.boss_chests_claimed.size()
+	if claimed <= _chests_seen:
+		_chests_seen = claimed
+		return
+	_chests_seen = claimed
+	var chest: Sprite2D = Sprite2D.new()
+	chest.texture = CHEST_CLOSED
+	chest.centered = false
+	chest.offset = Vector2(-CHEST_CLOSED.get_width() / 2, -CHEST_CLOSED.get_height())
+	chest.position = Vector2(CHEST_X, GROUND_Y)
+	_effects.add_child(chest)
+	var tween: Tween = chest.create_tween()
+	tween.tween_interval(CHEST_CLOSED_SEC)
+	tween.tween_callback(_open_chest.bind(chest))
+	tween.tween_interval(_animation_sec(CHEST_OPENING))
+	tween.tween_callback(chest.show)
+	tween.tween_interval(CHEST_OPEN_SEC)
+	tween.tween_property(chest, "modulate:a", 0.0, BEAM_FADE_SEC)
+	tween.tween_callback(chest.queue_free)
+
+
+func _open_chest(chest: Sprite2D) -> void:
+	var animation: StringName = CHEST_OPENING.get_animation_names()[0]
+	var size: Vector2 = CHEST_OPENING.get_frame_texture(animation, 0).get_size()
+	var opening: AnimatedSprite2D = _play_effect(CHEST_OPENING, chest.position)
+	opening.centered = false
+	opening.offset = Vector2(-size.x / 2, -size.y)
+	chest.texture = CHEST_OPEN
+	chest.hide()
+
+
+## Length in seconds of the first animation of [param frames].
+static func _animation_sec(frames: SpriteFrames) -> float:
+	var animation: StringName = frames.get_animation_names()[0]
+	return frames.get_frame_count(animation) / frames.get_animation_speed(animation)
+
+
 ## Frenzy afterimages and aura behind the Warrior, the Rage embers on top.
 func _stage_hero_effects() -> void:
 	_trail.target = _hero
@@ -437,10 +524,7 @@ func _play_effect(frames: SpriteFrames, at: Vector2) -> AnimatedSprite2D:
 	_effects.add_child(effect)
 	effect.play(animation)
 	if frames.get_animation_loop(animation):
-		var length: float = (
-			frames.get_frame_count(animation) / frames.get_animation_speed(animation)
-		)
-		get_tree().create_timer(length).timeout.connect(effect.queue_free)
+		get_tree().create_timer(_animation_sec(frames)).timeout.connect(effect.queue_free)
 	return effect
 
 

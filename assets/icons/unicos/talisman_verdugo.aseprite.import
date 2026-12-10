@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://bisx8q3fr75n3"
 path="res://.godot/imported/talisman_verdugo.aseprite-4cb294441176c8c4831470b283d427fd.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/talisman_verdugo.aseprite-4cb294441176c8c4831
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3
