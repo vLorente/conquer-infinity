@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 const STARTER_COUNT: int = 6
 const BOSS_ZONE: int = 50
 const MINIBOSS_ZONE: int = 10
+## Every enemy drops and no drop is Unique, so a Unique-only filter rejects them all.
+const NO_UNIQUES: Dictionary = {&"drop_chance_normal": 1.0, &"rarity_weight_unique": 0.0}
 
 var _session: GameSession
 var _loot: LootSystem
@@ -264,13 +266,15 @@ func test_gamble_is_deterministic_with_same_seed() -> void:
 	assert_dict(_loot.gamble(&"weapon").to_dict()).is_equal(first)
 
 
-func test_dismantle_adds_gold_and_removes_item() -> void:
+func test_dismantle_gives_materials_not_gold_and_removes_item() -> void:
 	_setup()
 	var uid: int = _stash_item(&"ring")
-	var expected: BigNumber = _session.generator.dismantle_gold(_inventory.items[uid])
 	assert_bool(_loot.dismantle(uid)).is_true()
 	assert_bool(_inventory.items.has(uid)).is_false()
-	assert_bool(_session.run.gold.is_equal_approx(expected)).is_true()
+	assert_bool(_session.run.gold.is_zero()).is_true()
+	assert_int(_session.account.material(&"forge_dust")).is_equal(
+		SimFixtures.params().get_int(&"dismantle_dust_magic")
+	)
 
 
 func test_dismantle_refuses_equipped_item() -> void:
@@ -278,13 +282,13 @@ func test_dismantle_refuses_equipped_item() -> void:
 	var uid: int = _inventory.equipped[&"weapon"]
 	assert_bool(_loot.dismantle(uid)).is_false()
 	assert_bool(_inventory.items.has(uid)).is_true()
-	assert_bool(_session.run.gold.is_zero()).is_true()
+	assert_dict(_session.account.materials).is_empty()
 
 
 func test_dismantle_unknown_item_fails() -> void:
 	_setup()
 	assert_bool(_loot.dismantle(999)).is_false()
-	assert_bool(_session.run.gold.is_zero()).is_true()
+	assert_dict(_session.account.materials).is_empty()
 
 
 func test_full_stash_dismantles_new_item() -> void:
@@ -296,7 +300,7 @@ func test_full_stash_dismantles_new_item() -> void:
 	assert_int(_inventory.stash_items().size()).is_equal(2)
 	assert_int(_inventory.items.size()).is_equal(STARTER_COUNT + 2)
 	assert_array(_received).contains_exactly([false])
-	assert_bool(_session.run.gold.is_zero()).is_false()
+	assert_dict(_session.account.materials).is_not_empty()
 
 
 func test_stash_with_room_keeps_new_item() -> void:
@@ -309,7 +313,7 @@ func test_stash_with_room_keeps_new_item() -> void:
 	assert_array(_received).contains_exactly([true])
 
 
-func test_full_stash_gamble_dismantles_new_item_into_gold() -> void:
+func test_full_stash_gamble_dismantles_new_item_into_materials() -> void:
 	_setup({&"stash_capacity": 0})
 	_inventory.auto_equip = false
 	_session.run.highest_zone = 10
@@ -318,9 +322,10 @@ func test_full_stash_gamble_dismantles_new_item_into_gold() -> void:
 	var item: Item = _loot.gamble(&"helmet")
 	assert_object(item).is_not_null()
 	assert_bool(_inventory.items.has(item.uid)).is_false()
-	(
-		assert_bool(_session.run.gold.is_equal_approx(_session.generator.dismantle_gold(item)))
-		. is_true()
+	assert_bool(_session.run.gold.is_zero()).is_true()
+	var material: StringName = _session.generator.dismantle_material(item)
+	assert_int(_session.account.material(material)).is_equal(
+		_session.generator.dismantle_amount(item)
 	)
 	assert_array(_received).contains_exactly([false])
 

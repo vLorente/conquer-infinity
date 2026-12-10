@@ -251,35 +251,30 @@ func test_starter_set_skips_types_without_bases() -> void:
 		assert_str(String(item.item_type)).is_not_equal("helmet")
 
 
-func test_dismantle_gold_by_rarity() -> void:
-	var keys: Array[StringName] = [
-		&"dismantle_gold_common", &"dismantle_gold_magic", &"dismantle_gold_rare"
+func test_dismantle_materials_by_rarity() -> void:
+	var expected: Array = [
+		[&"forge_dust", &"dismantle_dust_common"],
+		[&"forge_dust", &"dismantle_dust_magic"],
+		[&"crystal_essence", &"dismantle_essence_rare"],
+		[&"relic_shard", &"dismantle_shard_unique"],
 	]
-	for rarity: int in 3:
+	for rarity: int in 4:
 		var item: Item = Item.new()
 		item.ilvl = 25
 		item.rarity = rarity as Item.Rarity
-		var expected: float = _curve.gamble_cost(25).to_float() * _params.get_value(keys[rarity])
-		assert_float(_generator.dismantle_gold(item).to_float()).is_equal_approx(
-			expected, expected * 1e-9
+		assert_str(String(_generator.dismantle_material(item))).is_equal(
+			String(expected[rarity][0])
 		)
+		assert_int(_generator.dismantle_amount(item)).is_equal(_params.get_int(expected[rarity][1]))
 
 
-func test_dismantle_gold_grows_with_rarity() -> void:
-	var common: Item = Item.new()
-	common.ilvl = 10
-	var rare: Item = Item.new()
-	rare.ilvl = 10
-	rare.rarity = Item.Rarity.RARE
-	assert_bool(_generator.dismantle_gold(rare).gt(_generator.dismantle_gold(common))).is_true()
-
-
-func test_dismantle_gold_at_huge_item_level_is_finite_big_number() -> void:
-	var item: Item = Item.new()
-	item.ilvl = 5000
-	var gold: BigNumber = _generator.dismantle_gold(item)
-	assert_bool(gold.is_zero()).is_false()
-	assert_float(gold.log10()).is_greater(100.0)
+func test_dismantle_amount_does_not_depend_on_item_level() -> void:
+	var low: Item = Item.new()
+	low.rarity = Item.Rarity.MAGIC
+	var high: Item = Item.new()
+	high.rarity = Item.Rarity.MAGIC
+	high.ilvl = 5000
+	assert_int(_generator.dismantle_amount(high)).is_equal(_generator.dismantle_amount(low))
 
 
 func test_random_item_type_only_types_with_bases() -> void:
@@ -367,11 +362,9 @@ func test_unique_weights_come_from_params() -> void:
 	)
 
 
-func test_dismantle_gold_of_a_unique() -> void:
+func test_dismantling_a_unique_gives_a_relic_shard() -> void:
 	var item: Item = _unique_generator().create_unique(&"ascetic_mantle", 25)
-	var expected: float = (
-		_curve.gamble_cost(25).to_float() * _params.get_value(&"dismantle_gold_unique")
-	)
-	assert_float(_generator.dismantle_gold(item).to_float()).is_equal_approx(
-		expected, expected * 1e-9
+	assert_str(String(_generator.dismantle_material(item))).is_equal("relic_shard")
+	assert_int(_generator.dismantle_amount(item)).is_equal(
+		_params.get_int(&"dismantle_shard_unique")
 	)

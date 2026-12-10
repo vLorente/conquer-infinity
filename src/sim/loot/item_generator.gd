@@ -17,6 +17,22 @@ const PREFIXES_BY_RARITY: Dictionary[int, int] = {
 const STARTER_TYPES: Array[StringName] = [
 	&"weapon", &"offhand", &"helmet", &"chest", &"gloves", &"boots"
 ]
+## Forge materials (GDD Crafting §2.2), in display order.
+const MATERIALS: Array[StringName] = [&"forge_dust", &"crystal_essence", &"relic_shard"]
+## Material given by dismantling an item of each rarity (GDD Loot §7.2).
+const DISMANTLE_MATERIALS: Dictionary[int, StringName] = {
+	Item.Rarity.COMMON: &"forge_dust",
+	Item.Rarity.MAGIC: &"forge_dust",
+	Item.Rarity.RARE: &"crystal_essence",
+	Item.Rarity.UNIQUE: &"relic_shard",
+}
+## Balance parameter with the amount given per rarity.
+const DISMANTLE_AMOUNT_KEYS: Dictionary[int, StringName] = {
+	Item.Rarity.COMMON: &"dismantle_dust_common",
+	Item.Rarity.MAGIC: &"dismantle_dust_magic",
+	Item.Rarity.RARE: &"dismantle_essence_rare",
+	Item.Rarity.UNIQUE: &"dismantle_shard_unique",
+}
 
 var _params: BalanceParams
 var _curve: ZoneCurve
@@ -117,15 +133,14 @@ func starter_set() -> Array[Item]:
 	return result
 
 
-## Gold received for dismantling [param item].
-func dismantle_gold(item: Item) -> BigNumber:
-	var keys: Dictionary[int, StringName] = {
-		Item.Rarity.COMMON: &"dismantle_gold_common",
-		Item.Rarity.MAGIC: &"dismantle_gold_magic",
-		Item.Rarity.RARE: &"dismantle_gold_rare",
-		Item.Rarity.UNIQUE: &"dismantle_gold_unique",
-	}
-	return _curve.gamble_cost(item.ilvl).mul_scalar_in_place(_params.get_value(keys[item.rarity]))
+## Forge material received for dismantling [param item] (GDD Loot §7.2).
+func dismantle_material(item: Item) -> StringName:
+	return DISMANTLE_MATERIALS[item.rarity]
+
+
+## Amount of [method dismantle_material] received for dismantling [param item].
+func dismantle_amount(item: Item) -> int:
+	return _params.get_int(DISMANTLE_AMOUNT_KEYS[item.rarity])
 
 
 func _weights(prefix: StringName) -> PackedFloat32Array:
