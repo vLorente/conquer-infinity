@@ -33,9 +33,9 @@ func _init(
 	rng = p_rng
 	curve = ZoneCurve.new(params)
 	tree = PassiveTree.new(params, data.passive_nodes)
-	stats = CharacterStats.new(params, curve, tree, data.item_bases, account)
+	stats = CharacterStats.new(params, curve, tree, data.item_bases, account, data.uniques)
 	defense = DefenseModel.new(params, curve, stats)
-	generator = ItemGenerator.new(params, curve, data.item_bases, data.affixes)
+	generator = ItemGenerator.new(params, curve, data.item_bases, data.affixes, data.uniques)
 	equipment = Equipment.new(stats, defense, account)
 	loot = LootSystem.new(params, curve, generator, equipment, rng)
 	loot.set_state(run, account)

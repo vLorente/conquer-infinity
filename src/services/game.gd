@@ -93,7 +93,8 @@ func _game_data() -> GameData:
 		DataRegistry.balance,
 		DataRegistry.passive_nodes,
 		DataRegistry.item_bases,
-		DataRegistry.affixes
+		DataRegistry.affixes,
+		DataRegistry.uniques
 	)
 
 

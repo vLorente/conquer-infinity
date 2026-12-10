@@ -15,6 +15,11 @@ extends RefCounted
 ## attacks, evasion reduced by Exposure (clicks never miss) and, until the account
 ## first defeats that boss, a barrier to click down.
 ##
+## Equipped Uniques (GDD Loot §8.7) add timed and per-target effects here:
+## shockwaves during Frenzy, Rage back when Frenzy ends, the charge after entering a
+## zone, stacks from boss clicks, click explosions and the bonuses against bleeding
+## enemies and Area Bosses at low life.
+##
 ## Any defeat (death, timer, barrier) sends the character to the previous zone with
 ## full life and turns auto-advance off; [method challenge_boss] retries the boss.
 ##
@@ -71,6 +76,8 @@ var _boss: BossFight
 var _attack: AttackState = AttackState.new()
 ## Damage left over by the hit that emptied the current wave enemy, for the next one.
 var _overkill: BigNumber = BigNumber.zero()
+## Boss life below which the Executioner Talisman applies (set when a boss spawns).
+var _executioner_threshold: BigNumber = BigNumber.zero()
 var _step_accumulator: float = 0.0
 ## Kills counted by the aggregate farming that is in progress.
 var _farmed_standard: int = 0
@@ -157,7 +164,7 @@ func tick(delta_sec: float) -> void:
 
 ## Manual click. Never misses and may crit. On a boss it adds Exposure, adds Crushing
 ## Blow damage and, while the barrier is up, counts towards breaking it instead of
-## dealing damage.
+## dealing damage. Boss clicks also feed the click Uniques (stacks and explosions).
 func click() -> void:
 	if _boss == null:
 		_state.enemy_life.sub_in_place(_click_hit(false))
@@ -166,13 +173,27 @@ func click() -> void:
 	_boss.add_exposure(
 		_params.get_int(&"exposure_max_stacks"), _params.get_value(&"exposure_duration_sec")
 	)
+	var explodes: bool = _record_boss_click()
 	if _boss.is_barrier_up():
+		_add_hammer_stack()
 		_boss.phase_clicks += 1
 		if _boss.phase_clicks >= _params.get_int(&"boss_phase_clicks"):
 			_boss.phase = BossFight.Phase.BROKEN
 			boss_barrier_broken.emit(_state.zone)
 		return
 	_damage_boss(_click_hit(true))
+	if explodes and _boss != null and not _boss.is_barrier_up():
+		_damage_boss(_click_explosion())
+	_add_hammer_stack()
+
+
+## Compulsive Hammer's Edge: a boss click adds a stack and renews them all.
+func _add_hammer_stack() -> void:
+	if _stats.has_unique_effect(&"compulsive_hammer_edge"):
+		_attack.add_hammer_stack(
+			_params.get_int(&"unique_hammer_max_stacks"),
+			_params.get_value(&"unique_hammer_duration_sec")
+		)
 
 
 ## Enables or disables automatic advance to the next zone after a clear.
@@ -217,6 +238,7 @@ func challenge_boss() -> bool:
 	_state.zone = pending_boss_zone()
 	_state.kills_in_zone = _enemies() - 1
 	_spawn_enemy()
+	_start_charge()
 	zone_changed.emit(_state.zone)
 	return true
 
@@ -247,6 +269,8 @@ func advance_aggregate(elapsed_sec: float) -> void:
 	# respawning and fighting, so the rest of the time farms without further deaths.
 	if remaining > 0.0:
 		_farm_rewards(remaining)
+	# The jump outlasts every Unique timer, including a charge started by a death.
+	_attack.clear_unique_timers()
 	_auto_assign()
 
 
@@ -330,7 +354,7 @@ func _step(step: float) -> void:
 func _wave_event(available: float) -> float:
 	var auto: bool = _stats.has_auto_attack(_state)
 	var dt: float = _time_to_next_event(available, auto)
-	var bleed: BigNumber = _attack.bleed_total()
+	var bleed: BigNumber = _attack.bleed_total().mul_scalar_in_place(_target_mult(false))
 	var alive: bool = _is_alive()
 	var bleed_kills: bool = false
 	if not alive:
@@ -346,23 +370,36 @@ func _wave_event(available: float) -> float:
 		_state.enemy_life = BigNumber.zero()
 	elif alive and not bleed.is_zero():
 		_state.enemy_life.sub_in_place(bleed.mul_scalar(dt))
-	_advance_attack(dt)
+	_age_attack(dt)
+	var was_frenzied: bool = _attack.is_frenzied()
+	if _shockwave_due():
+		_attack.shockwave_timer += _stats.shockwave_interval()
+		_damage_wave(_shockwave_damage(false))
 	if auto and _attack.attack_timer <= TIME_EPSILON:
 		_attack.attack_timer += _attack_interval()
 		_wave_hit()
+	if was_frenzied:
+		_advance_frenzy(dt)
 	_finish_wave_enemy()
 	return dt
 
 
-## One automatic hit on a wave enemy. Hits that land while an emptied enemy waits for
-## the minimum time are lost, like the continuous model's damage in that wait.
+## One automatic hit on a wave enemy.
 func _wave_hit() -> void:
 	if _is_alive():
-		_state.enemy_life.sub_in_place(_roll_hit(false))
-		if _state.enemy_life.is_negative():
-			_overkill = _state.enemy_life.negated()
-			_state.enemy_life = BigNumber.zero()
+		_damage_wave(_roll_hit(false))
 	_gain_rage(_stats.rage_per_hit_dealt(_state))
+
+
+## Damages the wave enemy. Damage that lands while an emptied enemy waits for the
+## minimum time is lost, like the continuous model's damage in that wait.
+func _damage_wave(damage: BigNumber) -> void:
+	if not _is_alive():
+		return
+	_state.enemy_life.sub_in_place(damage)
+	if _state.enemy_life.is_negative():
+		_overkill = _state.enemy_life.negated()
+		_state.enemy_life = BigNumber.zero()
 
 
 ## Kills the wave enemy once its life is gone and it lived the minimum time. The
@@ -434,7 +471,7 @@ func _boss_step(seconds: float) -> void:
 func _boss_event(available: float) -> float:
 	var auto: bool = _stats.has_auto_attack(_state)
 	var dt: float = minf(_time_to_next_event(available, auto), maxf(_boss.time_left, 0.0))
-	var bleed: BigNumber = _attack.bleed_total()
+	var bleed: BigNumber = _attack.bleed_total().mul_scalar_in_place(_target_mult(true))
 	var to_breakpoint: BigNumber = _state.enemy_life.sub(_boss_breakpoint())
 	var bleed_breaks: bool = false
 	if not bleed.is_zero():
@@ -443,17 +480,33 @@ func _boss_event(available: float) -> float:
 			dt = maxf(bleed_sec, 0.0)
 			bleed_breaks = true
 	_boss.time_left -= dt
-	_advance_attack(dt)
+	_age_attack(dt)
+	var was_frenzied: bool = _attack.is_frenzied()
+	_boss_event_damage(auto, bleed, to_breakpoint, bleed_breaks, dt)
+	if was_frenzied:
+		_advance_frenzy(dt)
+	return dt
+
+
+## Damage of one boss event: Bleed, then a due shockwave, then a due automatic hit;
+## stops when the fight ends or the barrier rises.
+func _boss_event_damage(
+	auto: bool, bleed: BigNumber, to_breakpoint: BigNumber, bleed_breaks: bool, dt: float
+) -> void:
 	if not bleed.is_zero():
 		_damage_boss(to_breakpoint if bleed_breaks else bleed.mul_scalar(dt))
 		if _boss == null or _boss.is_barrier_up():
-			return dt
+			return
+	if _shockwave_due():
+		_attack.shockwave_timer += _stats.shockwave_interval()
+		_damage_boss(_shockwave_damage(true))
+		if _boss == null or _boss.is_barrier_up():
+			return
 	if auto and _attack.attack_timer <= TIME_EPSILON:
 		_attack.attack_timer += _attack_interval()
 		var damage: BigNumber = _roll_hit(true)
 		_gain_rage(_stats.rage_per_hit_dealt(_state))
 		_damage_boss(damage)
-	return dt
 
 
 ## Life at which the boss stops taking damage next: the barrier threshold before the
@@ -472,39 +525,147 @@ func _time_to_next_event(available: float, auto: bool) -> float:
 		dt = minf(dt, maxf(_attack.attack_timer, 0.0))
 	if _attack.is_frenzied():
 		dt = minf(dt, _attack.frenzy_left)
+		if _stats.shockwave_damage_share(_state) > 0.0:
+			dt = minf(dt, maxf(_attack.shockwave_timer, 0.0))
+	if _attack.charge_left > 0.0:
+		dt = minf(dt, _attack.charge_left)
+	if _attack.hammer_stacks > 0:
+		dt = minf(dt, _attack.hammer_left)
 	return minf(dt, _attack.next_bleed_expiry())
 
 
-## Ages the attack timer, Frenzy and Bleed by [param seconds]. When Frenzy ends, the
-## swing in progress slows back down to the normal attack speed.
+## Ages the attack, Frenzy, the Unique timers and Bleed by [param seconds].
 func _advance_attack(seconds: float) -> void:
+	_age_attack(seconds)
+	_advance_frenzy(seconds)
+
+
+## Ages the attack timer, the Unique timers and Bleed by [param seconds] (not Frenzy:
+## a hit due at the very end of Frenzy still lands in it, and a Frenzy that this hit
+## starts is not aged). When the charge ends, the swing in progress slows back down.
+func _age_attack(seconds: float) -> void:
 	_attack.attack_timer = maxf(_attack.attack_timer - seconds, 0.0)
-	if _attack.advance_frenzy(seconds):
-		_attack.attack_timer *= _stats.frenzy_speed_mult()
-		frenzy_ended.emit()
+	if _attack.advance_unique_timers(seconds) and not _stats.converts_speed_to_damage():
+		_attack.attack_timer *= _charge_mult()
+	_attack.advance_hammer(seconds)
 	_attack.advance_bleeds(seconds)
 
 
-## Seconds between automatic hits (Frenzy multiplies the attack speed).
+## Ages Frenzy by [param seconds]. When it ends, the swing in progress slows back down
+## and the Eternal Loop Seal gives Rage back.
+func _advance_frenzy(seconds: float) -> void:
+	if _attack.advance_frenzy(seconds):
+		_attack.attack_timer *= _stats.frenzy_speed_mult(_state)
+		var refund: float = _stats.frenzy_rage_refund(_state)
+		if refund > 0.0:
+			_gain_rage(refund * _stats.max_rage(_state))
+		frenzy_ended.emit()
+
+
+## Seconds between automatic hits (Frenzy and the charge multiply the attack speed).
 func _attack_interval() -> float:
 	var rate: float = _stats.attack_rate(_state)
 	if _attack.is_frenzied():
-		rate *= _stats.frenzy_speed_mult()
+		rate *= _stats.frenzy_speed_mult(_state)
+	if _attack.charge_left > 0.0 and not _stats.converts_speed_to_damage():
+		rate *= _charge_mult()
 	return INF if rate <= 0.0 else 1.0 / rate
 
 
-## Damage of one automatic hit: Frenzy bonus, expected boss hit chance and a crit
-## roll; crits apply Bleed.
+## Attack speed multiplier of the Relentless Charge Greaves while the charge lasts.
+func _charge_mult() -> float:
+	return 1.0 + _params.get_value(&"unique_charge_attack_speed")
+
+
+## Relentless Charge Greaves: entering a zone starts (or renews) the charge.
+func _start_charge() -> void:
+	var duration: float = _params.get_value(&"unique_charge_duration_sec")
+	if not _stats.has_unique_effect(&"relentless_charge_greaves") or duration <= 0.0:
+		return
+	if _attack.charge_left <= 0.0 and not _stats.converts_speed_to_damage():
+		_attack.attack_timer /= _charge_mult()
+	_attack.charge_left = duration
+
+
+## Damage multiplier of the current target from Uniques: Compulsive Hammer's Edge
+## stacks and, on an Area Boss at low life, the Executioner Talisman.
+func _target_mult(on_boss: bool) -> float:
+	var mult: float = 1.0
+	if _attack.hammer_stacks > 0:
+		mult += _attack.hammer_stacks * _params.get_value(&"unique_hammer_damage_per_stack")
+	if on_boss and _stats.has_unique_effect(&"executioner_talisman"):
+		if _state.enemy_life.lt(_executioner_threshold):
+			mult *= 1.0 + _params.get_value(&"unique_executioner_damage")
+	return mult
+
+
+## Damage multiplier against a bleeding target (Dried Blood Claws).
+func _bleeding_mult() -> float:
+	if _attack.bleed_stacks() <= 0:
+		return 1.0
+	return 1.0 + _stats.bleeding_damage_bonus(_state)
+
+
+## True when a Blind Fury Helm shockwave is due.
+func _shockwave_due() -> bool:
+	return (
+		_attack.is_frenzied()
+		and _attack.shockwave_timer <= TIME_EPSILON
+		and _stats.shockwave_damage_share(_state) > 0.0
+	)
+
+
+## Damage of one shockwave: a share of the Frenzy hit, no crit and no Bleed.
+func _shockwave_damage(on_boss: bool) -> BigNumber:
+	var damage: BigNumber = _stats.hit_damage(_state).mul_scalar_in_place(
+		_stats.frenzy_damage_mult(_state) * _stats.shockwave_damage_share(_state)
+	)
+	if on_boss:
+		damage.mul_scalar_in_place(boss_hit_chance())
+	damage.mul_scalar_in_place(_target_mult(on_boss))
+	damage_dealt.emit(damage, false, false)
+	return damage
+
+
+## Frenzied Click Gauntlets: records a boss click; true when it sets off an explosion.
+func _record_boss_click() -> bool:
+	if not _stats.has_unique_effect(&"frenzied_click_gauntlets"):
+		return false
+	return _attack.record_click(
+		_state.elapsed_sec,
+		_params.get_value(&"unique_frenzied_window_sec"),
+		_params.get_int(&"unique_frenzied_clicks")
+	)
+
+
+## Damage of a Frenzied Click Gauntlets explosion: a multiple of the passive DPS, with
+## the target bonuses of Uniques ("total damage").
+func _click_explosion() -> BigNumber:
+	var damage: BigNumber = _stats.passive_dps(_state).mul_scalar_in_place(
+		_params.get_value(&"unique_frenzied_dps_mult") * _target_mult(true)
+	)
+	damage_dealt.emit(damage, false, true)
+	return damage
+
+
+## Damage of one automatic hit: Frenzy bonus (and the charge, when speed turns into
+## damage), expected boss hit chance and a crit roll; crits apply Bleed. The target
+## bonuses of Uniques apply to the hit, not to the Bleed it applies (Bleed gets them
+## as it ticks).
 func _roll_hit(on_boss: bool) -> BigNumber:
 	var damage: BigNumber = _stats.hit_damage(_state)
 	if _attack.is_frenzied():
 		damage.mul_scalar_in_place(_stats.frenzy_damage_mult(_state))
+	if _attack.charge_left > 0.0 and _stats.converts_speed_to_damage():
+		damage.mul_scalar_in_place(_charge_mult())
 	if on_boss:
 		damage.mul_scalar_in_place(boss_hit_chance())
+	var bonus: float = _target_mult(on_boss) * _bleeding_mult()
 	var critical: bool = _roll_crit()
 	if critical:
 		damage.mul_scalar_in_place(_stats.crit_multiplier(_state))
 		_apply_bleed(damage)
+	damage.mul_scalar_in_place(bonus)
 	damage_dealt.emit(damage, critical, false)
 	return damage
 
@@ -515,6 +676,7 @@ func _click_hit(on_boss: bool) -> BigNumber:
 	var damage: BigNumber = _stats.click_damage(_state)
 	if on_boss:
 		damage.add_in_place(_stats.crushing_blow_damage(_state))
+	var bonus: float = _target_mult(on_boss) * _bleeding_mult()
 	var critical: bool = _roll_crit()
 	if critical:
 		damage.mul_scalar_in_place(_stats.crit_multiplier(_state))
@@ -523,6 +685,7 @@ func _click_hit(on_boss: bool) -> BigNumber:
 	if on_boss and seismic > 0.0 and _rng.stream(RngStreams.COMBAT).randf() < seismic:
 		_apply_bleed(damage)
 		_gain_rage(_stats.seismic_impact_rage())
+	damage.mul_scalar_in_place(bonus)
 	damage_dealt.emit(damage, critical, true)
 	return damage
 
@@ -537,7 +700,7 @@ func _apply_bleed(hit: BigNumber) -> void:
 	_attack.add_bleed(
 		hit.mul_scalar(_stats.bleed_fraction(_state)),
 		_stats.bleed_duration(),
-		_stats.bleed_max_stacks()
+		_stats.bleed_max_stacks(_state)
 	)
 	bleed_applied.emit(_attack.bleed_stacks())
 
@@ -545,7 +708,8 @@ func _apply_bleed(hit: BigNumber) -> void:
 ## Adds Rage. When Frenzy starts, the swing in progress speeds up with it.
 func _gain_rage(amount: float) -> void:
 	if _attack.gain_rage(amount, _stats.max_rage(_state), _stats.frenzy_duration(_state)):
-		_attack.attack_timer /= _stats.frenzy_speed_mult()
+		_attack.attack_timer /= _stats.frenzy_speed_mult(_state)
+		_attack.shockwave_timer = _stats.shockwave_interval()
 		frenzy_started.emit(_attack.frenzy_duration)
 
 
@@ -678,6 +842,7 @@ func _enter_zone(zone: int) -> void:
 	_state.zone = zone
 	_state.kills_in_zone = 0
 	_spawn_enemy()
+	_start_charge()
 	zone_changed.emit(zone)
 
 
@@ -696,6 +861,9 @@ func _spawn_enemy() -> void:
 	_overkill = BigNumber.zero()
 	_attack.clear_bleeds()
 	if _is_boss_slot():
+		_executioner_threshold = _state.enemy_max_life.mul_scalar(
+			_params.get_value(&"unique_executioner_life_fraction")
+		)
 		_boss = BossFight.start(
 			_params.get_value(&"area_boss_timer_sec"),
 			_params.get_value(&"boss_attack_interval_sec"),
