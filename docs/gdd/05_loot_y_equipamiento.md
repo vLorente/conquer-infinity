@@ -246,13 +246,13 @@ $10$ Únicos del catálogo (§5) con sinergia con el Guerrero, al menos uno por 
 * **Base:** cada Único usa la base de su ranura (§8.1) con su estadística base al iLvl del objeto (daño de arma, Armadura, Vida, Bloqueo).
 * **Afijos fijos:** $2$ prefijos + $2$ sufijos fijos por Único, siempre con el **valor máximo del Tier más alto** que permite su iLvl (multiplicado por `affix_value_mult`, como cualquier afijo).
 * **Desmantelar:** $40\%$ del coste de apuesta de su iLvl.
-* **Modelo agregado** (saltos y *offline*): los efectos permanentes entran en el DPS esperado. Los que dependen de los clics (Filo del Martillo Compulsivo, Guanteletes del Clic Frenético), del cambio de zona (Grebas) o de los jefes (Talismán) no cuentan, porque el modelo agregado solo farmea oleadas sin clics.
+* **Modelo agregado** (saltos y *offline*): los efectos permanentes entran en el DPS esperado. Los que dependen de los clics (Filo del Martillo Compulsivo, Guanteletes del Clic Frenético), del cambio de zona (Grebas) o de los jefes (Talismán) no cuentan, porque el modelo agregado solo farmea oleadas sin clics. Las Garras estiman la parte de golpes sobre enemigos que sangran a partir del tiempo medio de muerte: el agregado queda ~$1$ punto por encima de los golpes reales con un $5\%$ de crítico y ~$1,6$ puntos con un $25\%$, además del sesgo propio del Sangrado.
 
 | Único | Ranura (base) | Efecto en la *slice* | Prefijos | Sufijos |
 | :--- | :--- | :--- | :--- | :--- |
 | **Filo del Martillo Compulsivo** | Arma (Espada) | Cada clic sobre un jefe da $+2\%$ de daño total (más), acumulable hasta $100$ cargas. Cada clic renueva la duración de $3\text{ s}$ de todas las cargas. | Daño añadido, `%` Físico | `%` Clic, Prob. crítico |
 | **Quebrantacráneos del Titán** | Arma (Maza) | La velocidad de ataque queda fijada en $1,0\text{ ataques/s}$. Todo el exceso (afijos, nodos, Frenesí y Grebas) se convierte $1:1$ en multiplicador de daño de golpe: el Frenesí da $\times 2$ de daño en lugar de $\times 2$ de velocidad. | Daño añadido, `%` Físico | `%` Vel. ataque, Mult. crítico |
-| **Égida de Espinas Negras** | Mano secundaria (Escudo) | Daño plano añadido a golpes y clics $= 35\%$ del daño de arma del iLvl del escudo $\times$ (Armadura total / Armadura del set de referencia de ese iLvl). Con un equipo normal equivale a $+35\%$ de daño de arma; crece si se acumula Armadura. | `%` Físico, Ira máxima | `%` Clic, Prob. crítico |
+| **Égida de Espinas Negras** | Mano secundaria (Escudo) | Daño plano añadido a golpes y clics $= 35\%$ del daño de arma del iLvl del escudo $\times$ (Armadura total / Armadura de un set completo al iLvl medio de las piezas con Armadura, ponderado por su parte de Armadura). Con un equipo normal equivale a $+35\%$ del daño de arma del escudo; un escudo viejo se queda atrás como cualquier pieza y los huecos sin pieza defensiva lo reducen. | `%` Físico, Ira máxima | `%` Clic, Prob. crítico |
 | **Yelmo de la Furia Ciega** | Casco | $+25$ de Ira máxima. Mientras dura el Frenesí, una onda de choque por segundo con el $50\%$ del daño de golpe (sin crítico ni Sangrado). | Ira máxima, `%` Físico | `%` Vel. ataque, Mult. crítico |
 | **Manto del Asceta** | Pechera | Si ninguna joya equipada (amuleto o anillos) tiene afijos de velocidad de ataque, el daño de golpe y de clic se multiplica por $1,8$ (más). | Daño añadido, `%` Físico | Prob. crítico, Mult. crítico |
 | **Garras de Sangre Seca** | Guantes | $+2$ al límite de cargas de Sangrado ($3 \to 5$). Los golpes y clics contra enemigos que sangran hacen un $25\%$ más de daño (el propio Sangrado no). | `%` Sangrado, `%` Físico | Prob. crítico, Mult. crítico |
@@ -261,5 +261,17 @@ $10$ Únicos del catálogo (§5) con sinergia con el Guerrero, al menos uno por 
 | **Talismán del Verdugo** | Amuleto | $+100\%$ de daño total (más) contra Jefes de Área por debajo del $30\%$ de su vida: golpes, clics y Sangrado. | Daño añadido, `%` Sangrado | Prob. crítico, Mult. crítico |
 | **Sello del Bucle Eterno** | Anillo | Al terminar el Frenesí recuperas el $30\%$ de la Ira máxima. | Ira máxima, `%` Sangrado | `%` Vel. ataque, Mult. crítico |
 
-* **Cambios respecto al catálogo (§5):** la Égida mide la Armadura relativa al set, porque la Armadura crece más deprisa que el daño de arma ($\times 1,18$ frente a $\times 1,15$ por zona) y el $35\%$ literal valdría ~$28$ veces el daño de arma en la zona $100$. La onda del Yelmo funciona durante el Frenesí, porque al llenar la Ira el Frenesí salta al instante. El Sello devuelve Ira al acabar el Frenesí, que es cuando se "consume" la Ira máxima.
+* **Cambios respecto al catálogo (§5):** la Égida mide la Armadura relativa al set, porque la Armadura crece más deprisa que el daño de arma ($\times 1,18$ frente a $\times 1,15$ por zona) y el $35\%$ literal valdría ~$28$ veces el daño de arma en la zona $100$. La referencia es el iLvl medio del equipo defensivo y no el del escudo: con la del escudo, una Égida vieja crecía $\times 1,18$ por cada zona que subía el resto del equipo y rompía el muro (zonas $277$–$318$ en los tests de balance). La onda del Yelmo funciona durante el Frenesí, porque al llenar la Ira el Frenesí salta al instante. El Sello devuelve Ira al acabar el Frenesí, que es cuando se "consume" la Ira máxima.
 * **Coraza del Coloso Imparable** queda fuera de la *slice*: el Guerrero no tiene Evasión.
+
+### 8.8. Calibración (M4b, Únicos)
+Sin cambios de parámetros: el peso del Único sale del Raro (§8.2). Dos correcciones del combate activo que afectan a todos los personajes:
+
+* **Último golpe del Frenesí:** un golpe que coincide con el final del Frenesí cuenta dentro de él, y un Frenesí que empieza con un golpe no envejece en ese mismo instante. Antes se perdía un golpe por Frenesí (con el Quebrantacráneos del Titán, $1$ de cada $4$), y el DPS real quedaba hasta un $4\%$ por debajo del esperado.
+* **Égida de Espinas Negras:** referencia de Armadura al equipo defensivo (§8.7).
+
+Resultado con $8$ semillas:
+* **Zona $50$:** entre $13,4$ y $17,4$ min (mediana ~$15,4$).
+* **Muro:** $7$ partidas en el Jefe $150$ a los $68$–$72$ min y $1$ que llega a la zona $173$ a los $90$ min (mediana: zona $150$ a los ~$69$ min).
+
+Los Únicos apenas mueven la mediana: caen pocos ($1\%$ de los drops y $2\%$ de las apuestas) y la mayoría de sus efectos son situacionales.
