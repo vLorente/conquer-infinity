@@ -1,6 +1,6 @@
 # Arte — M4: Loot
 
-**Issue:** #13 (épica #10). **Código del hito:** M4a hecho (#6); M4b (Únicos) pendiente.
+**Issues:** #13 (hecho, PR #30) y #32 (Únicos), en la épica #34. **Código del hito:** M4a y M4b en `main`.
 
 **Objetivo:** iconos de todo el equipo de la *slice*, presentación de la rareza y efectos de botín.
 
