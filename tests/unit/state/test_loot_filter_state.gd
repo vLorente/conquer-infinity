@@ -65,3 +65,31 @@ func test_round_trip() -> void:
 	assert_int(restored.ilvl_margin).is_equal(12)
 	assert_array(restored.wanted_affixes).contains_exactly([&"bleed_damage"])
 	assert_int(restored.min_tier).is_equal(8)
+
+
+func test_unknown_item_types_are_ignored() -> void:
+	_filter.set_min_rarity(&"ring_1", Item.Rarity.RARE)
+	assert_dict(_filter.min_rarity).is_empty()
+
+
+func test_from_dict_survives_malformed_values() -> void:
+	var state: LootFilterState = (
+		LootFilterState
+		. from_dict(
+			{
+				"min_rarity": {"ring": [1], "helmet": {"a": 1}, "boots": 2.0, "nope": 1},
+				"ilvl_rule_enabled": "yes",
+				"ilvl_margin": {},
+				"wanted_affixes": ["max_rage", "max_rage"],
+				"min_tier": [],
+			}
+		)
+	)
+	assert_int(state.min_rarity_of(&"ring")).is_equal(Item.Rarity.COMMON)
+	assert_int(state.min_rarity_of(&"boots")).is_equal(Item.Rarity.RARE)
+	assert_bool(state.min_rarity.has(&"nope")).is_false()
+	assert_bool(state.ilvl_rule_enabled).is_false()
+	assert_int(state.ilvl_margin).is_equal(LootFilterState.DEFAULT_ILVL_MARGIN)
+	assert_array(state.wanted_affixes).contains_exactly([&"max_rage"])
+	assert_int(state.min_tier).is_equal(LootFilterState.WORST_TIER)
+	assert_int(state.revision).is_equal(0)

@@ -29,9 +29,11 @@ func min_rarity_of(item_type: StringName) -> int:
 	return min_rarity.get(item_type, Item.Rarity.COMMON)
 
 
-## Keeps only items of [param item_type] of [param rarity] or better. Invalid
-## rarities are ignored.
+## Keeps only items of [param item_type] of [param rarity] or better. Unknown item
+## types and invalid rarities are ignored.
 func set_min_rarity(item_type: StringName, rarity: int) -> void:
+	if not String(item_type) in ItemBaseDef.ITEM_TYPES:
+		return
 	if rarity >= Item.Rarity.COMMON and rarity <= Item.Rarity.UNIQUE:
 		min_rarity[item_type] = rarity
 		touch()
@@ -88,13 +90,18 @@ static func from_dict(data: Dictionary) -> LootFilterState:
 		data.get("min_rarity") if data.get("min_rarity") is Dictionary else {}
 	)
 	for item_type: Variant in rarities:
-		var rarity: int = int(rarities[item_type])
-		if rarity >= Item.Rarity.COMMON and rarity <= Item.Rarity.UNIQUE:
-			state.min_rarity[StringName(str(item_type))] = rarity
-	state.ilvl_rule_enabled = bool(data.get("ilvl_rule_enabled", false))
-	state.ilvl_margin = maxi(int(data.get("ilvl_margin", DEFAULT_ILVL_MARGIN)), 0)
+		state.set_min_rarity(StringName(str(item_type)), number_or(rarities[item_type], -1))
+	var ilvl_rule: Variant = data.get("ilvl_rule_enabled")
+	state.ilvl_rule_enabled = ilvl_rule is bool and ilvl_rule
+	state.ilvl_margin = maxi(number_or(data.get("ilvl_margin"), DEFAULT_ILVL_MARGIN), 0)
 	var affixes: Array = data.get("wanted_affixes") if data.get("wanted_affixes") is Array else []
 	for affix_id: Variant in affixes:
-		state.wanted_affixes.append(StringName(str(affix_id)))
-	state.min_tier = clampi(int(data.get("min_tier", WORST_TIER)), 1, WORST_TIER)
+		state.set_affix_wanted(StringName(str(affix_id)), true)
+	state.min_tier = clampi(number_or(data.get("min_tier"), WORST_TIER), 1, WORST_TIER)
+	state.revision = 0
 	return state
+
+
+## [param value] as an int when it is a number, else [param fallback].
+static func number_or(value: Variant, fallback: int) -> int:
+	return int(value) if value is int or value is float else fallback

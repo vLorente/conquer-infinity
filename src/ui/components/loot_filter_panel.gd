@@ -4,8 +4,6 @@ extends PopupPanel
 ## rule and the wanted affixes with their minimum Tier. Reads the account's
 ## [LootFilterState] and sends every change to the Game autoload.
 
-## Tiers offered for wanted affixes, worst first (the slice has T10–T8).
-const TIERS: Array[int] = [10, 9, 8]
 const RARITIES: Array[int] = [
 	Item.Rarity.COMMON, Item.Rarity.MAGIC, Item.Rarity.RARE, Item.Rarity.UNIQUE
 ]
@@ -17,6 +15,8 @@ var _ilvl_rule: CheckBox
 var _ilvl_margin: SpinBox
 var _affix_boxes: Dictionary[StringName, CheckBox] = {}
 var _tier_option: OptionButton
+## Tiers offered for wanted affixes, worst first: those of the affix data.
+var _tiers: Array[int] = []
 
 
 func _ready() -> void:
@@ -63,7 +63,8 @@ func _ready() -> void:
 	box.add_child(tier_row)
 	_add_label(tier_row, "UI_FILTER_MIN_TIER")
 	_tier_option = OptionButton.new()
-	for tier: int in TIERS:
+	_tiers = _affix_tiers()
+	for tier: int in _tiers:
 		_tier_option.add_item(tr("UI_TIER").format({"tier": tier}), tier)
 	_tier_option.item_selected.connect(_on_tier_selected)
 	tier_row.add_child(_tier_option)
@@ -94,7 +95,7 @@ func refresh(filter: LootFilterState) -> void:
 	_ilvl_margin.editable = filter.ilvl_rule_enabled
 	for affix_id: StringName in _affix_boxes:
 		_affix_boxes[affix_id].set_pressed_no_signal(affix_id in filter.wanted_affixes)
-	_tier_option.select(maxi(TIERS.find(filter.min_tier), 0))
+	_tier_option.select(_tier_index(filter.min_tier))
 
 
 func _rarity_option() -> OptionButton:
@@ -110,6 +111,25 @@ func _affix_ids() -> Array[StringName]:
 		if not affix.id in ids:
 			ids.append(affix.id)
 	return ids
+
+
+func _affix_tiers() -> Array[int]:
+	var tiers: Array[int] = []
+	for affix: AffixDef in DataRegistry.affixes:
+		if not affix.tier in tiers:
+			tiers.append(affix.tier)
+	tiers.sort()
+	tiers.reverse()
+	return tiers
+
+
+## Option of the best offered Tier that is not better than [param tier].
+func _tier_index(tier: int) -> int:
+	var index: int = 0
+	for i: int in _tiers.size():
+		if _tiers[i] >= tier:
+			index = i
+	return index
 
 
 func _add_label(parent: Node, key: String) -> Label:
@@ -132,4 +152,4 @@ func _on_affix_toggled(pressed: bool, affix_id: StringName) -> void:
 
 
 func _on_tier_selected(index: int) -> void:
-	Game.set_filter_min_tier(TIERS[index])
+	Game.set_filter_min_tier(_tiers[index])

@@ -56,7 +56,8 @@ static func from_dict(data: Dictionary) -> AccountState:
 	state.loot_filter = LootFilterState.from_dict(filter if filter is Dictionary else {})
 	var owned: Dictionary = data.get("materials") if data.get("materials") is Dictionary else {}
 	for material_id: Variant in owned:
-		state.add_material(StringName(str(material_id)), int(owned[material_id]))
+		var amount: int = LootFilterState.number_or(owned[material_id], 0)
+		state.add_material(StringName(str(material_id)), amount)
 	return state
 
 

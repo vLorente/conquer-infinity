@@ -81,3 +81,49 @@ func test_filter_does_not_apply_to_the_shop() -> void:
 func _reject_all_but_uniques() -> void:
 	for item_type: String in ItemBaseDef.ITEM_TYPES:
 		_session.account.loot_filter.min_rarity[StringName(item_type)] = Item.Rarity.UNIQUE
+
+
+func test_rejected_chest_items_still_claim_the_chest() -> void:
+	_setup({&"rarity_weight_unique": 0.0})
+	_inventory.auto_equip = false
+	_reject_all_but_uniques()
+	var zone: int = 50
+	_session.run.zone = zone
+	_loot.on_enemy_killed(zone, _session.curve.enemies_per_zone() - 1)
+	var chest_items: int = SimFixtures.params().get_int(&"boss_chest_items")
+	assert_int(_received.size()).is_equal(chest_items)
+	assert_bool(true in _received).is_false()
+	assert_bool(zone in _session.run.boss_chests_claimed).is_true()
+	assert_int(_inventory.items.size()).is_equal(STARTER_COUNT)
+	var total: int = 0
+	for material: StringName in ItemGenerator.MATERIALS:
+		total += _session.account.material(material)
+	assert_int(total).is_greater_equal(chest_items)
+
+
+func test_filter_does_not_change_the_loot_sequence() -> void:
+	_setup(NO_UNIQUES)
+	_inventory.auto_equip = false
+	var kept: Array[Dictionary] = _drops_of(5)
+	_setup(NO_UNIQUES)
+	_inventory.auto_equip = false
+	_reject_all_but_uniques()
+	var rejected: Array[Dictionary] = _drops_of(5)
+	assert_array(rejected).is_equal(kept)
+
+
+## Rolls one guaranteed drop per kill; returns the items without their uid, then the
+## loot stream state.
+func _drops_of(kills: int) -> Array[Dictionary]:
+	var items: Array[Dictionary] = []
+	_loot.item_received.connect(_append_item.bind(items))
+	for _i: int in kills:
+		_loot.on_enemy_killed(5, 0)
+	items.append({"state": _session.rng.stream(RngStreams.LOOT).state})
+	return items
+
+
+func _append_item(item: Item, _kept: bool, items: Array[Dictionary]) -> void:
+	var data: Dictionary = item.to_dict()
+	data.erase("uid")
+	items.append(data)

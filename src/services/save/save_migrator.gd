@@ -123,13 +123,19 @@ static func migrate_v4_to_v5(data: Dictionary) -> Dictionary:
 	return result
 
 
-## v5 → v6: the account gains a "loot_filter" that keeps every item (the defaults of
-## [LootFilterState]) and empty "materials". Gold already earned by dismantling stays.
+## v5 → v6: the account gains a "loot_filter" that keeps every item (the v6 defaults,
+## frozen here) and empty "materials". Gold already earned by dismantling stays.
 static func migrate_v5_to_v6(data: Dictionary) -> Dictionary:
 	var result: Dictionary = data.duplicate(true)
 	var account: Dictionary = result.get("account") if result.get("account") is Dictionary else {}
 	if not account.get("loot_filter") is Dictionary:
-		account["loot_filter"] = LootFilterState.new().to_dict()
+		account["loot_filter"] = {
+			"min_rarity": {},
+			"ilvl_rule_enabled": false,
+			"ilvl_margin": 10,
+			"wanted_affixes": [],
+			"min_tier": 10,
+		}
 	if not account.get("materials") is Dictionary:
 		account["materials"] = {}
 	result["account"] = account
