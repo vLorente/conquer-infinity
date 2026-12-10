@@ -62,6 +62,36 @@ may not touch or overlap anywhere.
 
 Se adjuntan las hojas de equipo del M4 (`docs/art/referencias/icons/img/iconos_m4/iconos_m4_equipo_t1.jpeg` y `iconos_m4_equipo_t2.jpeg`) para que el estilo, el grosor y la luz sean los mismos.
 
+## Prompt 2: escudo, garras y grebas (rehecho)
+
+La primera hoja no basta para tres piezas a $32 \times 32$. El escudo, de tres cuartos y rodeado de espinas, se lee como una bola con pinchos. En las garras y las grebas el acento se pierde en el gris. Esta hoja los pide **de frente, con formas planas y el acento grande**.
+
+```text
+Sheet of three unique legendary equipment icons for a dark-fantasy RPG inventory, the same
+style as the attached sheet, high-definition painted illustration, each a single bold object
+centred in its own square cell, designed to stay readable when shrunk to 32x32 pixels: very
+few big shapes, flat colour areas, thick dark outline, no fine detail, no texture noise.
+The accent colour must cover a large part of each object (a quarter of it or more), painted
+on the object itself, with no glow and no aura.
+Layout: 3 columns, 1 row, all icons the same size.
+1) SHIELD: a round shield seen straight from the front, flat face, a thick light iron rim, a
+   big domed central boss, the face black iron; six short thick thorns pointing outwards
+   from the rim at even spacing, the thorns bright violet (#905ea9, #6b3e75). Clearly a
+   shield, not a ball.
+2) CLAW GAUNTLET: an open plate gauntlet seen from the back of the hand, light steel, four
+   long curved claws spread apart, the claws and knuckles soaked in dark red dried blood
+   (#ae2334, #6e2727).
+3) BOOTS: ONE plate boot in side view, light steel, a big ram's head with a curled horn on
+   the knee guard, wide steel-blue bands (#4d9be6, #4d65b4) on the cuff, the ankle and the
+   toe.
+Lighting: single light from the upper left. Plain flat neutral mid-grey background, no
+frames, no text, no watermark.
+Spacing rule: leave a wide empty gap of plain background between neighbouring icons; they
+may not touch or overlap anywhere.
+```
+
+Se adjunta la primera hoja de Únicos (`iconos_m4_unicos.jpeg`) para que el estilo siga siendo el mismo. Guarda el resultado como `docs/art/referencias/icons/img/iconos_m4/iconos_m4_unicos_2.png`.
+
 ## Cómo añadir la imagen al proyecto
 
 1. **Exporta** desde Gemini la versión refinada en **PNG** (o JPEG sin recomprimir). Mantén la resolución original y no la pixelices.
