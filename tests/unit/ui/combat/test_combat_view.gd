@@ -67,3 +67,39 @@ func test_zone_101_is_biome_two() -> void:
 	await await_idle_frame()
 	var far: Sprite2D = view.get_node("Stage/Viewport/Far")
 	assert_str(far.texture.resource_path).contains("bioma_2")
+
+
+func test_rage_embers_follow_the_bar() -> void:
+	assert_int(CombatView.ember_level(0.1)).is_equal(0)
+	assert_int(CombatView.ember_level(0.25)).is_equal(1)
+	assert_int(CombatView.ember_level(0.6)).is_equal(2)
+	assert_int(CombatView.ember_level(1.0)).is_equal(3)
+
+
+func test_one_drip_per_bleed_stack() -> void:
+	var session: GameSession = SimFixtures.session()
+	var view: CombatView = _staged_view(session)
+	var attack: AttackState = session.combat.attack_state()
+	for i: int in 3:
+		attack.add_bleed(BigNumber.one(), 5.0, 5)
+	await await_idle_frame()
+	var effects: Node2D = view.get_node("Stage/Viewport").get_child(-1)
+	var drips: Array[Node] = effects.get_children().filter(_is_drip)
+	assert_int(drips.size()).is_equal(3)
+
+
+func test_frenzy_lights_the_aura() -> void:
+	var session: GameSession = SimFixtures.session()
+	var view: CombatView = _staged_view(session)
+	session.combat.attack_state().gain_rage(100.0, 100.0, 4.0)
+	await await_idle_frame()
+	var trails: Array[Node] = view.get_node("Stage/Viewport").get_children().filter(_is_trail)
+	assert_bool((trails[0] as FrenzyTrail).active).is_true()
+
+
+static func _is_drip(node: Node) -> bool:
+	return node is AnimatedSprite2D and node.sprite_frames == CombatView.BLEED_DRIP
+
+
+static func _is_trail(node: Node) -> bool:
+	return node is FrenzyTrail

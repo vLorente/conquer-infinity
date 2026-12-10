@@ -15,7 +15,9 @@ func _init() -> void:
 	_bar = ProgressBar.new()
 	_bar.show_percentage = false
 	_bar.max_value = 1.0
-	_bar.custom_minimum_size = Vector2(0, 12)
+	_bar.step = 0.0
+	_bar.theme_type_variation = &"BarRage"
+	_bar.custom_minimum_size = Vector2(0, 33)
 	add_child(_label)
 	add_child(_bar)
 
@@ -27,6 +29,7 @@ func refresh(session: GameSession) -> void:
 	var max_rage: float = session.stats.max_rage(run)
 	var shown: float = attack.displayed_rage(max_rage)
 	_bar.value = 0.0 if max_rage <= 0.0 else shown / max_rage
+	_bar.theme_type_variation = &"BarRageFull" if attack.is_frenzied() else &"BarRage"
 	var text: String
 	if attack.is_frenzied():
 		text = tr("UI_FRENZY").format({"seconds": String.num(attack.frenzy_left, 1)})

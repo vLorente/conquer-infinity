@@ -1,7 +1,7 @@
 [remap]
 
-importer="aseprite_wizard.plugin.noop"
-type="PackedDataContainer"
+importer="aseprite_wizard.plugin.static-texture"
+type="PortableCompressedTexture2D"
 uid="uid://c6r7chcbvdb8p"
 path="res://.godot/imported/estado_exposicion.aseprite-06a7c119341cd7583423eb246f7470d7.res"
 
@@ -12,3 +12,10 @@ dest_files=["res://.godot/imported/estado_exposicion.aseprite-06a7c119341cd75834
 
 [params]
 
+layer/exclude_layers_pattern=""
+layer/only_visible_layers=false
+layer/split_layers=false
+first_frame_only=true
+sheet/sheet_type="packed"
+sheet/sheet_columns=12
+sheet/scale=3
