@@ -9,10 +9,11 @@ extends RefCounted
 ##
 ## History: v1 (M1) stored an empty "run"; v2 (M2) stores [RunState] there;
 ## v3 (M3) adds the character life to the run; v4 (M4) adds the account inventory
-## and the run's claimed boss chests; v5 (M4b) adds "unique_id" to every item.
+## and the run's claimed boss chests; v5 (M4b) adds "unique_id" to every item; v6
+## (M4b) adds the account's Loot Filter and forge materials.
 
 ## Schema version written by this build of the game.
-const CURRENT_VERSION: int = 5
+const CURRENT_VERSION: int = 6
 
 var current_version: int = CURRENT_VERSION
 var migrations: Dictionary[int, Callable] = {}
@@ -31,7 +32,13 @@ func _init(
 
 ## Migration chain of the current schema.
 static func default_migrations() -> Dictionary[int, Callable]:
-	return {1: migrate_v1_to_v2, 2: migrate_v2_to_v3, 3: migrate_v3_to_v4, 4: migrate_v4_to_v5}
+	return {
+		1: migrate_v1_to_v2,
+		2: migrate_v2_to_v3,
+		3: migrate_v3_to_v4,
+		4: migrate_v4_to_v5,
+		5: migrate_v5_to_v6
+	}
 
 
 ## v1 → v2: "run" becomes a RunState dictionary. v1 builds only wrote an empty run,
@@ -113,4 +120,17 @@ static func migrate_v4_to_v5(data: Dictionary) -> Dictionary:
 		inventory["items"] = items
 		account["inventory"] = inventory
 		result["account"] = account
+	return result
+
+
+## v5 → v6: the account gains a "loot_filter" that keeps every item (the defaults of
+## [LootFilterState]) and empty "materials". Gold already earned by dismantling stays.
+static func migrate_v5_to_v6(data: Dictionary) -> Dictionary:
+	var result: Dictionary = data.duplicate(true)
+	var account: Dictionary = result.get("account") if result.get("account") is Dictionary else {}
+	if not account.get("loot_filter") is Dictionary:
+		account["loot_filter"] = LootFilterState.new().to_dict()
+	if not account.get("materials") is Dictionary:
+		account["materials"] = {}
+	result["account"] = account
 	return result
