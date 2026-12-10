@@ -72,6 +72,13 @@ gdformat src tests tools && gdlint src tests tools
   included): it loads and may overwrite the real save game. Headless imports and the test
   runner do not need asking.
 - Trunk-based: short feature branches, PR into `main`; `main` is always playable.
+- **One epic per milestone, code and art together.** The epic branch `epic/<n>-<slug>` comes
+  from `main`. Each sub-issue branches from it, its PR targets it, and its task is ticked in
+  the epic. The epic merges into `main` when every sub-issue is done.
+- **Each feature has a development sub-issue and an art sub-issue linked to it** (labels
+  `enhancement` / `art`). The art sub-issue is *blocked by* the development one. It goes from
+  the Gemini reference through the conversion and the pixel critic, and ends with the wiring
+  of the sprites into the scenes. Both sub-issues are worked in sequence in one checkout.
 - Commits: imperative, English, scoped (`sim/combat: add boss timer`).
 - Milestones (Architecture doc §12): **M0 Foundations** (current) → M1 Core → M2 Waves →
   M3 Bosses & defense → M4 Loot → M5 Forge → M6 Prestige → M7 Offline → M8 Polish & playtest.
