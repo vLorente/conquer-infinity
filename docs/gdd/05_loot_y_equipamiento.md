@@ -165,6 +165,29 @@ Para facilitar la gestión del inventario durante el farmeo continuo (también d
 * **Auto-Desmantelamiento:** Todo objeto que caiga y no cumpla las reglas configuradas por el jugador se desmantela automáticamente al instante, convirtiéndose en materiales de forja (*Polvo*, *Esencias* o *Esquirlas*) o en oro.
 * **Criterios de Filtrado:** El jugador puede establecer reglas por rareza mínima, nivel de objeto (*Item Level*), ranura específica y presencia de afijos o *Tiers* mínimos deseados (vital a partir del nivel $3000$ para capturar bases Raras óptimas destinadas a la Forja Imperial).
 
+### 7.1. Reglas de la *Vertical Slice* (M4b)
+Un único filtro por cuenta (se conserva entre prestigios). Un objeto se **conserva** solo si cumple **todos** los criterios activos:
+
+| Criterio | Regla | Por defecto |
+| :--- | :--- | :--- |
+| **Rareza mínima por tipo** | Cada tipo de objeto (arma, escudo, casco, pechera, guantes, botas, amuleto, anillo) tiene su rareza mínima: Común, Mágico, Raro o Único. Los Únicos siguen las reglas como la rareza más alta. | Común en todos |
+| **iLvl** | `iLvl ≥ zona más alta de la cuenta − N`, con `N` elegido por el jugador. | Desactivado |
+| **Afijos deseados** | El jugador marca afijos; el objeto debe tener **al menos uno** de ellos con un *Tier* igual o mejor que el *Tier* mínimo elegido (T10, T9 o T8). Sin afijos marcados no se filtra por afijo (un Común nunca cumple si hay afijos marcados). | Ninguno marcado (Tier mínimo T10) |
+
+* **Alcance:** solo **drops y cofres** (también el farmeo agregado y el offline). Lo comprado en la Tienda de Apuestas siempre entra al Alijo.
+* **Auto-equipar:** el filtro decide primero; solo un objeto conservado puede equiparse automáticamente.
+* Los valores por defecto conservan todo: una cuenta nueva o migrada nunca pierde objetos sin haber configurado el filtro.
+
+### 7.2. Materiales de Desmantelado (M4b)
+Desde el M4b **desmantelar no da oro**: todo objeto desmantelado (por el filtro, con el botón o por Alijo lleno) da materiales de forja, que se guardan en la cuenta y **se conservan entre prestigios**. Hasta la Forja (M5) solo se acumulan.
+
+| Rareza | Material | Cantidad |
+| :--- | :--- | :--- |
+| Común | Polvo de Forja | $1$ |
+| Mágico | Polvo de Forja | $3$ |
+| Raro | Esencia Cristalina | $1$ |
+| Único | Esquirla de Reliquia | $1$ |
+
 ## 8. Valores de la *Vertical Slice* (M4a)
 
 Concreción del núcleo de loot para el Guerrero (zonas $1$–$200$). Los números viven en `data/source/*.csv` y en la hoja de balance.
@@ -212,7 +235,7 @@ Solo afijos que ya tienen efecto en el juego. Los de crítico, Ira y Sangrado ll
 * **Drops:** `P_normal` $1,5\%$; Minijefe $\times 6,67$ (tope $50\%$); Jefe de Área: cofre de $2$ objetos garantizado en la 1.ª victoria de la *run*, después `P_normal` $\times 3$. Cada objeto cae con ranura al azar e `iLvl = zona`.
 * **Tienda de Apuestas:** `Coste = 35 · 1,18^(z_max − 1)` (tramo inicial) con `z_max` = zona más alta de la *run*; el objeto sale con `iLvl = z_max`.
 * **Alijo:** capacidad $100$. Si se llena, se desmantela el objeto nuevo (o el que reemplazó al equiparse).
-* **Desmantelar (M4a):** da oro igual a una fracción del coste de apuesta de su iLvl: Común $5\%$, Mágico $10\%$, Raro $20\%$, Único $40\%$. Los materiales de forja llegan con el Filtro de Botín y la Forja.
+* **Desmantelar:** en el M4a daba oro (Común $5\%$, Mágico $10\%$, Raro $20\%$, Único $40\%$ del coste de apuesta de su iLvl). Desde el M4b da materiales de forja en lugar de oro (§7.2).
 * **Equipar mejoras automáticamente** (opción del jugador, **desactivada por defecto**): compara el objeto nuevo con el equipado mediante `log(DPS potencial) + log(Vida efectiva frente a las oleadas)` y lo equipa si mejora.
 
 ### 8.5. Calibración (M4a)

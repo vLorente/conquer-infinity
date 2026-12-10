@@ -38,6 +38,8 @@ Los materiales base provienen directamente del desmantelamiento automático conf
 | **Esquirla de Reliquia** | Desmantelar objetos **Únicos** repetidos/descartados | Requisito adicional para Raros de alto nivel (Zonas $250+$) y recetas avanzadas. |
 | **Oro** | Oleadas, jefes y venta directa | Coste base de cada tirada (se reinicia al hacer Prestigio). |
 
+Cantidades por objeto desmantelado en la *slice* (M4b): Común $1$ Polvo, Mágico $3$ Polvo, Raro $1$ Esencia, Único $1$ Esquirla (Loot §7.2). Desmantelar ya no da oro.
+
 #### Tabla de Escalado por Objeto (`N.º de Rolls`)
 Cada objeto almacena un contador interno de intentos realizados. Cada re-roll multiplica el coste en **Oro + Materiales** de esa pieza concreta:
 
